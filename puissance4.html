@@ -77,7 +77,7 @@
 </div>
 
 <script src="vocal.js?v=1"></script>
-<script src="commun.js?v=4"></script>
+<script src="commun.js?v=5"></script>
 <script>
 const NIVEAUX={
   facile:{n:'Facile',t:'Il se trompe souvent'},
@@ -198,30 +198,7 @@ function ordi(){
 // ── En famille ──
 const D=()=>Salon.d;
 const coups=n=>D().essais?.[n]||'';
-function victoires(){
-  const v={};
-  ents(D().manches).forEach(([n,m])=>{const g=lit(coups(n)).gagne;if(g!==null)v[m.j[g]]=(v[m.j[g]]||0)+1;});
-  return v;
-}
-/* Les deux prochains : le premier de la liste commence */
-function prochains(la){
-  const m=manche();
-  if(!m)return la.slice(0,2);
-  if(la.length===2)return la.includes(m.j[0])?[la.find(i=>i!==m.j[0]),m.j[0]]:la;
-  const dernier={};ents(D().manches).forEach(([n,x])=>x.j.forEach(i=>dernier[i]=+n));
-  const file=[...la].sort((a,b)=>(dernier[a]||0)-(dernier[b]||0)||a-b);
-  const g=lit(coups(m.n)).gagne,roi=g===null?undefined:m.j[g];
-  return la.includes(roi)?[file.find(i=>i!==roi),roi]:file.slice(0,2);
-}
-async function mancheSuivante(){
-  const la=Salon.joueurs().map(j=>j.i).filter(i=>Salon.present(i)),m=manche(),n=(m?.n||0)+1;
-  /* Deux appuis de suite : la manche vient déjà de commencer */
-  if(m&&!lit(coups(m.n)).fin&&m.j.every(i=>Salon.present(i)))return;
-  if(la.length<2){annonce('Il faut être au moins deux');return;}
-  const suiv={j:prochains(la),ts:firebase.database.ServerValue.TIMESTAMP};
-  await Salon.ref('manches/'+n).transaction(x=>x?undefined:suiv);
-  Salon.ref('status').set('playing');
-}
+const resultat=n=>lit(coups(n));
 
 /* Ce qui est affiché, en solo comme en famille */
 function scene(){

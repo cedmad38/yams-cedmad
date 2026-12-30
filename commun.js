@@ -125,7 +125,7 @@ const FB_CFG={
 };
 try{firebase.initializeApp(FB_CFG);FBDB=Famille.base(firebase.database());}catch(e){console.warn('Firebase',e);}
 const NET_WORDS=['ROSE','BLEU','LUNE','FEUX','VENT','BOIS','CHAT','POIS','DAME','TOUR'];
-const GENRES={mm:['Mastermind','mastermind.html'],p4:['Puissance 4','puissance4.html'],dlm:['Yams','yams.html']};
+const GENRES={mm:['Mastermind','mastermind.html'],p4:['Puissance 4','puissance4.html'],tc:['Touché-coulé','touche-coule.html'],dlm:['Yams','yams.html']};
 
 /* ───────── Salon : une partie en ligne ─────────
    Salon.d contient les données de la partie, tenues à jour toutes seules.
@@ -432,4 +432,32 @@ async function demarre(){
     ecran('e_ligne');show('bcreer',false);show('oucode',false);$('bjoin').className='bp';
     if(!$('nom').value)$('nom').focus();
   }
+}
+
+/* ───────── Jeux à deux : le gagnant reste, les autres passent à tour de rôle ─────────
+   manches/n = {j:[premier, second]}. La page fournit resultat(n, manche) → {fin, gagne: 0, 1 ou null},
+   et si besoin nouvelle() pour ajouter des réglages à la manche. */
+function victoires(){
+  const v={};
+  ents(Salon.d.manches).forEach(([n,m])=>{const g=resultat(+n,m).gagne;if(g!==null)v[m.j[g]]=(v[m.j[g]]||0)+1;});
+  return v;
+}
+/* Les deux prochains : le premier de la liste commence */
+function prochains(la){
+  const m=manche();
+  if(!m)return la.slice(0,2);
+  if(la.length===2)return la.includes(m.j[0])?[la.find(i=>i!==m.j[0]),m.j[0]]:la;
+  const dernier={};ents(Salon.d.manches).forEach(([n,x])=>x.j.forEach(i=>dernier[i]=+n));
+  const file=[...la].sort((a,b)=>(dernier[a]||0)-(dernier[b]||0)||a-b);
+  const g=resultat(m.n,m).gagne,roi=g===null?undefined:m.j[g];
+  return la.includes(roi)?[file.find(i=>i!==roi),roi]:file.slice(0,2);
+}
+async function mancheSuivante(){
+  const la=Salon.joueurs().map(j=>j.i).filter(i=>Salon.present(i)),m=manche(),n=(m?.n||0)+1;
+  /* Deux appuis de suite : la manche vient déjà de commencer */
+  if(m&&!resultat(m.n,m).fin&&m.j.every(i=>Salon.present(i)))return;
+  if(la.length<2){annonce('Il faut être au moins deux');return;}
+  const suiv={j:prochains(la),ts:firebase.database.ServerValue.TIMESTAMP,...window.nouvelle?.()};
+  await Salon.ref('manches/'+n).transaction(x=>x?undefined:suiv);
+  Salon.ref('status').set('playing');
 }
