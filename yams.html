@@ -123,6 +123,16 @@
     #ymsg{min-height:18px;line-height:18px;margin:6px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;font-size:13px;color:var(--txt2);text-shadow:0 1px 6px #000}
     .eclat{position:fixed;z-index:60;width:8px;height:12px;border-radius:2px;pointer-events:none}
 
+    /* ── Feu d'artifice ── */
+    #yfeu{position:fixed;inset:0;z-index:70;pointer-events:none;display:grid;place-items:center;background:rgba(5,5,22,.74);animation:feuin .25s ease-out;transition:opacity .5s}
+    #yfeu.fin{opacity:0}
+    #yfeu canvas{position:absolute;inset:0;width:100%;height:100%}
+    #yfeu>div{position:relative;text-align:center;animation:feutitre .55s cubic-bezier(.2,1.6,.4,1) both}
+    #yfeu b{display:block;font-size:min(20vw,96px);font-weight:800;line-height:1;letter-spacing:-1px;color:var(--or);text-shadow:0 2px 0 #8a5200,0 6px 26px rgba(0,0,0,.8)}
+    #yfeu span{font-size:24px;font-weight:700;text-shadow:0 2px 10px #000}
+    @keyframes feuin{from{opacity:0}}
+    @keyframes feutitre{from{transform:scale(.3);opacity:0}}
+
     /* ── Choix du style des dés ── */
     #yskpanel{position:absolute;z-index:50;left:8px;top:52px;display:none;grid-template-columns:repeat(3,1fr);gap:6px;width:236px;padding:10px;background:#fff;color:var(--encre);border-radius:16px;box-shadow:0 10px 34px rgba(0,0,0,.5)}
     #yskpanel button{border:0;background:none;border-radius:10px;padding:8px 2px 6px;font-size:12px;font-weight:600;color:inherit;cursor:pointer}
@@ -795,7 +805,8 @@ function sonInit(ctx){
   AC=ctx;
   const c=AC.createDynamicsCompressor();c.threshold.value=-10;c.ratio.value=5;c.attack.value=.002;c.release.value=.08;
   SON_OUT=AC.createGain();SON_OUT.gain.value=.8;SON_OUT.connect(c);c.connect(AC.destination);
-  SONS={clic:[sonTampon(.05,[[1450,1,.008],[2600,.3,.004]],.3,.002,.7)]};
+  SONS={clic:[sonTampon(.05,[[1450,1,.008],[2600,.3,.004]],.3,.002,.7)],
+    boum:[.09,.14,.2].map(l=>sonTampon(1,[[118,.5,.13],[74,.5,.2]],1.6,.17,l))};
   chocsCharge().then(w=>w&&new Promise((ok,ko)=>ctx.decodeAudioData(w.slice(0),ok,ko))).then(b=>{
     if(!b)return;
     for(const k in CHOCS)SONS[k]=CHOCS[k].map(([t,d])=>{
@@ -888,9 +899,7 @@ async function throwDice(ids){
   }
   ctr.classList.remove('cache');
   if(G===me&&!G.fresh&&cv(G.dice)[0]===5){
-    sonYams();
-    const r=$('yfelt').getBoundingClientRect();
-    if(r.width)sparks(r.left+r.width/2,r.top,46);
+    feuArtifice(NUM_PLAYERS>1||ONLINE?G.name:'');
   }
 }
 async function throwCSS(ids){
@@ -905,7 +914,63 @@ async function throwCSS(ids){
   anims.forEach(([el,fin,a])=>{el.style.transform=fin;a.cancel();});
 }
 
-/* Éclats pour un Yams ou une victoire */
+/* Feu d'artifice pour un Yams : la page reste utilisable dessous */
+let FEU=null;
+function feuArtifice(nom){
+  if(FEU)FEU();
+  const calme=matchMedia('(prefers-reduced-motion:reduce)').matches,W=innerWidth,H=innerHeight,k=Math.min(2,devicePixelRatio||1),DUREE=4600;
+  const d=document.createElement('div'),c=document.createElement('canvas'),g=c.getContext('2d');
+  d.id='yfeu';d.innerHTML=`<div><b>YAMS !</b><span>${esc(nom)}</span></div>`;
+  c.width=W*k;c.height=H*k;g.scale(k,k);d.prepend(c);document.body.appendChild(d);
+  sonYams();
+  const teintes=['#ffd45e','#ff4b4b','#4f8bff','#57e08a','#ff8ad8','#ffffff'],fusees=[],pts=[];
+  let fini=false,avant=performance.now();const t0=avant;
+  const stop=FEU=()=>{if(fini)return;fini=true;FEU=null;d.remove();};
+  setTimeout(()=>{if(!fini)d.classList.add('fin');},DUREE-500);
+  setTimeout(stop,DUREE);
+  if(calme)return;
+  [[.5,.24],[.22,.34],[.78,.3],[.36,.16],[.66,.4],[.5,.28],[.2,.2],[.8,.18]].forEach(([x,y],i)=>
+    fusees.push({t:i<5?i*430:2450+(i-5)*170,x:W*(x+(Math.random()-.5)*.08),y:H*y,c:teintes[i%teintes.length],vol:.62}));
+  const boum=f=>{
+    const n=70,v=Math.min(W,520)*.62;
+    for(let i=0;i<n;i++){
+      const a=i/n*Math.PI*2+Math.random()*.1,q=v*(i%3?.75+Math.random()*.25:.35+Math.random()*.2);
+      pts.push({x:f.x,y:f.y,vx:Math.cos(a)*q,vy:Math.sin(a)*q,c:i%3?f.c:'#fff3c4',vie:1.05+Math.random()*.55,age:0});
+    }
+    if(sonPret()){
+      const t=AC.currentTime,x=f.x/W*2-1;
+      sonJoue('boum',t,.55,.85+Math.random()*.3,x);
+      for(let i=0;i<14;i++)sonJoue('clic',t+.25+Math.random()*.7,.03+Math.random()*.05,1.4+Math.random()*1.6,x);
+    }
+  };
+  const image=now=>{
+    if(fini)return;
+    const dt=Math.min(.04,(now-avant)/1000),t=now-t0;avant=now;
+    g.globalCompositeOperation='destination-out';g.fillStyle='rgba(0,0,0,'+Math.min(1,dt*7)+')';g.fillRect(0,0,W,H);
+    g.globalCompositeOperation='lighter';g.lineCap='round';
+    fusees.forEach(f=>{
+      if(f.fait||t<f.t)return;
+      const u=(t-f.t)/1000/f.vol;
+      if(u>=1){f.fait=true;boum(f);return;}
+      const e=1-(1-u)*(1-u),y=H+(f.y-H)*e;
+      g.strokeStyle='#ffe9b0';g.lineWidth=2.5;g.beginPath();g.moveTo(f.x,f.py||H);g.lineTo(f.x,y);g.stroke();f.py=y;
+    });
+    for(let i=pts.length-1;i>=0;i--){
+      const p=pts[i];p.age+=dt;
+      if(p.age>=p.vie){pts.splice(i,1);continue;}
+      const f=Math.exp(-2.1*dt),x=p.x,y=p.y;
+      p.vx*=f;p.vy=p.vy*f+150*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+      const r=1-p.age/p.vie;
+      g.globalAlpha=r<.35?r/.35*(.5+Math.random()*.5):1;g.strokeStyle=p.c;g.lineWidth=1.2+2*r;
+      g.beginPath();g.moveTo(x,y);g.lineTo(p.x,p.y+.1);g.stroke();
+    }
+    g.globalAlpha=1;
+    requestAnimationFrame(image);
+  };
+  requestAnimationFrame(image);
+}
+
+/* Éclats pour une victoire */
 function sparks(x,y,n){
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   const cols=['#f5b638','#ffe08a','#2b5cff','#ff3b3b','#ffffff'];
@@ -1118,6 +1183,7 @@ function pickSet(v){
   pickClose();
   if(!store(CPT_KEY,COUNT))alert('Attention : ce téléphone refuse l\'enregistrement, gardez la page ouverte.');
   rcount(v===null?null:id+'-'+col);
+  if(id==='yam'&&v>0&&isNew)feuArtifice(COUNT.players.length>1?COUNT.players[i].name:'');
   if(COUNT.players.every(p=>dlmPlayerFilled(p)>=DLM_CASES)){CPT_TIMER=setTimeout(countFinish,900);return;}
   /* Nouvelle case remplie : au joueur suivant. Une correction reste sur la même feuille. */
   if(v!==null&&isNew&&COUNT.players.length>1)CPT_TIMER=setTimeout(()=>{
