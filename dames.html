@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07060f">
+<meta name="robots" content="noindex">
+<title>Dames</title>
+<link rel="stylesheet" href="commun.css?v=2">
+<style>
+  #nivsolo{display:grid;grid-template-columns:1fr 1fr}
+  #nivsolo button{display:block;padding:9px 11px;font-size:16px}
+  #nivsolo small{display:block;font-size:12px;line-height:1.25;margin-top:1px}
+  #nivsolo em{display:block;text-align:left;font-size:12px;margin-top:3px}
+
+  /* ── Damier noir et or, comme l'application ── */
+  #cadre{--c:min(calc((100vw - 28px)/8),calc((100svh - var(--reste))/8),60px);width:calc(var(--c)*8 + 16px);margin:0 auto;padding:8px;border-radius:14px;background:linear-gradient(135deg,#f3d27a,#8a6212 30%,#d8ab45 55%,#6d4a0c 80%,#c89a35);box-shadow:0 10px 28px rgba(0,0,0,.6)}
+  #damier{position:relative;width:calc(var(--c)*8);height:calc(var(--c)*8);border-radius:4px;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:pan-y;
+    background:conic-gradient(#5b3a1e 25%,#e6cf9f 0 50%,#5b3a1e 0 75%,#e6cf9f 0) 0 0/calc(var(--c)*2) calc(var(--c)*2);box-shadow:inset 0 0 0 1.500px rgba(0,0,0,.6)}
+  #damier.joue{touch-action:none;cursor:pointer}
+  .pion,.but,.trace{position:absolute;left:calc(var(--c)*var(--x));top:calc(var(--c)*var(--y));width:var(--c);height:var(--c);display:grid;place-items:center;pointer-events:none}
+  .pion{z-index:2;transition:left .24s ease-in-out,top .24s ease-in-out,opacity .3s,transform .3s}
+  .pion>i{width:84%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;box-shadow:0 3px 5px rgba(0,0,0,.55),inset 0 0 0 calc(var(--c)*.05) var(--b),inset 0 0 0 calc(var(--c)*.12) var(--k),inset 0 0 0 calc(var(--c)*.15) var(--b);background:radial-gradient(circle at 35% 28%,var(--l),transparent 45%),var(--k)}
+  .j0{--k:#e9ae2e;--b:#8d5c06;--l:#fff3c4}
+  .j1{--k:#1d1b22;--b:#c79a3e;--l:#6a6678}
+  .pion svg{width:62%;fill:var(--r);filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
+  .pion.j0{--r:#6b2c00}.pion.j1{--r:#ffd45e}
+  .pion.peut>i{outline:3px solid #5dff95;outline-offset:0}
+  .pion.pris>i{outline:4px solid #fff}
+  .pion.pris{z-index:4;transform:scale(1.12)}
+  .pion.main{transition:none}
+  .pion.mange{opacity:0;transform:scale(.4)}
+  .pion.net{transition:none}
+  .trace{background:rgba(238,140,20,.5)}
+  .but{z-index:3}
+  .but::before{content:'';width:36%;aspect-ratio:1;border-radius:50%;background:#5dff95;box-shadow:0 0 0 3px rgba(0,50,20,.7),0 0 12px #5dff95}
+  .pion.couronne svg{animation:couronne .6s cubic-bezier(.2,1.8,.4,1)}
+  @keyframes couronne{from{transform:scale(3);opacity:0}}
+  #bas{padding:0 6px}
+  .reste{display:flex;justify-content:center;gap:22px;font-size:15px;font-weight:700;text-shadow:0 1px 6px #000;margin:2px 0 8px}
+  .past{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:6px;vertical-align:-1.500px;background:var(--k);box-shadow:inset 0 0 0 2px var(--b)}
+  .joueurs button:disabled{cursor:default}
+  @media (prefers-reduced-motion:reduce){.pion{transition:none}.pion.couronne svg{animation:none}}
+</style>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+</head>
+<body>
+<script src="famille.js?v=1"></script>
+<div id="page">
+  <div id="accueil">
+    <a class="bi coin g" href="index.html" aria-label="Tous les jeux" style="text-decoration:none">&#8249;</a>
+    <button class="bi btson coin d" onclick="sonBascule()"></button>
+    <div class="titre">Dames</div>
+    <div class="signe">par Cedmad</div>
+
+    <div id="e_menu">
+      <div class="ygcard pile">
+        <button class="bp" onclick="ecran('e_ligne')">Jouer en famille</button>
+        <button class="bs" id="reprise" style="display:none" onclick="soloReprendre()">Reprendre ma partie en solo</button>
+      </div>
+      <div class="ygcard">
+        <p class="lib">Jouer contre le téléphone</p>
+        <div class="niveaux" id="nivsolo"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="partie" style="display:none">
+    <div class="tete">
+      <button class="bi" onclick="quitter()" aria-label="Quitter">&#8249;</button>
+      <div id="titre"><b>Dames</b> <span id="soustitre"></span></div>
+      <button class="bi btson" onclick="sonBascule()"></button>
+    </div>
+    <div class="joueurs" id="joueurs"></div>
+    <div id="cadre"><div id="damier"></div></div>
+    <div id="msg" role="status"></div>
+    <div id="bas"></div>
+    <div id="chat" class="feuille" style="display:none"></div>
+  </div>
+</div>
+
+<script src="vocal.js?v=1"></script>
+<script src="fete.js?v=1"></script>
+<script src="commun.js?v=7"></script>
+<script>
+/* Les six niveaux de Dame By Cedmad */
+const NIVEAUX={
+  beginner:{n:'Initiation',t:'Des coups variés pour découvrir',depth:1,candidateCount:99,mistakeRate:1,strategy:.2},
+  easy:{n:'Facile',t:'Réagit sans trop anticiper',depth:1,candidateCount:4,mistakeRate:.7,strategy:.35},
+  normal:{n:'Normal',t:'Commence à préparer ses coups',depth:2,candidateCount:3,mistakeRate:.35,strategy:.5},
+  medium:{n:'Moyen',t:'Équilibré et stratégique',depth:3,candidateCount:2,mistakeRate:.12,strategy:.7},
+  hard:{n:'Difficile',t:'Anticipe et punit les erreurs',depth:4,candidateCount:2,mistakeRate:.03,strategy:.9},
+  expert:{n:'Expert',t:'Recherche profonde, sans concession',depth:5,candidateCount:1,mistakeRate:0,strategy:1}
+};
+
+// ── Règles ── reprises telles quelles de Dame By Cedmad (src/game/gameLogic.js)
+const ALL_DIRS = [[-1,-1],[-1,1],[1,-1],[1,1]];
+function isOnBoard(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }
+function cloneBoard(board) {
+  return board.map(row => row.map(cell => (cell ? { ...cell } : null)));
+}
+function pieceDirs(piece) {
+  if (piece.isKing) return ALL_DIRS;
+  return piece.player === 0 ? [[-1,-1],[-1,1]] : [[1,-1],[1,1]];
+}
+function getSingleStepCaptures(board, r, c) {
+  const piece = board[r][c];
+  if (!piece) return [];
+  const results = [];
+
+  for (const [dr, dc] of ALL_DIRS) {
+    if (piece.isKing) {
+      let mr = r + dr, mc = c + dc;
+      while (isOnBoard(mr, mc)) {
+        const cell = board[mr][mc];
+        if (cell) {
+          if (cell.player !== piece.player) {
+            let lr = mr + dr, lc = mc + dc;
+            while (isOnBoard(lr, lc) && !board[lr][lc]) {
+              results.push({ from:[r,c], to:[lr,lc], captures:[[mr,mc]], path:[[r,c],[lr,lc]] });
+              lr += dr; lc += dc;
+            }
+          }
+          break;
+        }
+        mr += dr; mc += dc;
+      }
+    } else {
+      const mr = r+dr, mc = c+dc;
+      const lr = r+2*dr, lc = c+2*dc;
+      if (!isOnBoard(lr,lc)) continue;
+      if (!board[mr][mc] || board[mr][mc].player === piece.player) continue;
+      if (board[lr][lc]) continue;
+      results.push({ from:[r,c], to:[lr,lc], captures:[[mr,mc]], path:[[r,c],[lr,lc]] });
+    }
+  }
+  return results;
+}
+function findSimpleMoves(board, r, c) {
+  const piece = board[r][c];
+  if (!piece) return [];
+  const moves = [];
+  for (const [dr, dc] of pieceDirs(piece)) {
+    if (piece.isKing) {
+      let nr = r+dr, nc = c+dc;
+      while (isOnBoard(nr,nc) && !board[nr][nc]) {
+        moves.push({ from:[r,c], to:[nr,nc], captures:[], path:[[r,c],[nr,nc]] });
+        nr += dr; nc += dc;
+      }
+    } else {
+      const nr = r+dr, nc = c+dc;
+      if (isOnBoard(nr,nc) && !board[nr][nc])
+        moves.push({ from:[r,c], to:[nr,nc], captures:[], path:[[r,c],[nr,nc]] });
+    }
+  }
+  return moves;
+}
+function getMandatoryCaptures(board, r, c) {
+  const caps = getSingleStepCaptures(board, r, c);
+  const piece = board[r][c];
+  if (!piece?.isKing || caps.length <= 1) return caps;
+  // Pour chaque case d'atterrissage possible, vérifier si une 2e prise est disponible
+  const withFollow = caps.filter(m => {
+    const nb = cloneBoard(board);
+    nb[m.to[0]][m.to[1]] = { ...piece };
+    nb[r][c] = null;
+    for (const [cr, cc] of m.captures) nb[cr][cc] = null;
+    return getSingleStepCaptures(nb, m.to[0], m.to[1]).length > 0;
+  });
+  // Si au moins une case permet de continuer → ne montrer que celles-là
+  return withFollow.length > 0 ? withFollow : caps;
+}
+function applyMove(board, move) {
+  const nb = cloneBoard(board);
+  const { from, to, captures } = move;
+  let piece = { ...nb[from[0]][from[1]] };
+  nb[from[0]][from[1]] = null;
+  for (const [cr,cc] of captures) nb[cr][cc] = null;
+  if (piece.player===0 && to[0]===0) piece.isKing=true;
+  if (piece.player===1 && to[0]===7) piece.isKing=true;
+  nb[to[0]][to[1]] = piece;
+  return nb;
+}
+/* Position de départ : l'or (0) en bas, le noir (1) en haut. id suit chaque pion à l'écran. */
+function initBoard(){
+  let id=0;
+  return Array.from({length:8},(_,r)=>Array.from({length:8},(_,c)=>(r+c)%2===1&&(r<3||r>4)?{player:r<3?1:0,isKing:false,id:id++}:null));
+}
+const pas=m=>''+m.from[0]+m.from[1]+m.to[0]+m.to[1];
+const lisPas=t=>({from:[+t[0],+t[1]],to:[+t[2],+t[3]]});
+/* Tout ce qu'un joueur peut faire ; chaine = le pion qui doit continuer sa prise */
+function permis(b,j,chaine){
+  if(chaine)return getMandatoryCaptures(b,chaine[0],chaine[1]);
+  const l=[];let mange=false;
+  for(let r=0;r<8&&!mange;r++)for(let c=0;c<8;c++)if(b[r][c]?.player===j&&getSingleStepCaptures(b,r,c).length){mange=true;break;}
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(b[r][c]?.player===j)l.push(...(mange?getMandatoryCaptures(b,r,c):findSimpleMoves(b,r,c)));
+  return l;
+}
+/* Rejoue la partie, écrite pas à pas : "5243" = de la rangée 5, colonne 2 à la rangée 4, colonne 3 */
+const CACHE=new Map();
+function lit(c,nul){
+  let s=CACHE.get(c);
+  if(!s){
+    s={b:initBoard(),tour:0,chaine:null,gagne:null,fin:false,calme:0,dernier:null};
+    for(let i=0;i<c.length;i+=4){
+      const v=lisPas(c.substr(i,4)),avant=s.b[v.from[0]][v.from[1]];
+      const m=getSingleStepCaptures(s.b,...v.from).find(x=>x.to[0]===v.to[0]&&x.to[1]===v.to[1])||{...v,captures:[]};
+      s.calme=m.captures.length||!avant.isKing?0:s.calme+1;
+      s.b=applyMove(s.b,m);
+      s.dernier={...m,j:s.tour,promu:!avant.isKing&&s.b[v.to[0]][v.to[1]].isKing};
+      s.chaine=m.captures.length&&getMandatoryCaptures(s.b,...v.to).length?v.to:null;
+      if(!s.chaine)s.tour=1-s.tour;
+    }
+    s.permis=permis(s.b,s.tour,s.chaine);
+    if(!s.permis.length){s.fin=true;s.gagne=1-s.tour;}
+    s.prise=!!s.permis[0]?.captures.length;
+    s.nb=[0,1].map(j=>s.b.flat().filter(p=>p?.player===j).length);
+    if(CACHE.size>400)CACHE.clear();
+    CACHE.set(c,s);
+  }
+  /* Match nul : les deux joueurs l'ont accepté dans cette même position */
+  return!s.fin&&nul&&nul[0]===c.length&&nul[1]===c.length?{...s,fin:true,nul:true,permis:[]}:s;
+}
+
+// ── Le téléphone ── même façon de juger que l'application (src/game/aiEngine.js), avec les règles du joueur
+function evaluate(board, aiPlayer, strategy) {
+  let score = 0;
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      const piece = board[r][c];
+      if (!piece) continue;
+      const value = piece.isKing ? 2.8 + strategy * 0.5 : 1;
+      // Advance bonus (non-kings)
+      const advance = piece.isKing ? 0 : (piece.player === 0 ? (7 - r) : r) * (0.03 + strategy * 0.03);
+      // Center control bonus
+      const center = c >= 2 && c <= 5 ? 0.05 + strategy * 0.1 : 0;
+      // Back row protection
+      const backRow = (!piece.isKing && ((piece.player === 0 && r === 7) || (piece.player === 1 && r === 0)))
+        ? 0.08 + strategy * 0.14
+        : 0;
+      // Les bords réduisent le nombre d'angles d'attaque adverses.
+      const edgeSafety = c === 0 || c === 7 ? strategy * 0.06 : 0;
+      const total = value + advance + center + backRow + edgeSafety;
+      score += piece.player === aiPlayer ? total : -total;
+    }
+  }
+  return score;
+}
+
+/* Coups entiers : une prise en chaîne compte pour un seul coup */
+function coupsEntiers(b,j,chaine){
+  const l=[];
+  const suit=(b,m,fait)=>{
+    const nb=applyMove(b,m),p=[...fait,pas(m)],s=m.captures.length?getMandatoryCaptures(nb,m.to[0],m.to[1]):[];
+    if(s.length)s.forEach(x=>suit(nb,x,p));else l.push({p,b:nb});
+  };
+  permis(b,j,chaine).forEach(m=>suit(b,m,[]));
+  return l;
+}
+function minimax(b,depth,alpha,beta,isMax,ai,strategy){
+  const l=coupsEntiers(b,isMax?ai:1-ai);
+  if(!l.length)return isMax?-10000-depth:10000+depth;
+  if(!depth)return evaluate(b,ai,strategy);
+  let best=isMax?-Infinity:Infinity;
+  for(const m of l){
+    const v=minimax(m.b,depth-1,alpha,beta,!isMax,ai,strategy);
+    if(isMax){best=Math.max(best,v);alpha=Math.max(alpha,best);}else{best=Math.min(best,v);beta=Math.min(beta,best);}
+    if(beta<=alpha)break;
+  }
+  return best;
+}
+function coupOrdi(s,niv){
+  const l=coupsEntiers(s.b,s.tour,s.chaine),N=NIVEAUX[niv];
+  if(l.length<2)return l[0]?.p;
+  for(let i=l.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[l[i],l[k]]=[l[k],l[i]];}
+  l.forEach(m=>m.v=minimax(m.b,N.depth-1,-Infinity,Infinity,false,s.tour,N.strategy));
+  l.sort((a,b)=>b.v-a.v);
+  return l[Math.random()<N.mistakeRate?Math.floor(Math.random()*Math.min(N.candidateCount,l.length)):0].p;
+}
+
+// ── État ──
+let SOLO=null,VU={cle:'',c:''},SEL=null,GLISSE=null,ANIM=0,TORDI=0,PLAN=[],ETAPE='';
+Salon.jeu='dm';
+const REGLE={};
+function stopAnim(){clearTimeout(ANIM);ANIM=0;clearTimeout(TORDI);PLAN=[];SEL=GLISSE=null;Fete.stop();}
+function oublie(){SOLO=null;ETAPE='';VU={cle:'',c:''};stopAnim();}
+function reglages(){return'<p class="netmsg" style="margin:0">Prise obligatoire, en avant comme en arrière.<br>À trois ou plus, le gagnant reste et les autres passent chacun leur tour.</p>';}
+function menu(){
+  const st=load('dm_stats')||{},s=load('dm_solo');
+  show('reprise',!!s&&!!s.c&&!lit(s.c,s.nul).fin);
+  $('nivsolo').innerHTML=Object.entries(NIVEAUX).map(([k,N])=>`<button onclick="soloNouveau('${k}')">${N.n}<small>${N.t}</small>${st[k]?.j?`<em>${pl(st[k].g,'gagnée')} sur ${st[k].j}</em>`:''}</button>`).join('');
+}
+
+// ── Solo : comme dans l'application, vous avez l'or et vous commencez ──
+function soloNouveau(niv){SOLO={niv,moi:0,c:'',id:Date.now()};store('dm_solo',SOLO);jouer();dessine();}
+function soloReprendre(){SOLO=load('dm_solo');jouer();dessine();}
+function soloFin(gagne){
+  const st=load('dm_stats')||{},n=st[SOLO.niv]=st[SOLO.niv]||{j:0,g:0};
+  n.j++;if(gagne)n.g++;
+  store('dm_stats',st);
+}
+function soloPas(p){
+  SOLO.c+=p;store('dm_solo',SOLO);
+  const s=lit(SOLO.c);if(s.fin)soloFin(s.gagne===SOLO.moi);
+  dessine();
+}
+function ordi(s){
+  clearTimeout(TORDI);
+  if(s.fin||s.tour===SOLO.moi)return;
+  TORDI=setTimeout(()=>{
+    if(!SOLO)return;
+    if(!PLAN.length||!s.chaine)PLAN=[...coupOrdi(s,SOLO.niv)];
+    soloPas(PLAN.shift());
+  },s.chaine?260:650);
+}
+/* Reprend à mon coup précédent */
+function annuler(){
+  if(!SOLO||ANIM)return;
+  let c=SOLO.c;
+  do c=c.slice(0,-4);while(c&&(lit(c).tour!==SOLO.moi||lit(c).chaine));
+  stopAnim();SOLO.c=c;store('dm_solo',SOLO);dessine();
+}
+function soloNul(){SOLO.nul=[SOLO.c.length,SOLO.c.length];store('dm_solo',SOLO);stopAnim();soloFin(false);dessine();}
+
+// ── En famille ── essais/n = {c: les pas joués, nul: qui propose le match nul, et quand}
+const D=()=>Salon.d;
+const lu=n=>{const e=D().essais?.[n];return{c:e?.c||'',nul:[e?.nul?.[0],e?.nul?.[1]]};};
+const resultat=n=>{const e=lu(n);return lit(e.c,e.nul);};
+function proposeNul(){const e=scene();if(e?.m&&e.moi>=0)Salon.ref(`essais/${e.m.n}/nul/${e.moi}`).set(e.c.length);}
+
+/* La partie telle qu'elle est ; VU.c est ce qui est déjà montré à l'écran */
+function scene(){
+  if(!Salon.enLigne())return SOLO&&{cle:'solo'+SOLO.id,c:SOLO.c,nul:SOLO.nul,moi:SOLO.moi};
+  const m=manche();if(!m)return null;
+  return{cle:Salon.code+m.n,...lu(m.n),m,moi:m.j.indexOf(Salon.slot)};
+}
+const nomJ=(e,j)=>e.m?Salon.nomDe(e.m.j[j]):j===e.moi?'vous':'le téléphone';
+const aMoi=e=>{if(!e||e.moi<0||ANIM||VU.c!==e.c)return false;const s=lit(e.c,e.nul);return!s.fin&&s.tour===e.moi;};
+
+function dessine(){
+  const e=scene();if(!e)return;
+  if(VU.cle!==e.cle||!e.c.startsWith(VU.c)||e.c.length-VU.c.length>24){
+    if(VU.cle!==e.cle)stopAnim();else{clearTimeout(ANIM);ANIM=0;}
+    VU={cle:e.cle,c:e.c};SEL=null;$('damier').innerHTML='';
+  }
+  peint();
+  if(VU.c!==e.c&&!ANIM)avance();
+}
+/* Montre les nouveaux pas un par un, prises en chaîne comprises */
+function avance(){
+  const e=scene();if(!e||VU.c===e.c){ANIM=0;return;}
+  VU.c+=e.c.substr(VU.c.length,4);SEL=null;
+  const s=lit(VU.c),d=s.dernier;
+  ANIM=1;peint();
+  if(sonPret()){const t=AC.currentTime+.2;sonJoue('pose',t,d.captures.length?.6:.4,d.captures.length?1.1:1.4);sonJoue('clic',t,.3);if(d.promu)sonAir([[7,.25,.2],[12,.37,.45]],.2);}
+  ANIM=setTimeout(()=>{
+    ANIM=0;const n=scene();
+    if(!n)return;
+    if(VU.c!==n.c){avance();return;}
+    peint();
+    if(!s.fin)return;
+    if(n.m||s.gagne===n.moi)Fete.victoire({titre:s.gagne===n.moi?'VICTOIRE !':'BRAVO !',nom:n.m?nomJ(n,s.gagne):'Niveau '+NIVEAUX[SOLO.niv].n,perdu:n.moi>=0&&s.gagne!==n.moi,dans:900});
+    else sonPerdu();
+  },300);
+}
+
+// ── Dessin ──
+const COURONNE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18.500h18V21H3zM2 7l5 4 5-7.500L17 11l5-4-2 10H4z"/></svg>';
+/* Chacun voit ses pions en bas */
+const vue=(e,r,c)=>e.moi===1?[7-c,7-r]:[c,r];
+const xy=(e,r,c)=>{const[x,y]=vue(e,r,c);return`--x:${x};--y:${y}`;};
+function peint(){
+  const e=scene();if(!e)return;
+  const s=VU.c===e.c?lit(e.c,e.nul):lit(VU.c),enl=!!e.m,on=aMoi(e),B=$('damier');
+  $('soustitre').textContent=enl?'('+Salon.code+')':NIVEAUX[SOLO.niv].n;
+  show('joueurs',enl);
+  if(enl){
+    const v=victoires(),autres=Salon.joueurs().map(j=>j.i).filter(i=>!e.m.j.includes(i)&&Salon.present(i));
+    $('joueurs').innerHTML='<span class="vxbar"></span>'+[...e.m.j,...autres].map((i,k)=>`<button disabled data-j="${i}" class="${k===s.tour&&!s.fin?'actif':''}">${k<2?`<i class="past j${k}"></i>`:''}${esc(Salon.nomDe(i))}${Salon.present(i)?'':'<span class="absent"></span>'}${v[i]&&!ANIM?`<b>🏆${v[i]}</b>`:''}</button>`).join('')+'<span class="vxgens"></span>';
+    Vocal.peint();
+  }
+  $('cadre').style.setProperty('--reste',enl?'262px':'218px');
+  B.classList.toggle('joue',on);
+  if(on&&s.chaine)SEL=s.chaine;
+  if(!on)SEL=GLISSE=null;
+  /* Les pions gardent leur élément d'un dessin à l'autre : ils glissent, et ceux qui sont pris s'effacent */
+  const vus=new Set(),neuf=!B.querySelector('.pion'),peut=new Set(on?s.permis.map(m=>m.from.join('')):[]);
+  s.b.forEach((l,r)=>l.forEach((p,c)=>{
+    if(!p)return;
+    vus.add(String(p.id));
+    let el=B.querySelector(`.pion[data-id="${p.id}"]`);
+    if(!el){B.insertAdjacentHTML('beforeend',`<div class="pion net j${p.player}" data-id="${p.id}"><i></i></div>`);el=B.lastElementChild;}
+    if(p.isKing&&!el.querySelector('svg')){el.firstChild.innerHTML=COURONNE;el.classList.toggle('couronne',!neuf);}
+    const[x,y]=vue(e,r,c);el.style.setProperty('--x',x);el.style.setProperty('--y',y);
+    const moi=SEL&&SEL[0]===r&&SEL[1]===c;
+    el.classList.toggle('peut',peut.has(''+r+c)&&!moi);el.classList.toggle('pris',!!moi);el.classList.toggle('main',false);
+  }));
+  B.querySelectorAll('.pion').forEach(el=>{if(!vus.has(el.dataset.id)&&!el.classList.contains('mange')){el.classList.add('mange');setTimeout(()=>el.remove(),320);}});
+  if(neuf)requestAnimationFrame(()=>B.querySelectorAll('.net').forEach(x=>x.classList.remove('net')));
+  B.querySelectorAll('.but,.trace').forEach(x=>x.remove());
+  const d=s.dernier;
+  if(d&&!SEL)[d.from,d.to].forEach(p=>B.insertAdjacentHTML('afterbegin',`<div class="trace" style="${xy(e,...p)}"></div>`));
+  if(SEL)s.permis.filter(m=>m.from[0]===SEL[0]&&m.from[1]===SEL[1]).forEach(m=>B.insertAdjacentHTML('beforeend',`<div class="but" style="${xy(e,...m.to)}"></div>`));
+  bas(e,s,on);
+  if(!enl&&!ANIM&&VU.c===e.c)ordi(s);
+}
+function bas(e,s,on){
+  let h='',t='';const m=e.m,spec=!!m&&Salon.spectateur();
+  const suite=x=>spec?'':`<button class="bp" style="width:100%" onclick="mancheSuivante()">${x}</button>`;
+  if(s.fin&&!ANIM){
+    let p,b;
+    if(m){
+      const la=Salon.joueurs().map(j=>j.i).filter(i=>Salon.present(i)),n=la.length>1?prochains(la):null;
+      p=n?'Ensuite : '+esc(Salon.nomDe(n[0]))+' contre '+esc(Salon.nomDe(n[1])):'En attente d\'un adversaire';b=suite('Manche suivante');
+    }else{
+      const st=(load('dm_stats')||{})[SOLO.niv]||{g:0,j:1};
+      p=`Niveau ${NIVEAUX[SOLO.niv].n} : ${pl(st.g,'gagnée')} sur ${st.j}`;b=`<button class="bp" onclick="soloNouveau('${SOLO.niv}')">Rejouer</button>`;
+    }
+    h=`<div class="bilan"><strong>${s.nul?'Match nul':s.gagne===e.moi?'🏆 Vous avez gagné !':m?'🏆 '+esc(nomJ(e,s.gagne))+' gagne':'Le téléphone gagne'}</strong><p>${s.nul||!s.nb[1-s.gagne]?'':(1-s.gagne===e.moi?'Vous ne pouvez plus bouger. ':'Plus aucun coup possible. ')}${p}</p>${b}</div>`;
+  }else{
+    h=`<div class="reste">${[0,1].map(j=>`<span><i class="past j${j}"></i>${pl(s.nb[j],'pion')}</span>`).join('')}</div>`;
+    const parti=m&&D().presence?m.j.find(i=>!Salon.present(i)):undefined;
+    /* Des dames qui tournent en rond : on peut s'arrêter là */
+    const long=s.calme>=30,veut=j=>e.nul?.[j]===e.c.length&&VU.c===e.c;
+    if(parti!==undefined){t=Salon.nomDe(parti)+' est parti';h+=suite('Nouvelle manche');}
+    else{
+      t=s.tour===e.moi?(s.chaine?'Continuez la prise !':s.prise?'À vous, prise obligatoire':'À vous, avec les '+(e.moi?'noirs':'pions or')):m?'Au tour de '+nomJ(e,s.tour):'Le téléphone réfléchit…';
+      const b=[];
+      if(!m&&s.tour===e.moi&&SOLO.c&&!s.chaine)b.push('<button class="bs" onclick="annuler()">Annuler mon coup</button>');
+      if(long&&!m&&on)b.push('<button class="bs" onclick="soloNul()">Match nul</button>');
+      if(long&&m&&e.moi>=0){
+        const lui=veut(1-e.moi);
+        if(lui)t=nomJ(e,1-e.moi)+' propose le match nul';
+        b.push(veut(e.moi)?'<button class="bs" disabled>Match nul proposé</button>':`<button class="${lui?'bp':'bs'}" onclick="proposeNul()">${lui?'Accepter le match nul':'Proposer le match nul'}</button>`);
+      }
+      if(b.length)h+=`<div class="${b.length>1?'deux':'pile'}">${b.join('')}</div>`;
+    }
+  }
+  $('bas').innerHTML=h;base(t);
+}
+
+// ── Jouer : toucher le pion puis la case, ou le faire glisser ──
+function joue(m){
+  const e=scene();if(!aMoi(e))return;
+  if(!e.m){soloPas(pas(m));return;}
+  if(e.m.j.some(i=>!Salon.present(i))){annonce('Attendez le retour de votre adversaire');peint();return;}
+  Salon.ref(`essais/${e.m.n}/c`).transaction(c=>(c||'')===e.c?e.c+pas(m):undefined).catch(()=>annonce('Coup non envoyé, vérifiez internet'));
+}
+{
+  const B=$('damier');
+  const ou=ev=>{const r=B.getBoundingClientRect(),u=r.width/8;return{x:(ev.clientX-r.left)/u,y:(ev.clientY-r.top)/u};};
+  const kase=(e,o)=>{const x=Math.floor(o.x),y=Math.floor(o.y);if(x<0||x>7||y<0||y>7)return null;return e.moi===1?[7-y,7-x]:[y,x];};
+  const coup=(s,p)=>SEL&&p&&s.permis.find(m=>m.from[0]===SEL[0]&&m.from[1]===SEL[1]&&m.to[0]===p[0]&&m.to[1]===p[1]);
+  B.addEventListener('pointerdown',ev=>{
+    const e=scene();if(ev.button||!aMoi(e))return;
+    const s=lit(e.c,e.nul),o=ou(ev),p=kase(e,o);if(!p)return;
+    const m=coup(s,p);if(m){joue(m);return;}
+    const mien=s.b[p[0]][p[1]]?.player===e.moi;
+    if(!s.permis.some(m=>m.from[0]===p[0]&&m.from[1]===p[1])){
+      if(mien&&s.prise)annonce(s.chaine?'Ce pion doit continuer la prise':'Prise obligatoire avec un autre pion');
+      if(!s.chaine&&SEL){SEL=null;peint();}
+      return;
+    }
+    SEL=p;sonClic(.3);peint();
+    GLISSE={o,el:B.querySelector(`.pion[data-id="${s.b[p[0]][p[1]].id}"]`),fait:false};
+    B.setPointerCapture(ev.pointerId);
+  });
+  B.addEventListener('pointermove',ev=>{
+    if(!GLISSE)return;
+    const o=ou(ev);
+    if(Math.hypot(o.x-GLISSE.o.x,o.y-GLISSE.o.y)>.3)GLISSE.fait=true;
+    if(!GLISSE.fait)return;
+    GLISSE.el.classList.add('main');
+    GLISSE.el.style.setProperty('--x',Math.max(-.4,Math.min(7.400,o.x-.5)));GLISSE.el.style.setProperty('--y',Math.max(-.4,Math.min(7.400,o.y-.5)));
+  });
+  B.addEventListener('pointerup',ev=>{
+    if(!GLISSE)return;
+    const f=GLISSE.fait;GLISSE=null;if(!f)return;
+    const e=scene(),m=aMoi(e)&&coup(lit(e.c,e.nul),kase(e,ou(ev)));
+    if(m)joue(m);else peint();
+  });
+  B.addEventListener('pointercancel',()=>{GLISSE=null;peint();});
+}
+
+// ── Suivi de la partie en ligne ──
+Salon.change=n=>{
+  const m=manche();
+  if(!m){if(D().slots&&D().presence!==undefined)salle();return;}
+  if(!D().slots||D().essais===undefined||n==='status'||n==='host'||n==='mode')return;
+  /* Quelqu'un entre pendant qu'on fait glisser un pion : on ne redessine pas sous le doigt */
+  if(GLISSE&&n!=='manches'&&n!=='essais')return;
+  const etape=Salon.code+m.n;
+  if(ETAPE!==etape){ETAPE=etape;stopAnim();}
+  if($('partie').style.display==='none')jouer();
+  dessine();
+};
+
+// ── Démarrage ──
+demarre();
+</script>
+</body>
+</html>
