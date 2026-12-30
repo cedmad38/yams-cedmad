@@ -125,7 +125,7 @@
 <script src="vocal.js?v=1"></script>
 <script src="fete.js?v=1"></script>
 <script src="coinche.js?v=1"></script>
-<script src="commun.js?v=11"></script>
+<script src="commun.js?v=12"></script>
 <script>
 const K=Coinche;
 let SOLO=null,VU={cle:'',c:''},ANIM=0,TORDI=0,ENVOI=false,LEVE=-1,MISE={v:0,s:-1},DER=false,TDER=0;
@@ -184,7 +184,7 @@ async function mancheSuivante(){
 function scene(){
   if(!Salon.enLigne())return SOLO&&{cle:'solo'+SOLO.id,c:SOLO.c,r:SOLO,moi:0};
   const m=manche();if(!m)return null;
-  return{cle:Salon.code+m.n,c:ecrit(m.n),r:m,m,moi:m.j.indexOf(Salon.slot)};
+  return{cle:Salon.code+m.n,c:ecrit(m.n),r:m,m,moi:Salon.slot<0?-1:m.j.indexOf(Salon.slot)};
 }
 const vue=e=>Math.max(0,e.moi);
 const rel=(e,j)=>(j-vue(e)+4)%4;
@@ -319,7 +319,7 @@ function peint(force){
   if(enl&&e.moi<0&&Salon.slot>=0&&!fini)h+=e.m.j.map((i,j)=>i<0?`<button class="bs" onclick="assieds(${j})">Prendre la place de ${nomJ(e,j)}, avec ${esc(nomJ(e,(j+2)%4))}</button>`:'').join('');
   if(fini&&libre&&enl&&Salon.slot===hote())h=`<div style="padding:14px;margin-top:8px;border-radius:15px;background:var(--verre)">${reglages(true,regle())}</div>`;
   if($('suite').innerHTML!==h)$('suite').innerHTML=h;
-  if(libre)base(parti?nomJ(e,s.tour)+' est parti':DER?'Le dernier pli':fini||s.bilan?'':enl&&Salon.spectateur()?'Vous regardez la partie':enl&&e.moi<0?'Vous jouerez la prochaine partie':moi?(s.phase==='sur'?'On vous a coinchés !':ench?'À vous de parler':LEVE>=0?'Touchez encore la carte pour la jouer':'À vous de jouer'):'C\'est à '+nomJ(e,s.tour).replace(/^(Gauche|Droite)$/,x=>'votre '+x.toLowerCase()).replace('Partenaire','votre partenaire'));
+  if(libre)base(parti?nomJ(e,s.tour)+' a quitté la partie':DER?'Le dernier pli':fini||s.bilan?'':enl&&Salon.spectateur()?'Vous regardez la partie':enl&&e.moi<0?'Vous jouerez la prochaine partie':moi?(s.phase==='sur'?'On vous a coinchés !':ench?'À vous de parler':LEVE>=0?'Touchez encore la carte pour la jouer':'À vous de jouer'):'C\'est à '+nomJ(e,s.tour).replace(/^(Gauche|Droite)$/,x=>'votre '+x.toLowerCase()).replace('Partenaire','votre partenaire'));
   if(libre)automate(e,s,moi);
 }
 function peintMain(e,s,t,moi,ench){

@@ -97,7 +97,7 @@
 
 <script src="vocal.js?v=1"></script>
 <script src="fete.js?v=1"></script>
-<script src="commun.js?v=11"></script>
+<script src="commun.js?v=12"></script>
 <script>
 // ── Règles ──
 /* Un cheval : -1 à l'écurie, 0 à 55 sur le tour (55 = au pied de son escalier), 56 à 61 sur les marches, 62 arrivé.
@@ -433,7 +433,7 @@ function peint(avant){
     h=`<div class="bilan"><strong>${s.gagne===e.moi?'🏆 Vous avez gagné !':'🏆 '+esc(nomJ(e,s.gagne))+' gagne'}</strong><p>${enl?(la.length<2?'En attente d\'un adversaire':'Tous ses chevaux sont arrivés'.replace('Tous ses',s.gagne===e.moi?'Tous vos':'Tous ses')):pl(st.g,'partie')+(st.g>1?' gagnées':' gagnée')+' sur '+st.j}</p>${enl?(Salon.spectateur()?'':'<button class="bp" onclick="mancheSuivante()">Nouvelle partie</button>'):`<button class="bp" onclick="soloNouveau(${e.r.n-1})">Rejouer</button>`}${enl&&Salon.slot===hote()?'<div style="margin-top:14px">'+reglages(true,regle())+'</div>':''}</div>`;
   }else if(parti&&e.moi>=0&&!s.out[e.moi])h=`<button class="bs" style="width:100%;margin-top:8px" onclick="sansLui()">Continuer sans ${esc(nom)}</button>`;
   $('suite').innerHTML=h;
-  if(libre)base(parti?nom+' est parti':enl&&Salon.spectateur()?'Vous regardez la partie':enl&&e.moi<0?'Vous jouerez la prochaine partie':enl&&s.out[e.moi]?'La partie a continué sans vous':'');
+  if(libre)base(parti?nom+' a quitté la partie':enl&&Salon.spectateur()?'Vous regardez la partie':enl&&e.moi<0?'Vous jouerez la prochaine partie':enl&&s.out[e.moi]?'La partie a continué sans vous':'');
   if(!enl&&libre)ordi(e,s);
 }
 /* On peut viser large : le cheval ou la case d'arrivée la plus proche du doigt */
