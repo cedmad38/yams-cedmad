@@ -123,7 +123,7 @@ const FB_CFG={
   messagingSenderId:'963006567688',
   appId:'1:963006567688:web:dca71a6bf1b3de99abc8bd'
 };
-try{firebase.initializeApp(FB_CFG);FBDB=firebase.database();}catch(e){console.warn('Firebase',e);}
+try{firebase.initializeApp(FB_CFG);FBDB=Famille.base(firebase.database());}catch(e){console.warn('Firebase',e);}
 const NET_WORDS=['ROSE','BLEU','LUNE','FEUX','VENT','BOIS','CHAT','POIS','DAME','TOUR'];
 const GENRES={mm:['Mastermind','mastermind.html'],dlm:['Yams','yams.html']};
 

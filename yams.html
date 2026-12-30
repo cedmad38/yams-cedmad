@@ -362,6 +362,7 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 </head>
 <body>
+<script src="famille.js?v=1"></script>
 <div id="yg">
 
   <!-- ── Accueil ── -->
@@ -1234,7 +1235,7 @@ const FB_CFG={
   messagingSenderId:'963006567688',
   appId:'1:963006567688:web:dca71a6bf1b3de99abc8bd'
 };
-try{firebase.initializeApp(FB_CFG);FBDB=firebase.database();}catch(e){console.warn('Firebase',e);}
+try{firebase.initializeApp(FB_CFG);FBDB=Famille.base(firebase.database());}catch(e){console.warn('Firebase',e);}
 
 
 
