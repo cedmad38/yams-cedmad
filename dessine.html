@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07060f">
+<meta name="robots" content="noindex">
+<title>Dessine et devine</title>
+<link rel="stylesheet" href="commun.css?v=2">
+<style>
+  /* ── Le mot et le temps ── */
+  #bandeau{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;margin:0 8px 6px;min-height:36px}
+  #mot{min-width:0;font-size:20px;font-weight:800;line-height:1.1;text-shadow:0 1px 8px #000;overflow-wrap:anywhere}
+  #mot small{display:block;font-size:12px;font-weight:600;color:var(--txt2)}
+  .lettres{display:flex;flex-wrap:wrap;gap:4px 5px;align-items:end}
+  .lettres i{font-style:normal;width:16px;height:24px;border-bottom:3px solid var(--or);text-align:center;font-size:19px;line-height:22px;text-transform:uppercase}
+  .lettres i.vide{border:0;width:8px}
+  .lettres i.signe-l{border:0;width:9px}
+  #temps{min-width:52px;padding:4px 10px;border-radius:12px;background:var(--verre);border:1px solid var(--verre-bord);font-size:20px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
+  #temps.vite{background:var(--rouge);border-color:#ff8a9a}
+
+  /* ── La feuille ── */
+  #toile{position:relative;width:min(calc(100vw - 12px),calc((100svh - 330px)*4/3),508px);min-width:min(calc(100vw - 12px),300px);aspect-ratio:4/3;margin:0 auto;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 8px 26px rgba(0,0,0,.55)}
+  #dessin{display:block;width:100%;height:100%}
+  #dessin.main{touch-action:none;cursor:crosshair}
+  #voile{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:9px;padding:12px;text-align:center;color:var(--encre);background:#fff}
+  #voile b{font-size:19px;font-weight:800}
+  #voile .bp{width:min(100%,270px);min-height:46px;font-size:18px}
+
+  /* ── Crayons ── */
+  #bas{padding:0 6px}
+  .couleurs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+  .couleurs button{height:34px;border:2px solid rgba(255,255,255,.35);border-radius:10px;padding:0;cursor:pointer;background:var(--k)}
+  .couleurs [aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px var(--or)}
+  .traits{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:6px}
+  .traits button{height:42px;border:1.500px solid var(--verre-bord);border-radius:11px;padding:0;background:var(--verre);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;cursor:pointer}
+  .traits [aria-pressed=true]{background:var(--or);color:#2a1500;border-color:var(--or)}
+  .traits i{display:block;border-radius:50%;background:currentColor}
+  .traits svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}
+  .qui{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:7px}
+  .qui .bp{flex:1 1 90px;min-height:42px;padding:0 10px;font-size:15px}
+
+  /* ── Réponses ── */
+  .rep{display:grid;grid-template-columns:1fr auto;gap:8px}
+  .rep input{width:100%;min-width:0;min-height:48px;border:0;border-radius:var(--rayon);padding:0 14px;font:700 18px var(--font);color:var(--encre);background:#fff;outline:none}
+  .rep input:focus{box-shadow:0 0 0 3px var(--or)}
+  #essais{margin-top:8px;font-size:15px;line-height:1.5;max-height:140px;overflow-y:auto;border-radius:12px;background:var(--verre)}
+  #essais:empty{display:none}
+  #essais div{padding:3px 12px;overflow-wrap:anywhere}
+  #essais b{color:#a9c1ff}
+  #essais .ok{background:rgba(24,160,80,.55);font-weight:700}
+  #essais .ok b{color:#fff}
+  .trouve{text-align:center;font-weight:700;font-size:17px;padding:12px;border-radius:var(--rayon);background:rgba(24,160,80,.75)}
+  .rang{display:grid;gap:4px;margin:8px 0 10px;text-align:left}
+  .rang div{display:flex;justify-content:space-between;padding:5px 12px;border-radius:10px;background:rgba(255,255,255,.1);font-weight:700}
+  .rang .top{background:var(--or);color:#2a1500}
+  .choix{margin-bottom:12px}
+  .choix .lib{margin-bottom:6px}
+  .dessine #chat{display:none!important}
+</style>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+</head>
+<body>
+<script src="famille.js?v=1"></script>
+<div id="page">
+  <div id="accueil">
+    <a class="bi coin g" href="index.html" aria-label="Tous les jeux" style="text-decoration:none">&#8249;</a>
+    <button class="bi btson coin d" onclick="sonBascule()"></button>
+    <div class="titre">Dessine<br>et devine</div>
+    <div class="signe">par Cedmad</div>
+
+    <div id="e_menu">
+      <div class="ygcard pile">
+        <button class="bp" onclick="ecran('e_ligne')">Jouer en famille</button>
+        <p class="netmsg" style="margin:0">Chacun sur son téléphone.<br>L'un dessine, tous les autres devinent.</p>
+      </div>
+      <div class="ygcard">
+        <p class="lib">Tous autour d'un seul téléphone</p>
+        <div class="niveaux" id="nivlocal"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="partie" style="display:none">
+    <div class="tete">
+      <button class="bi" onclick="quitter()" aria-label="Quitter">&#8249;</button>
+      <div id="titre"><b>Dessine et devine</b> <span id="soustitre"></span></div>
+      <button class="bi btson" onclick="sonBascule()"></button>
+    </div>
+    <div class="joueurs" id="joueurs"></div>
+    <div id="bandeau"><div id="mot"></div><div id="temps" role="timer"></div></div>
+    <div id="toile"><canvas id="dessin" width="1000" height="750" aria-label="Le dessin"></canvas><div id="voile"></div></div>
+    <div id="msg" role="status"></div>
+    <div id="bas"></div>
+    <div id="chat" class="feuille" style="display:none"></div>
+  </div>
+</div>
+
+<script src="vocal.js?v=1"></script>
+<script src="fete.js?v=1"></script>
+<script src="commun.js?v=8"></script>
+<script src="mots.js?v=1"></script>
+<script>
+const NIVEAUX={facile:{n:'Enfants',t:'Chat, maison, fusée…'},moyen:{n:'Famille',t:'Jongleur, tornade, méduse…'},dur:{n:'Costaud',t:'Cauchemar, marée basse…'}};
+const COULEURS=['#111111','#8a8f98','#8b4a20','#e0322f','#ff8a1f','#ffd21f','#2fae4a','#9be15d','#35b7f0','#1f4fd8','#8a3fd1','#ff7ab8'];
+const NOMSC=['Noir','Gris','Marron','Rouge','Orange','Jaune','Vert','Vert clair','Bleu ciel','Bleu','Violet','Rose'];
+const TAILLES=[8,20,46],GOMME=70;
+
+// ── État ──
+let LOCAL=null,VU={cle:'',fin:false,ok:0},BAS='',TIC=0,DERSEC=-1,SUIVI=null;
+let CRAYON={c:0,w:0,g:false};
+Salon.jeu='dd';
+const REGLE={niv:'facile',vx:false,du:80,to:2};
+const D=()=>Salon.d;
+function reglages(moi,r){
+  const choix=(t,k,l)=>`<div class="choix"><p class="lib">${t}</p><div class="deux${l.length>2?' trois':''}">${l.map(([v,n])=>`<button class="bs" ${moi?'':'disabled'} aria-pressed="${r[k]===v}" onclick='regler({${k}:${JSON.stringify(v)}})'>${n}</button>`).join('')}</div></div>`;
+  return choix('Mots à dessiner','niv',Object.entries(NIVEAUX).map(([k,N])=>[k,N.n]))
+    +choix('Pour répondre','vx',[[false,'On écrit'],[true,'À voix haute']])
+    +choix('Temps pour dessiner','du',[[50,'50 s'],[80,'80 s'],[120,'2 min']])
+    +choix('Dessins par personne','to',[[1,'1'],[2,'2'],[3,'3']]);
+}
+function menu(){$('nivlocal').innerHTML=Object.entries(NIVEAUX).map(([k,N])=>`<button onclick="localNouveau('${k}')">${N.n}<small>${N.t}</small></button>`).join('');}
+function oublie(){LOCAL=null;suivre(null);clearInterval(TIC);TIC=0;VU={cle:'',fin:false,ok:0};BAS='';document.body.classList.remove('dessine');}
+
+/* Trois mots au choix, jamais déjà proposés dans cette partie */
+function troisMots(niv,vus){
+  let l=MOTS[niv].filter(m=>!vus.has(m));if(l.length<3)l=[...MOTS[niv]];
+  return[0,1,2].map(()=>l.splice(Math.floor(Math.random()*l.length),1)[0]);
+}
+
+// ── Un seul téléphone ──
+function localNouveau(niv){LOCAL={niv,n:0,ok:0,vus:new Set(),id:Date.now()};localSuite();}
+function localSuite(){
+  const mots=troisMots(LOCAL.niv,LOCAL.vus);mots.forEach(m=>LOCAL.vus.add(m));
+  LOCAL.m={n:++LOCAL.n,mots,vx:true,du:80,ops:[]};
+  suivre('local'+LOCAL.id+LOCAL.n);jouer();dessine();
+}
+
+// ── En famille ──
+/* manches/n = {d: qui dessine, p: numéro de partie, mots, mot, deb: départ du temps, du, vx, to, fin:{r,der}}
+   essais/n  = {s: qui répond, t: sa réponse} ou {s, ok:true}
+   dessin/n  = les traits, ajoutés au fur et à mesure */
+const presents=()=>Salon.joueurs().map(j=>j.i).filter(i=>Salon.present(i));
+const manches=()=>ents(D().manches).map(([n,m])=>({n:+n,...m}));
+/* Ceux qui ont trouvé, dans l'ordre */
+function trouveurs(n){
+  const l=[];
+  ents(D().essais?.[n]).filter(([,e])=>e.ok).sort((a,b)=>a[1].ts-b[1].ts||(a[0]<b[0]?-1:1)).forEach(([,e])=>{if(!l.includes(e.s))l.push(e.s);});
+  return l;
+}
+/* 3 points au premier, 2 au deuxième, 1 aux autres, et 2 au dessinateur dès que quelqu'un trouve */
+function points(p){
+  const v={};
+  manches().filter(m=>m.p===p).forEach(m=>{const l=trouveurs(m.n);l.forEach((s,k)=>v[s]=(v[s]||0)+Math.max(1,3-k));if(l.length)v[m.d]=(v[m.d]||0)+2;});
+  return v;
+}
+const faits=(p,i)=>manches().filter(m=>m.p===p&&m.d===i).length;
+/* Le prochain : celui qui a le moins dessiné dans la partie, puis celui qui attend depuis le plus longtemps */
+function prochain(p){
+  const der=i=>Math.max(0,...manches().filter(m=>m.d===i).map(m=>m.n));
+  return presents().sort((a,b)=>faits(p,a)-faits(p,b)||der(a)-der(b)||a-b)[0];
+}
+async function mancheSuivante(){
+  const m=manche();
+  if(m&&!m.fin)return;
+  if(presents().length<2){annonce('Il faut être au moins deux');return;}
+  const r=regle(),neuve=!m||m.fin.der,p=neuve?(m?.p||0)+1:m.p,n=(m?.n||0)+1;
+  const vus=new Set(manches().flatMap(x=>x.mots||[]));
+  const suiv={d:prochain(p),p,mots:troisMots(r.niv,vus),vx:r.vx,du:r.du,to:r.to,ts:firebase.database.ServerValue.TIMESTAMP};
+  await Salon.ref('manches/'+n).transaction(x=>x?undefined:suiv);
+  Salon.ref('status').set('playing');
+  if(m)Salon.ref('dessin/'+m.n).remove();
+}
+/* Le premier téléphone qui voit la fin l'écrit pour tout le monde */
+let FINI='';
+function finir(raison){
+  if(LOCAL){LOCAL.m.fin={r:raison};if(raison==='tous')LOCAL.ok++;dessine();return;}
+  const m=manche();if(!m||m.fin||Salon.slot<0||FINI===Salon.code+m.n)return;
+  FINI=Salon.code+m.n;
+  const der=!presents().some(i=>faits(m.p,i)<m.to);
+  Salon.ref(`manches/${m.n}/fin`).transaction(x=>x?undefined:{r:raison,der}).catch(()=>{FINI='';});
+}
+function choisir(k){
+  if(LOCAL){Object.assign(LOCAL.m,{mot:LOCAL.m.mots[k],deb:Date.now()});dessine();return;}
+  const m=manche();if(m.mot||m.d!==Salon.slot)return;
+  Salon.ref('manches/'+m.n).update({mot:m.mots[k],deb:firebase.database.ServerValue.TIMESTAMP});
+}
+function repondre(){
+  const e=scene(),i=$('rep'),t=i.value.trim();
+  if(!t||e.phase!=='dessin'||e.moi)return;
+  i.value='';i.focus();
+  const ts=firebase.database.ServerValue.TIMESTAMP,ok=juste(t,e.m.mot);
+  Salon.ref('essais/'+e.m.n).push(ok?{s:Salon.slot,ok:true,ts}:{s:Salon.slot,t:t.slice(0,40),ts});
+  if(!ok&&presque(t,e.m.mot))annonce('« '+t+' » : presque !');
+}
+/* À voix haute : le dessinateur désigne celui qui a trouvé */
+function designe(s){
+  const m=manche();if(!m||m.fin||m.d!==Salon.slot)return;
+  Salon.ref('essais/'+m.n).push({s,ok:true,ts:firebase.database.ServerValue.TIMESTAMP}).then(()=>finir('tous'));
+}
+
+/* phase : choix, dessin ou fin ; moi : c'est moi qui dessine */
+function scene(){
+  const m=LOCAL?LOCAL.m:manche();if(!m)return null;
+  return{m,moi:!!LOCAL||m.d===Salon.slot,phase:m.fin?'fin':m.mot?'dessin':'choix',cle:LOCAL?'local'+LOCAL.id+m.n:Salon.code+m.n};
+}
+const reste=m=>Math.max(0,m.du-((LOCAL?Date.now():Salon.maintenant())-m.deb)/1000);
+
+// ── Dessin de l'écran ──
+/* Une lettre à la moitié du temps, une deuxième aux trois quarts pour les mots longs */
+function indice(m,r){
+  const l=[...m.mot],pos=l.map((c,i)=>/[\p{L}]/u.test(c)?i:-1).filter(i=>i>=0),vues=new Set();
+  const g=pos.length*7+l[0].codePointAt(0);
+  if(pos.length>2&&r<m.du/2)vues.add(pos[g%pos.length]);
+  if(pos.length>5&&r<m.du/4)vues.add(pos[(g+Math.floor(pos.length/2))%pos.length]);
+  return'<div class="lettres">'+l.map((c,i)=>c===' '?'<i class="vide"></i>':pos.includes(i)?`<i>${vues.has(i)?esc(c):''}</i>`:`<i class="signe-l">${esc(c)}</i>`).join('')+'</div>';
+}
+function dessine(){
+  const e=scene();if(!e)return;
+  const{m,phase,moi}=e,enl=!LOCAL,ok=enl?trouveurs(m.n):[],spec=enl&&Salon.spectateur();
+  suivre(e.cle);
+  const suite=VU.cle===e.cle,finNeuve=suite&&!VU.fin&&phase==='fin';
+  if(!suite){Fete.stop();CRAYON={c:0,w:0,g:false};}
+  if(suite&&ok.length>VU.ok&&phase!=='fin')sonAir([[7,0,.18],[12,.12,.4]],.22);
+  VU={cle:e.cle,fin:phase==='fin',ok:ok.length};
+  document.body.classList.toggle('dessine',phase!=='fin');
+
+  $('soustitre').textContent=enl?'('+Salon.code+')':NIVEAUX[LOCAL.niv].n;
+  show('joueurs',enl);
+  if(enl){
+    const v=points(m.p);
+    $('joueurs').innerHTML='<span class="vxbar"></span>'+Salon.joueurs().filter(j=>Salon.present(j.i)||v[j.i]).map(j=>`<button disabled data-j="${j.i}" class="${j.i===m.d?'actif':''}">${j.i===m.d?'✏️ ':ok.includes(j.i)?'✅ ':''}${esc(j.nom)}${Salon.present(j.i)?'':'<span class="absent"></span>'}<b>${v[j.i]||0}</b></button>`).join('')+'<span class="vxgens"></span>';
+    Vocal.peint();
+  }
+
+  /* Le choix du mot se fait sur la feuille */
+  show('voile',phase==='choix');
+  if(phase==='choix')$('voile').innerHTML=moi?`<b>${enl?'À vous de dessiner !':'Celui qui dessine choisit son mot'}</b>${enl?'':'<span>Les autres ne regardent pas</span>'}${m.mots.map((x,k)=>`<button class="bp" onclick="choisir(${k})">${esc(x)}</button>`).join('')}`:`<b>${esc(Salon.nomDe(m.d))} choisit un mot…</b><span>Préparez-vous à deviner</span>`;
+  $('dessin').classList.toggle('main',phase==='dessin'&&moi);
+  if(phase!=='dessin'||!moi)leve();
+
+  /* Le bas n'est refait que si la situation change : on ne coupe pas quelqu'un qui écrit */
+  const parti=enl&&phase!=='fin'&&D().presence&&!Salon.present(m.d),deja=ok.includes(Salon.slot);
+  const autres=enl?presents().filter(i=>i!==m.d):[];
+  const cle=[e.cle,phase,moi,parti,deja,spec,moi&&m.vx?autres.join():'',phase==='fin'?JSON.stringify([regle(),presents(),points(m.p),m.fin,Salon.slot]):''].join('|');
+  if(BAS!==cle){
+    BAS=cle;
+    $('bas').innerHTML=phase==='fin'?bilan(e,spec):parti?(spec?'':'<button class="bp" style="width:100%" onclick="finir(\'parti\')">Passer son tour</button>'):phase==='choix'?'':moi?(m.vx?`<div class="qui">${enl?autres.map(i=>`<button class="bp" onclick="designe(${i})">${esc(Salon.nomDe(i))} a trouvé</button>`).join(''):'<button class="bp" onclick="finir(\'tous\')">Trouvé !</button><button class="bs" style="flex:1" onclick="finir(\'temps\')">Personne ne trouve</button>'}</div>`:'')+crayons()
+      :(spec||m.vx?'':deja?'<div class="trouve">Bravo, vous avez trouvé !</div>':'<form class="rep" onsubmit="repondre();return false"><input id="rep" type="text" placeholder="Votre réponse" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Votre réponse"><button class="bp">OK</button></form>')+'<div id="essais"></div>';
+    const i=$('rep');if(i)i.onfocus=()=>setTimeout(()=>$('bandeau').scrollIntoView({behavior:'smooth',block:'start'}),350);
+  }
+  if($('essais'))$('essais').innerHTML=ents(D().essais?.[m.n]).sort((a,b)=>b[1].ts-a[1].ts).slice(0,12).map(([,x])=>x.ok?`<div class="ok"><b>${esc(Salon.nomDe(x.s))}</b> a trouvé !</div>`:`<div><b>${esc(Salon.nomDe(x.s))}</b> ${esc(x.t)}</div>`).join('');
+
+  base(parti?Salon.nomDe(m.d)+' est parti':phase==='choix'?'':phase==='fin'?'':moi?(m.vx?(enl?'Touchez le prénom de celui qui trouve':'Les autres devinent à voix haute'):ok.length?pl(ok.length,'personne')+(ok.length>1?' ont trouvé':' a trouvé'):'Les autres cherchent…'):spec?'Vous regardez la partie':m.vx?'Dites le mot à voix haute !':'Que dessine '+Salon.nomDe(m.d)+' ?');
+  horloge();
+  if(!TIC)TIC=setInterval(horloge,250);
+  if(finNeuve)fini(e,ok);
+}
+function fini(e,ok){
+  const m=e.m;
+  if(!m.fin.der||LOCAL){if(m.fin.r==='tous'||ok.length)sonAir([[0,0,.2],[4,.12,.2],[7,.24,.5]],.24);else sonPerdu();return;}
+  const v=points(m.p),max=Math.max(0,...Object.values(v)),l=Object.keys(v).filter(i=>v[i]===max).map(Number);
+  if(!max)return sonPerdu();
+  const moi=l.includes(Salon.slot);
+  Fete.victoire({titre:l.length>1?'ÉGALITÉ !':moi?'VICTOIRE !':'BRAVO !',nom:l.map(i=>Salon.nomDe(i)).join(' et '),perdu:!moi&&Salon.slot>=0,dans:1500});
+}
+function bilan(e,spec){
+  const m=e.m;
+  if(LOCAL)return`<div class="bilan"><strong>${m.fin.r==='tous'?'Trouvé !':'C\'était : '+esc(m.mot)}</strong><p>${pl(LOCAL.ok,'mot')} ${LOCAL.ok>1?'trouvés':'trouvé'} sur ${LOCAL.n}. Passez le téléphone au suivant.</p><button class="bp" onclick="localSuite()">Dessin suivant</button></div>`;
+  const l=trouveurs(m.n),titre=m.mot?'C\'était : '+esc(m.mot):'Tour passé';
+  const qui=!m.mot?'':l.length?l.map((s,k)=>esc(Salon.nomDe(s))+' +'+Math.max(1,3-k)).concat(esc(Salon.nomDe(m.d))+' +2').join(', '):'Personne n\'a trouvé';
+  if(!m.fin.der){
+    const p=prochain(m.p);
+    return`<div class="bilan"><strong>${titre}</strong><p>${qui}${qui?'<br>':''}${p===undefined?'':p===Salon.slot?'Ensuite, c\'est à vous de dessiner':'Ensuite, '+esc(Salon.nomDe(p))+' dessine'}</p>${spec?'':'<button class="bp" onclick="mancheSuivante()">Dessin suivant</button>'}</div>`;
+  }
+  const v=points(m.p),r=Salon.joueurs().filter(j=>Salon.present(j.i)||v[j.i]).sort((a,b)=>(v[b.i]||0)-(v[a.i]||0));
+  return`<div class="bilan"><strong>${titre}</strong><p>${qui}</p><div class="rang">${r.map(j=>`<div class="${v[j.i]&&v[j.i]===v[r[0].i]?'top':''}"><span>${esc(j.nom)}</span><span>${pl(v[j.i]||0,'point')}</span></div>`).join('')}</div>${spec?'':'<button class="bp" onclick="mancheSuivante()">Nouvelle partie</button>'}${Salon.slot===hote()?'<div style="margin-top:16px">'+reglages(true,regle())+'</div>':''}</div>`;
+}
+let MOTVU='';
+function horloge(){
+  const e=scene();if(!e)return;
+  const{m,phase,moi}=e,r=phase==='dessin'?reste(m):0,s=Math.ceil(r);
+  $('temps').style.visibility=phase==='dessin'?'':'hidden';
+  $('temps').textContent=s+' s';$('temps').classList.toggle('vite',s<=10);
+  const h=phase==='choix'?'':phase==='fin'?(m.mot?esc(m.mot):''):moi?'<small>Dessinez</small>'+esc(m.mot):trouveurs(m.n).includes(Salon.slot)?esc(m.mot):indice(m,r);
+  if(MOTVU!==h||!$('mot').innerHTML){MOTVU=h;$('mot').innerHTML=h;}
+  if(phase!=='dessin')return;
+  if(s!==DERSEC){DERSEC=s;if(s<=10&&s>0)sonClic(.35);}
+  if(!r){finir('temps');return;}
+  if(LOCAL||!D().presence)return;
+  const ok=trouveurs(m.n),la=presents().filter(i=>i!==m.d);
+  if(ok.length&&la.every(i=>ok.includes(i)))finir('tous');
+}
+
+// ── La feuille ──
+/* Un trait voyage par petits morceaux : {i: numéro du trait, c: couleur, w: épaisseur, p: "xxxyyy…"} ; {u:1} annule, {x:1} efface tout */
+const G=$('dessin').getContext('2d');
+let TRAITS=[],TRACE=null;
+function point(ox,oy,x,y,t){
+  G.strokeStyle=G.fillStyle=t.c<0?'#ffffff':COULEURS[t.c]||'#111111';G.lineWidth=t.w;G.lineCap=G.lineJoin='round';
+  if(ox===x&&oy===y){G.beginPath();G.arc(x,y,t.w/2,0,7);G.fill();return;}
+  G.beginPath();G.moveTo(ox,oy);G.lineTo(x,y);G.stroke();
+}
+function blanc(){G.fillStyle='#ffffff';G.fillRect(0,0,1000,750);}
+function morceau(t,p){
+  for(let k=0;k+5<p.length;k+=6){
+    const x=+p.substr(k,3),y=+p.substr(k+3,3);
+    point(t.x??x,t.y??y,x,y,t);t.x=x;t.y=y;
+  }
+}
+function toutRedessine(){
+  blanc();
+  TRAITS.slice(TRAITS.findLastIndex(t=>t.vide)+1).forEach(t=>{t.x=t.y=undefined;morceau(t,t.p);});
+}
+function applique(o){
+  if(o.u){TRAITS.pop();toutRedessine();}
+  else if(o.x){TRAITS.push({vide:true});blanc();}
+  else{
+    let t=TRAITS[TRAITS.length-1];
+    if(!t||t.i!==o.i){t={i:o.i,c:o.c,w:Math.max(2,Math.min(120,+o.w||8)),p:''};TRAITS.push(t);}
+    const p=String(o.p||'');t.p+=p;morceau(t,p);
+  }
+}
+/* Suit les traits de la manche, y compris en arrivant au milieu */
+function suivre(cle){
+  if((SUIVI?.cle||null)===cle)return;
+  SUIVI?.fin?.();SUIVI=null;TRAITS=[];TRACE=null;blanc();
+  if(!cle)return;
+  SUIVI={cle};
+  if(LOCAL)return;
+  const r=Salon.ref('dessin/'+manche().n),f=s=>applique(s.val()||{});
+  r.on('child_added',f);SUIVI.fin=()=>r.off('child_added',f);
+}
+function envoie(o){
+  if(LOCAL)applique(o);else Salon.ref('dessin/'+manche().n).push(o);
+}
+function crayons(){
+  return`<div class="couleurs" id="couleurs">${COULEURS.map((c,i)=>`<button style="--k:${c}" aria-label="${NOMSC[i]}" aria-pressed="${!CRAYON.g&&CRAYON.c===i}" onclick="prend({c:${i},g:false})"></button>`).join('')}</div>
+  <div class="traits" id="traits">${TAILLES.map((w,i)=>`<button aria-label="Trait ${['fin','moyen','épais'][i]}" aria-pressed="${!CRAYON.g&&CRAYON.w===i}" onclick="prend({w:${i},g:false})"><i style="width:${[6,12,22][i]}px;height:${[6,12,22][i]}px"></i></button>`).join('')}
+    <button aria-pressed="${CRAYON.g}" onclick="prend({g:true})" aria-label="Gomme"><svg viewBox="0 0 24 24"><path d="M8.500 19.500 3.700 14.700a1.500 1.500 0 0 1 0-2.100l8.600-8.600a1.500 1.500 0 0 1 2.100 0l5.600 5.600a1.500 1.500 0 0 1 0 2.100l-7.800 7.800zM8 8.500l7.500 7.500M8.500 19.500H21"/></svg></button>
+    <button onclick="annule()" aria-label="Annuler le dernier trait"><svg viewBox="0 0 24 24"><path d="M8 5 3.500 9.500 8 14M4 9.500h10a5.500 5.500 0 0 1 0 11h-3"/></svg></button>
+    <button onclick="efface()" aria-label="Tout effacer"><svg viewBox="0 0 24 24"><path d="M4 6.500h16M9 6V4h6v2M6.500 6.500l1 14h9l1-14M10.500 10.500v6M13.500 10.500v6"/></svg></button></div>`;
+}
+function prend(o){
+  Object.assign(CRAYON,o);sonClic(.25);
+  [...$('couleurs').children].forEach((b,i)=>b.setAttribute('aria-pressed',!CRAYON.g&&CRAYON.c===i));
+  [...$('traits').children].slice(0,4).forEach((b,i)=>b.setAttribute('aria-pressed',i===3?CRAYON.g:!CRAYON.g&&CRAYON.w===i));
+}
+const peut=()=>{const e=scene();return!!e&&e.moi&&e.phase==='dessin'&&reste(e.m)>0;};
+function annule(){if(peut()&&!TRACE&&TRAITS.length)envoie({u:1});}
+function efface(){if(peut()&&!TRACE&&TRAITS.length&&!TRAITS[TRAITS.length-1].vide)envoie({x:1});}
+/* Envoie ce qui a été tracé depuis le dernier envoi */
+function vide(){
+  if(!TRACE)return;
+  clearTimeout(TRACE.t);TRACE.t=0;
+  if(TRACE.p){const p=TRACE.p;TRACE.p='';envoie({i:TRACE.i,c:TRACE.c,w:TRACE.w,p});}
+}
+function leve(){if(TRACE){vide();TRACE=null;}}
+{
+  const C=$('dessin'),trois=v=>String(v).padStart(3,'0');
+  const ajoute=ev=>{
+    const r=C.getBoundingClientRect(),x=Math.max(0,Math.min(999,Math.round((ev.clientX-r.left)/r.width*1000))),y=Math.max(0,Math.min(749,Math.round((ev.clientY-r.top)/r.height*750)));
+    const T=TRACE;if(T.x!==undefined&&Math.hypot(x-T.x,y-T.y)<4)return;
+    /* Tout de suite sur ma feuille, puis par paquets chez les autres */
+    point(T.x??x,T.y??y,x,y,T);T.x=x;T.y=y;T.p+=trois(x)+trois(y);
+    if(!T.t)T.t=setTimeout(vide,90);
+  };
+  C.addEventListener('pointerdown',ev=>{
+    if(ev.button||TRACE||!peut())return;
+    ev.preventDefault();C.setPointerCapture(ev.pointerId);
+    TRACE={id:ev.pointerId,i:Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),c:CRAYON.g?-1:CRAYON.c,w:CRAYON.g?GOMME:TAILLES[CRAYON.w],p:'',t:0};
+    ajoute(ev);
+  });
+  C.addEventListener('pointermove',ev=>{
+    if(TRACE?.id!==ev.pointerId)return;
+    if(!peut()){leve();return;}
+    const l=ev.getCoalescedEvents?.()||[];(l.length?l:[ev]).forEach(ajoute);
+  });
+  ['pointerup','pointercancel'].forEach(n=>C.addEventListener(n,ev=>{if(TRACE?.id===ev.pointerId)leve();}));
+  blanc();
+}
+
+// ── Suivi de la partie en ligne ──
+Salon.change=n=>{
+  if(!manche()){if(D().slots&&D().presence!==undefined)salle();return;}
+  if(!D().slots||D().essais===undefined||n==='status'||n==='host'||n==='mode'||n==='spectators')return;
+  if($('partie').style.display==='none')jouer();
+  dessine();
+};
+
+// ── Démarrage ──
+demarre();
+</script>
+</body>
+</html>
