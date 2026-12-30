@@ -125,7 +125,7 @@
 <script src="vocal.js?v=1"></script>
 <script src="fete.js?v=1"></script>
 <script src="poker.js?v=1"></script>
-<script src="commun.js?v=12"></script>
+<script src="commun.js?v=13"></script>
 <script>
 const K=Poker;
 let SOLO=null,VU={cle:'',c:''},ANIM=0,TORDI=0,ENVOI=false,MISE=0,COMBI=false;
@@ -205,11 +205,6 @@ function remplace(){const e=scene();if(e?.m&&e.moi>=0){const s=K.lit(e.c,e.r);if
 function assieds(j){const e=scene();if(e?.m&&e.moi<0&&Salon.slot>=0)Salon.ref(`manches/${e.m.n}/j/${j}`).transaction(x=>x===-1?Salon.slot:undefined);}
 
 // ── Sons ──
-function sonCarte(q=0){
-  if(!sonPret())return;
-  if(!SONS.carte)SONS.carte=[sonTampon(.09,[[210,.18,.02]],1,.022,.55),sonTampon(.08,[[240,.16,.018]],1,.018,.6)];
-  sonJoue('carte',AC.currentTime+q,.34,.92+Math.random()*.16);
-}
 function sonJetons(n){
   if(!sonPret())return;
   if(!SONS.jeton)SONS.jeton=[sonTampon(.07,[[3100,1,.012],[4700,.6,.008],[1900,.4,.01]],.5,.003,.8),sonTampon(.07,[[3400,1,.011],[5100,.5,.008],[2100,.4,.01]],.5,.003,.8)];

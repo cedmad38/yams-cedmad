@@ -125,7 +125,7 @@
 <script src="vocal.js?v=1"></script>
 <script src="fete.js?v=1"></script>
 <script src="coinche.js?v=1"></script>
-<script src="commun.js?v=12"></script>
+<script src="commun.js?v=13"></script>
 <script>
 const K=Coinche;
 let SOLO=null,VU={cle:'',c:''},ANIM=0,TORDI=0,ENVOI=false,LEVE=-1,MISE={v:0,s:-1},DER=false,TDER=0;
@@ -227,11 +227,6 @@ const PLACE=[[0,50],[-67,0],[0,-50],[67,0]],LOIN=[[0,210],[-210,-20],[0,-210],[2
 const calme=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function posePli(e,l,t,g){
   $('pli').innerHTML=l.map(({j,c})=>{const[x,y]=PLACE[rel(e,j)];return carte(c,t,'',`transform:translate(${x}px,${y}px)${g===j?';box-shadow:0 0 0 3px #ffd45e,0 2px 10px #000':''}`);}).join('');
-}
-function sonCarte(){
-  if(!sonPret())return;
-  if(!SONS.carte)SONS.carte=[sonTampon(.09,[[210,.18,.02]],1,.022,.55),sonTampon(.08,[[240,.16,.018]],1,.018,.6)];
-  sonJoue('carte',AC.currentTime,.34,.92+Math.random()*.16);
 }
 
 // ── Déroulé ──

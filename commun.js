@@ -81,6 +81,26 @@ function sonJoue(type,quand,vol,ton,x,clair){
   else g.connect(SON_OUT);
   s.start(quand);
 }
+/* Une carte : le papier qui glisse, puis le petit claquement sec quand elle se pose. Que du souffle, aucune note : une note grave ferait tambour */
+function sonPapier(glisse,claque,aigu){
+  const sr=AC.sampleRate,n=Math.floor(sr*(glisse+.07)),b=AC.createBuffer(1,n,sr),d=b.getChannelData(0);
+  const k=f=>1-Math.exp(-2*Math.PI*f/sr),filtre=(bas,haut)=>{let a=0,c=0,e=0,g=0;return x=>{a+=k(haut)*(x-a);c+=k(haut)*(a-c);e+=k(bas)*(c-e);const y=c-e;g+=k(bas)*(y-g);return y-g;};};
+  const fg=filtre(2200,aigu),fc=filtre(1100,aigu*.8);let grain=1,max=0;
+  for(let i=0;i<n;i++){
+    const t=i/sr,u=t/glisse,x=Math.random()*2-1,r=t-glisse;
+    if(i%90===0)grain=.55+Math.random()*.45;
+    const g=fg(x)*(u<1?Math.pow(Math.sin(Math.PI*Math.pow(u,1.4)),1.5)*grain:0)*.5;
+    const c=fc(x)*(r>0?Math.min(1,r/.0005)*(Math.exp(-r/.005)+.22*Math.exp(-r/.02)):0)*claque;
+    d[i]=(g+c)*Math.min(1,(n-i)/sr/.006);max=Math.max(max,Math.abs(d[i]));
+  }
+  for(let i=0;i<n;i++)d[i]/=max;
+  return b;
+}
+function sonCarte(q=0){
+  if(!sonPret())return;
+  if(!SONS.carte)SONS.carte=[sonPapier(.085,1,7500),sonPapier(.07,1.1,8500),sonPapier(.1,.9,6800),sonPapier(.078,1,7900)];
+  sonJoue('carte',AC.currentTime+q,.5,.92+Math.random()*.16);
+}
 /* Dé gardé ou relâché : un vrai petit coup de dé sur la table */
 function sonDe(){if(sonPret())sonJoue('pose',AC.currentTime,.3,1.25);}
 function sonClic(vol){if(sonPret())sonJoue('clic',AC.currentTime,vol||.4);}
@@ -125,7 +145,7 @@ const FB_CFG={
 };
 try{firebase.initializeApp(FB_CFG);FBDB=Famille.base(firebase.database());}catch(e){console.warn('Firebase',e);}
 const NET_WORDS=['ROSE','BLEU','LUNE','FEUX','VENT','BOIS','CHAT','POIS','DAME','TOUR'];
-const GENRES={mm:['Mastermind','mastermind.html'],p4:['Puissance 4','puissance4.html'],tc:['Touché-coulé','touche-coule.html'],dm:['Dames','dames.html'],dd:['Dessine et devine','dessine.html'],pb:['Petit bac','petitbac.html'],pc:['Petits chevaux','chevaux.html'],co:['Coinche','coinche.html'],pk:['Poker','poker.html'],dlm:['Yams','yams.html']};
+const GENRES={mm:['Mastermind','mastermind.html'],p4:['Puissance 4','puissance4.html'],tc:['Touché-coulé','touche-coule.html'],dm:['Dames','dames.html'],dd:['Dessine et devine','dessine.html'],pb:['Petit bac','petitbac.html'],pc:['Petits chevaux','chevaux.html'],co:['Coinche','coinche.html'],pk:['Poker','poker.html'],ra:['Rami','rami.html'],dlm:['Yams','yams.html']};
 
 /* ───────── Salon : une partie en ligne ─────────
    Salon.d contient les données de la partie, tenues à jour toutes seules.
