@@ -58,7 +58,7 @@
     .btson svg{display:block}
     .btson.coin{position:fixed;top:calc(8px + env(safe-area-inset-top));right:8px;z-index:5}
     .tete b{font-size:17px;font-weight:800;text-shadow:0 1px 8px #000}
-    .tete>div{min-width:0}
+    .tete>div{min-width:0;position:relative}
     .tete #yspectbadge{color:var(--or);font-weight:600}
     .tete small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:var(--txt2);text-shadow:0 1px 6px #000}
 
@@ -132,6 +132,13 @@
     #yskinbtn .mini{width:28px;height:28px;margin:0}
 
     /* ── Chat ── */
+    @keyframes halo{50%{opacity:.45}}
+    #yhalo{position:fixed;inset:0;z-index:60;pointer-events:none;box-shadow:inset 0 0 0 5px #ffb000,inset 0 0 50px 22px rgba(255,140,0,.9);animation:halo 1.1s ease-in-out infinite}
+    @keyframes halochat{50%{box-shadow:0 0 0 3px #ffb000,0 0 14px 4px rgba(255,140,0,.5)}}
+    #ychatarea.appel{box-shadow:0 0 0 5px #ffb000,0 0 40px 16px rgba(255,140,0,.95);animation:halochat 1.1s ease-in-out infinite}
+    #ychatpill{position:absolute;inset:-2px 0;border:0;border-radius:12px;background:var(--or);color:#2a1500;text-align:left;padding:0 10px;font:600 13px/1.25 var(--font);cursor:pointer;overflow:hidden;z-index:2}
+    #ychatpill b,#ychatpill span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #ychatpill b{font-size:14px;text-shadow:none}
     #ychatarea{margin:2px 6px 14px}
     .chat-t{padding:7px 12px;font-size:13px;font-weight:700;background:#eef1f8;color:#4a5476}
     #ychatspec{display:block;font-weight:500;margin-top:2px;word-break:break-word}
@@ -435,9 +442,10 @@
 
   <!-- ── Partie ── -->
   <div id="ygame" style="display:none;position:relative">
+    <div id="yhalo" style="display:none"></div>
     <div class="tete jeu">
       <button id="yskinbtn" class="bi" onclick="toggleSkinPicker()" aria-label="Style des dés"></button>
-      <div><b>Yams Maduli</b> <span id="ygamecode" style="font-size:14px;color:var(--txt2)"></span><small id="yspectbadge" style="display:none"></small></div>
+      <div><b>Yams Maduli</b> <span id="ygamecode" style="font-size:14px;color:var(--txt2)"></span><small id="yspectbadge" style="display:none"></small><button id="ychatpill" style="display:none" onclick="chatGo()"></button></div>
       <button class="bi btson" onclick="sonBascule()"></button>
       <button class="bi" onclick="yNew()" aria-label="Quitter la partie">&#8635;</button>
     </div>
@@ -453,7 +461,7 @@
       <div class="chat-t">Discussion<span id="ychatbadge" style="display:none" class="ychatbadge"></span><span id="ychatspec" style="display:none"></span></div>
       <div id="ychatmsgs" onclick="chatMarkSeen()"></div>
       <div class="chat-s">
-        <input id="ychatin" type="text" placeholder="Message" maxlength="100" onkeydown="if(event.key==='Enter')chatSend()" onfocus="chatMarkSeen()">
+        <input id="ychatin" type="text" placeholder="Message" maxlength="100" oninput="typeOn()" onblur="typeOff()" onkeydown="if(event.key==='Enter')chatSend()" onfocus="chatMarkSeen()">
         <button class="bp" onclick="chatSend()">Envoyer</button>
       </div>
     </div>
@@ -968,6 +976,7 @@ function yNew(force){
     try{FBDB.ref('rooms/'+ROOM_CODE+'/chat').off();}catch(e){}
   }
   clearPending();
+  typeStop();
   specStop();
   ONLINE=false;MY_SLOT=-1;NET_SEQ=-1;ROOM_CODE=null;SPECTATING=false;
   CHAT_LISTENING=false;PRESENCE_WATCHING=false;ONLINE_SLOTS={};CHAT_UNREAD=false;
@@ -1397,9 +1406,74 @@ function chatSend(){
   const text=inp.value.trim();
   if(!text)return;
   inp.value='';
+  typeOff();
   const name=SPECTATING?'👁 '+SPEC_NAME:(MY_SLOT>=0&&PLAYERS[MY_SLOT])?PLAYERS[MY_SLOT].name:'?';
   FBDB.ref('rooms/'+ROOM_CODE+'/chat').push({n:name,t:text,ts:Date.now()});
 }
+// ── Halo : quelqu'un écrit, ou un message n'a pas encore été vu ──
+let CHAT_NEW=null,CHAT_RING=false,RING_T=null;
+let TYPERS={},TYPE_LIST=null,TYPE_ME=null,TYPE_TS=0,TYPE_T=null;
+function chatInView(){const b=$('ychatmsgs').getBoundingClientRect();return b.height>0&&b.top>=0&&b.bottom<=innerHeight;}
+function chatRing(m){
+  CHAT_NEW=m;CHAT_RING=true;
+  clearTimeout(RING_T);
+  RING_T=setTimeout(()=>{CHAT_RING=false;if(chatInView())chatMarkSeen();else chatAlert();},8000);
+  chatAlert();
+}
+function chatAlert(){
+  const noms=Object.values(TYPERS).map(t=>t.n),ecrit=noms.length>0;
+  show('yhalo',ecrit||CHAT_RING);
+  $('ychatarea').classList.toggle('appel',ecrit||!!CHAT_NEW);
+  show('ychatpill',ecrit||!!CHAT_NEW);
+  const [t,d]=CHAT_NEW?[CHAT_NEW.n,CHAT_NEW.t]:[noms.join(', '),noms.length>1?'écrivent un message…':'écrit un message…'];
+  $('ychatpill').innerHTML=`<b>💬 ${esc(t)}</b><span>${esc(d)}</span>`;
+}
+function chatGo(){$('ychatarea').scrollIntoView({behavior:'smooth',block:'end'});chatMarkSeen();}
+addEventListener('scroll',()=>{if(CHAT_NEW&&!CHAT_RING&&chatInView())chatMarkSeen();},{passive:true});
+function typeOn(){
+  if(!FBDB||!ROOM_CODE)return;
+  if(!$('ychatin').value.trim()){typeOff();return;}
+  clearTimeout(TYPE_T);TYPE_T=setTimeout(typeOff,4000);
+  if(TYPE_ME&&Date.now()-TYPE_TS<2500)return;
+  if(!TYPE_ME){
+    TYPE_ME=FBDB.ref('rooms/'+ROOM_CODE+'/typing/'+(SPECTATING?SPEC_ME.key:'j'+MY_SLOT));
+    TYPE_ME.onDisconnect().remove();
+  }
+  TYPE_TS=Date.now();
+  TYPE_ME.set({n:SPECTATING?'👁 '+SPEC_NAME:PLAYERS[MY_SLOT]?.name||'?',ts:TYPE_TS});
+}
+function typeOff(){
+  clearTimeout(TYPE_T);
+  if(!TYPE_ME)return;
+  TYPE_ME.onDisconnect().cancel();TYPE_ME.remove();TYPE_ME=null;
+}
+function typeListen(){
+  const moi=SPECTATING?SPEC_ME.key:'j'+MY_SLOT;
+  TYPE_LIST=FBDB.ref('rooms/'+ROOM_CODE+'/typing');
+  TYPE_LIST.on('value',snap=>{
+    const l=snap.val()||{},avant=TYPERS;
+    TYPERS={};
+    Object.keys(l).forEach(k=>{
+      if(k===moi)return;
+      const a=avant[k];
+      if(a&&a.ts===l[k].ts){TYPERS[k]=a;return;}
+      if(a)clearTimeout(a.fin);
+      // Sans nouvelle frappe pendant 9 secondes (téléphone coupé), le halo s'éteint
+      TYPERS[k]={...l[k],fin:setTimeout(()=>{delete TYPERS[k];chatAlert();},9000)};
+    });
+    Object.keys(avant).forEach(k=>{if(!TYPERS[k])clearTimeout(avant[k].fin);});
+    chatAlert();
+  });
+}
+function typeStop(){
+  typeOff();
+  if(TYPE_LIST)TYPE_LIST.off();
+  Object.values(TYPERS).forEach(t=>clearTimeout(t.fin));clearTimeout(RING_T);
+  TYPE_LIST=null;TYPERS={};CHAT_NEW=null;CHAT_RING=false;
+  $('ychatin').value='';
+  chatAlert();
+}
+
 // ── Spectateurs : chacun s'inscrit avec son prénom, et disparaît dès qu'il part ──
 let SPEC_NAME='',SPEC_ME=null,SPEC_LIST=null,SPEC_CONN=null,SPECTATORS=null;
 $('yspectnom').value=load('yams_prenom')||'';
@@ -1461,7 +1535,7 @@ function updChatBadge(){
   if(b)b.style.display=CHAT_UNREAD?'':'none';
 }
 function chatMarkSeen(){
-  CHAT_UNREAD=false;updChatBadge();
+  CHAT_UNREAD=false;CHAT_NEW=null;CHAT_RING=false;updChatBadge();chatAlert();
 }
 function setupPresence(){
   if(!FBDB||!ROOM_CODE||MY_SLOT<0||PRESENCE_WATCHING)return;
@@ -1491,6 +1565,8 @@ function chatListen(){
   if(!FBDB||!ROOM_CODE||CHAT_LISTENING)return;
   CHAT_LISTENING=true;
   setupPresence();
+  typeListen();
+  let vu=null;
   const ca=document.getElementById('ychatarea');
   if(ca)ca.style.display='';
   FBDB.ref('rooms/'+ROOM_CODE+'/chat').limitToLast(50).on('value',snap=>{
@@ -1498,6 +1574,8 @@ function chatListen(){
     const ml=document.getElementById('ychatmsgs');
     if(!ml)return;
     ml.innerHTML='';
+    const ancien=vu;
+    vu=data?Object.keys(data).sort().pop():'';
     if(!data)return;
     const myName=SPECTATING?'👁 '+SPEC_NAME:(MY_SLOT>=0&&PLAYERS[MY_SLOT])?PLAYERS[MY_SLOT].name:'';
     const sorted=Object.values(data).sort((a,b)=>a.ts-b.ts);
@@ -1512,7 +1590,10 @@ function chatListen(){
     const last=sorted[sorted.length-1];
     if(last&&last.n!==myName){
       const inp=document.getElementById('ychatin');
-      if(document.activeElement!==inp){CHAT_UNREAD=true;updChatBadge();}
+      if(document.activeElement!==inp){
+        CHAT_UNREAD=true;updChatBadge();
+        if(ancien!==null&&vu>ancien)chatRing(data[vu]);
+      }
     }
   });
 }
