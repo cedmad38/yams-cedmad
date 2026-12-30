@@ -356,6 +356,7 @@
 
   <!-- ── Accueil ── -->
   <div id="ystart">
+    <a class="bi" href="index.html" aria-label="Tous les jeux" style="position:absolute;left:8px;top:calc(8px + env(safe-area-inset-top));text-decoration:none">&#8249;</a>
     <div class="titre">Yams Maduli</div>
     <div class="signe">par Cedmad</div>
 
@@ -1174,6 +1175,15 @@ try{firebase.initializeApp(FB_CFG);FBDB=firebase.database();}catch(e){console.wa
 const NET_WORDS=['ROSE','BLEU','LUNE','FEUX','VENT','BOIS','CHAT','POIS','DAME','TOUR'];
 function genCode(){return NET_WORDS[Math.floor(Math.random()*NET_WORDS.length)]+'-'+(10+Math.floor(Math.random()*90));}
 const OLD_MODE='Cette partie utilise un mode qui n\'existe plus. Créez une nouvelle partie.';
+// Un code de Mastermind tapé ici : on ouvre le bon jeu
+function autreJeu(d,code){
+  if(d.mode!=='mm')return false;
+  location.href='mastermind.html?code='+encodeURIComponent(code);return true;
+}
+{
+  const c=new URLSearchParams(location.search).get('code');
+  if(c){history.replaceState(null,'',location.pathname);$('ynetcode').value=c.toUpperCase().slice(0,8);showStep('ystep_net');}
+}
 function note(id,t,err){const e=$(id);e.textContent=t;e.classList.toggle('err',!!err);}
 const netMsg=(t,err)=>note('ynetmsg',t,err),spectMsg=(t,err)=>note('yspectmsg',t,err);
 
@@ -1257,6 +1267,7 @@ async function netJoin(){
   const ref=FBDB.ref('rooms/'+code);
   const snap=await ref.once('value');
   if(!snap.val()){netMsg('Code introuvable : '+code,true);return;}
+  if(autreJeu(snap.val(),code))return;
   if(snap.val().mode!==GAME_MODE){netMsg(OLD_MODE,true);return;}
   if(snap.val().status!=='lobby'){showReconnect(code,snap.val().slots||{});return;}
   const slots=snap.val().slots||{};
@@ -1285,6 +1296,7 @@ async function netSpectate(){
   const snap=await ref.once('value');
   const data=snap.val();
   if(!data){spectMsg('Code introuvable : '+code,true);return;}
+  if(autreJeu(data,code))return;
   if(data.mode!==GAME_MODE){spectMsg(OLD_MODE,true);return;}
   ROOM_CODE=code;ONLINE=true;SPECTATING=true;MY_SLOT=-1;
   document.getElementById('ystep_spectate').style.display='none';

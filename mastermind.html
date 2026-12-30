@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07060f">
+<meta name="robots" content="noindex">
+<title>Mastermind</title>
+<link rel="stylesheet" href="commun.css?v=1">
+<style>
+  .niveaux{display:flex;flex-direction:column;gap:8px}
+  .niveaux button{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 10px;text-align:left;border:1.5px solid var(--verre-bord);border-radius:var(--rayon);background:rgba(255,255,255,.08);color:#fff;padding:9px 14px;font-size:17px;font-weight:700;cursor:pointer}
+  .niveaux small{grid-column:1;font-size:13px;font-weight:500;color:var(--txt2)}
+  .niveaux em{grid-column:2;grid-row:1/3;font-style:normal;font-size:13px;font-weight:700;color:var(--or);text-align:right;white-space:pre-line}
+  .niveaux button:active,.niveaux [aria-pressed=true]{background:var(--or);color:#2a1500;border-color:var(--or)}
+  .niveaux [aria-pressed=true] small{color:#4d2e00}
+  .deux{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .trois{grid-template-columns:repeat(3,1fr);gap:6px}
+  .deux .bs{padding:0 4px}
+  .deux [aria-pressed=true]{background:var(--or);color:#2a1500;border-color:var(--or)}
+  #sallecode{font-size:36px;font-weight:800;letter-spacing:2px;color:var(--or);line-height:1.1}
+  #salleliste{margin:10px 0 12px;font-size:16px;line-height:1.6}
+
+  /* ── Plateau ── */
+  #plateau{--h:clamp(24px,calc((100svh - var(--reste))/var(--l)),44px);margin:0 6px;padding:5px;border-radius:16px;border:1px solid #2a1406;
+    background:repeating-linear-gradient(91deg,rgba(255,220,170,.05) 0 1px,transparent 1px 5px,rgba(0,0,0,.09) 5px 6px,transparent 6px 11px),linear-gradient(100deg,#6d3f1c,#4c2810 45%,#613617 75%,#43220d);
+    box-shadow:inset 0 1px 0 rgba(255,220,170,.4),0 10px 26px rgba(0,0,0,.55)}
+  .rang{display:grid;grid-template-columns:20px repeat(var(--p),1fr) 60px;align-items:center;height:var(--h);border-radius:10px}
+  .rang+.rang{border-top:1px solid rgba(0,0,0,.28)}
+  .rang>b{font-size:12px;font-weight:700;text-align:center;color:rgba(255,226,188,.55);font-variant-numeric:tabular-nums}
+  .rang.actif{background:rgba(255,205,110,.2);box-shadow:inset 0 0 0 2px var(--or)}
+  .rang.actif>b{color:#ffe3ad}
+  .trou{border:0;background:none;padding:0;height:100%;width:100%;display:grid;place-items:center;cursor:default}
+  .actif .trou{cursor:pointer}
+  .trou::before{content:'';grid-area:1/1;width:calc(var(--h)*.42);aspect-ratio:1;border-radius:50%;background:#1e0e04;box-shadow:inset 0 2px 3px #000,0 1px 0 rgba(255,220,170,.28)}
+  .actif .trou.sel::before{width:calc(var(--h)*.74);box-shadow:inset 0 2px 3px #000,0 0 0 2.5px var(--or)}
+  .pion{grid-area:1/1;z-index:1;width:calc(var(--h)*.82);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 34% 26%,rgba(255,255,255,.85) 0 5%,rgba(255,255,255,.25) 20%,transparent 42%),radial-gradient(circle at 50% 42%,var(--c) 52%,var(--f));box-shadow:0 2px 4px rgba(0,0,0,.6),inset 0 -2px 4px rgba(0,0,0,.25)}
+  .actif .trou.sel .pion{outline:2.5px solid var(--or);outline-offset:1px}
+  .pion svg{width:46%;height:46%;fill:var(--s)}
+  .c0{--c:#e0202c;--f:#7d0710;--s:rgba(255,255,255,.85)}
+  .c1{--c:#2563eb;--f:#0b2a80;--s:rgba(255,255,255,.85)}
+  .c2{--c:#fbcb1c;--f:#a87200;--s:rgba(70,40,0,.7)}
+  .c3{--c:#1b9e4b;--f:#07451d;--s:rgba(255,255,255,.85)}
+  .c4{--c:#ff7d1a;--f:#a03c00;--s:rgba(60,20,0,.7)}
+  .c5{--c:#9333d8;--f:#460f73;--s:rgba(255,255,255,.85)}
+  .c6{--c:#f4f4f6;--f:#9a9aa6;--s:rgba(30,30,50,.6)}
+  .c7{--c:#25c4cf;--f:#0a6169;--s:rgba(0,40,45,.7)}
+  .cx{--c:#8b7665;--f:#4a3a2d}
+  .tombe{animation:tombe .16s ease-out}
+  @keyframes tombe{from{transform:scale(1.5) translateY(-30%);opacity:.3}}
+  .ind{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;justify-items:center;align-items:center;width:46px;height:calc(var(--h) - 6px);margin-left:auto;margin-right:3px;padding:0 3px;border-radius:7px;background:rgba(0,0,0,.24);align-content:center}
+  .p4 .ind{grid-template-columns:repeat(2,1fr);width:36px}
+  .ind i{width:min(11px,calc(var(--h)*.33));aspect-ratio:1;border-radius:50%;background:#1a0c04;box-shadow:inset 0 1px 2px #000}
+  .ind .bon{background:#ff2b33;box-shadow:0 0 5px rgba(255,60,60,.8),inset 0 1px 1px rgba(255,255,255,.6)}
+  .ind .mal{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.6)}
+  .ind .neuf{animation:tombe .22s ease-out backwards}
+
+  /* ── Code secret, sous son volet ── */
+  .secret{position:relative;overflow:hidden;margin-bottom:4px;background:rgba(0,0,0,.3);border-top:0!important}
+  .volet{position:absolute;inset:2px 2px;z-index:3;border-radius:9px;display:grid;place-items:center;font-size:14px;font-weight:700;color:#ffe9c4;text-shadow:0 1px 2px #000;
+    background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 7px),linear-gradient(#97602f,#6a3d18);box-shadow:inset 0 1px 0 rgba(255,225,180,.5),0 2px 6px rgba(0,0,0,.5);transition:transform .7s cubic-bezier(.6,0,.2,1)}
+  .volet.ouvert{transform:translateX(103%)}
+  .volet.net{transition:none}
+
+  #msg{min-height:20px;line-height:20px;margin:5px 8px;text-align:center;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 6px #000}
+  #bas{min-height:106px;padding:0 6px}
+  .palette{display:grid;grid-template-columns:repeat(var(--c),1fr);--h:46px}
+  .palette button{border:0;background:none;padding:0;height:48px;display:grid;place-items:center;cursor:pointer}
+  .palette .pion{width:min(42px,92%)}
+  .palette button:active .pion{transform:scale(.88)}
+  .palette button:disabled{opacity:.35}
+  .actions{display:grid;grid-template-columns:1fr 1.7fr;gap:8px;margin-top:8px}
+  .legende{display:flex;gap:16px;justify-content:center;font-size:12px;color:var(--txt2);margin-top:7px;text-shadow:0 1px 6px #000}
+  .legende i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:#fff}
+  .legende i.b{background:#ff2b33}
+  .bilan{text-align:center;background:var(--verre);border:1px solid var(--verre-bord);border-radius:16px;padding:10px 12px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+  .bilan strong{display:block;font-size:19px;line-height:1.2}
+  .bilan p{margin:3px 0 9px;font-size:14px;color:var(--txt2)}
+  .bilan .bp{width:100%}
+  @media (prefers-reduced-motion:reduce){.tombe,.ind .neuf{animation:none}.volet{transition:none}}
+</style>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="s0" viewBox="0 0 24 24"><path d="M12 21S2 14.5 2 8.2A5.2 5.2 0 0 1 12 6a5.2 5.2 0 0 1 10 2.2C22 14.5 12 21 12 21z"/></symbol>
+  <symbol id="s1" viewBox="0 0 24 24"><path d="M12 1s8 9.3 8 14.3a8 8 0 0 1-16 0C4 10.300 12 1 12 1z"/></symbol>
+  <symbol id="s2" viewBox="0 0 24 24"><path d="M12 1.500l3.200 6.800 7.300.9-5.400 5.100 1.400 7.400L12 18l-6.500 3.700 1.400-7.400L1.500 9.200l7.300-.9z"/></symbol>
+  <symbol id="s3" viewBox="0 0 24 24"><path d="M12 2l11 20H1z"/></symbol>
+  <symbol id="s4" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/></symbol>
+  <symbol id="s5" viewBox="0 0 24 24"><path d="M16 2A10.500 10.500 0 1 0 22 17 9 9 0 0 1 16 2z"/></symbol>
+  <symbol id="s6" viewBox="0 0 24 24"><path d="M8.500 2h7v6.500H22v7h-6.500V22h-7v-6.500H2v-7h6.500z"/></symbol>
+  <symbol id="s7" viewBox="0 0 24 24"><path d="M12 1l9 11-9 11L3 12z"/></symbol>
+</defs></svg>
+
+<div id="page">
+  <div id="accueil">
+    <a class="bi coin g" href="index.html" aria-label="Tous les jeux" style="text-decoration:none">&#8249;</a>
+    <button class="bi btson coin d" onclick="sonBascule()"></button>
+    <div class="titre">Mastermind</div>
+    <div class="signe">par Cedmad</div>
+
+    <div id="e_menu">
+      <div class="ygcard pile">
+        <button class="bp" onclick="ecran('e_ligne')">Jouer en famille</button>
+        <button class="bs" id="reprise" style="display:none" onclick="soloReprendre()">Reprendre ma partie en solo</button>
+      </div>
+      <div class="ygcard">
+        <p class="lib">Jouer en solo</p>
+        <div class="niveaux" id="nivsolo"></div>
+      </div>
+    </div>
+
+    <div id="e_ligne" class="ygcard" style="display:none">
+      <p class="lib">Jouer en famille</p>
+      <div class="pile">
+        <input id="nom" class="yninput" type="text" placeholder="Votre prénom" maxlength="14" autocomplete="off">
+        <button class="bp" id="bcreer" onclick="creer()">Créer une partie</button>
+        <p class="lib" id="oucode" style="margin:4px 0 0">ou entrer avec un code</p>
+        <input id="code" class="yninput" type="text" placeholder="ROSE-42" maxlength="8" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase">
+        <div class="deux"><button class="bs" id="bjoin" onclick="rejoindre()">Rejoindre</button><button class="bs" onclick="rejoindre(true)">Regarder</button></div>
+        <div id="netmsg" class="netmsg" role="status"></div>
+        <button class="bl" onclick="ecran('e_menu')">Retour</button>
+      </div>
+    </div>
+
+    <div id="e_salle" class="ygcard" style="display:none">
+      <p class="lib" style="margin-bottom:6px">Code de la partie</p>
+      <div id="sallecode"></div>
+      <button class="bs" style="margin-top:12px;width:100%" onclick="Salon.partager()">Envoyer le lien à la famille</button>
+      <div id="salleliste"></div>
+      <div id="sallereglage"></div>
+      <button class="bp" id="bdemarrer" style="width:100%;margin-top:14px" onclick="mancheSuivante()">Démarrer</button>
+      <div id="sallemsg" class="netmsg" style="margin-top:8px" role="status"></div>
+      <button class="bl" onclick="quitter()">Quitter</button>
+    </div>
+  </div>
+
+  <div id="partie" style="display:none">
+    <div class="tete">
+      <button class="bi" onclick="quitter()" aria-label="Quitter">&#8249;</button>
+      <div id="titre"><b>Mastermind</b> <span id="soustitre"></span></div>
+      <button class="bi btson" onclick="sonBascule()"></button>
+    </div>
+    <div class="joueurs" id="joueurs"></div>
+    <div id="plateau"></div>
+    <div id="msg" role="status"></div>
+    <div id="bas"></div>
+    <div id="chat" class="feuille" style="display:none"></div>
+  </div>
+</div>
+
+<script src="commun.js?v=1"></script>
+<script>
+const NIVEAUX={
+  facile:{n:'Facile',t:'4 couleurs toutes différentes',p:4,c:6,max:10,diff:true},
+  classique:{n:'Classique',t:'Une couleur peut revenir plusieurs fois',p:4,c:6,max:10},
+  expert:{n:'Expert',t:'5 pions, 8 couleurs, 12 essais',p:5,c:8,max:12}
+};
+const COULEURS=['rouge','bleu','jaune','vert','orange','violet','blanc','turquoise'];
+const pl=(n,m)=>n+' '+m+(n>1?'s':'');
+
+// ── Règles ──
+function hasard(niv){
+  const N=NIVEAUX[niv],s=[];
+  while(s.length<N.p){const c=Math.floor(Math.random()*N.c);if(!N.diff||!s.includes(c))s.push(c);}
+  return s;
+}
+/* [bien placés, mal placés] : chaque pion du code ne compte qu'une fois */
+function compare(secret,essai){
+  let bon=0;const a={},b={};
+  secret.forEach((c,i)=>{if(c===essai[i])bon++;else{a[c]=(a[c]||0)+1;b[essai[i]]=(b[essai[i]]||0)+1;}});
+  return[bon,Object.keys(a).reduce((s,c)=>s+Math.min(a[c],b[c]||0),0)];
+}
+
+// ── État affiché ──
+let SOLO=null,CUR=[],SEL=0,VUE=null,POSE=-1,NEUF=false,OUVERT=false;
+Salon.jeu='mm';
+
+function ecran(id){['e_menu','e_ligne','e_salle'].forEach(e=>show(e,e===id));show('accueil',true);show('partie',false);if(id==='e_menu')menu();}
+function jouer(){show('accueil',false);show('partie',true);}
+function menu(){
+  const st=load('mm_stats')||{},s=load('mm_solo');
+  show('reprise',!!s&&!s.fin);
+  $('nivsolo').innerHTML=Object.entries(NIVEAUX).map(([k,N])=>`<button onclick="soloNouveau('${k}')">${N.n}<small>${N.t}</small>${st[k]?.j?`<em>${st[k].g} sur ${st[k].j}${st[k].r?'\nrecord : '+st[k].r:''}</em>`:''}</button>`).join('');
+}
+
+// ── Solo ──
+function soloNouveau(niv){SOLO={niv,secret:hasard(niv),g:[],fin:null};soloGarde();vide();OUVERT=false;jouer();dessine();}
+function soloReprendre(){SOLO=load('mm_solo');vide();jouer();dessine();}
+function soloGarde(){store('mm_solo',SOLO);}
+function soloFin(){
+  const st=load('mm_stats')||{},s=st[SOLO.niv]=st[SOLO.niv]||{j:0,g:0,r:0};
+  s.j++;
+  if(SOLO.fin==='ok'){s.g++;SOLO.record=!s.r||SOLO.g.length<s.r;if(SOLO.record)s.r=SOLO.g.length;}
+  store('mm_stats',st);
+}
+
+// ── En ligne : les manches ──
+const D=()=>Salon.d;
+const regle=()=>({niv:'classique',cache:false,...D().regle});
+function manche(){const l=ents(D().manches);if(!l.length)return null;const[n,m]=l[l.length-1];return{n:+n,...m};}
+const parts=m=>ents(m.parts).map(([i])=>+i).filter(i=>i!==m.cacheur);
+const essais=(n,i)=>{const e=D().essais?.[n]?.[i];return{g:e?.g||[],fin:e?.fin||null,ms:e?.ms||0};};
+function finie(m){
+  if(!m.secret||!D().presence)return false;
+  const p=parts(m);
+  return p.every(i=>essais(m.n,i).fin||!Salon.present(i));
+}
+/* Le moins d'essais gagne ; à égalité, le plus rapide. Personne ne trouve : celui qui a caché le code gagne. */
+function gagnant(m){
+  const l=parts(m).map(i=>({i,e:essais(m.n,i)})).filter(x=>x.e.fin==='ok').sort((a,b)=>a.e.g.length-b.e.g.length||a.e.ms-b.e.ms);
+  return l.length?l[0].i:m.cacheur??-1;
+}
+function victoires(){
+  const v={},cour=manche();
+  ents(D().manches).forEach(([n,m])=>{
+    m={n:+n,...m};
+    if(!m.secret||(m.n===cour.n&&!finie(m)))return;
+    const g=gagnant(m);if(g>=0)v[g]=(v[g]||0)+1;
+  });
+  return v;
+}
+const hote=()=>Salon.joueurs().map(j=>j.i).filter(i=>Salon.present(i))[0];
+async function mancheSuivante(){
+  const la=Salon.joueurs().map(j=>j.i).filter(i=>Salon.present(i)),m=manche(),r=regle();
+  if(la.length<2){annonce('Il faut être au moins deux');return;}
+  const n=(m?m.n:0)+1;
+  const suiv={niv:r.niv,parts:Object.fromEntries(la.map(i=>[i,true])),ts:firebase.database.ServerValue.TIMESTAMP};
+  if(r.cache){const p=m?.cacheur??-1;suiv.cacheur=la.find(i=>i>p)??la[0];}
+  else suiv.secret=hasard(r.niv);
+  await Salon.ref('manches/'+n).transaction(x=>x?undefined:suiv);
+  Salon.ref('status').set('playing');
+}
+async function creer(){
+  const nom=prenom();if(!nom)return;
+  note('Création…');
+  try{await Salon.creer(nom,{regle:{niv:'classique',cache:false}});note('');}catch(e){note('Connexion impossible. Vérifiez internet.',1);}
+}
+async function rejoindre(regarder){
+  const nom=prenom();if(!nom)return;
+  const code=$('code').value.trim().toUpperCase();
+  if(!code){note('Entrez le code de la partie.',1);return;}
+  note('Connexion…');
+  let err;
+  try{err=await Salon[regarder?'regarder':'rejoindre'](code,nom);}catch(e){err='Connexion impossible. Vérifiez internet.';}
+  note(err||'',!!err);
+}
+function prenom(){
+  if(!FBDB){note('Connexion impossible. Vérifiez internet.',1);return'';}
+  const n=$('nom').value.trim();
+  if(!n){note('Entrez votre prénom.',1);$('nom').focus();}
+  return n;
+}
+function note(t,err){$('netmsg').textContent=t;$('netmsg').classList.toggle('err',!!err);}
+function quitter(){
+  if(Salon.enLigne()&&!Salon.spectateur()&&manche()&&!confirm('Quitter la partie ?'))return;
+  Salon.quitter();SOLO=null;ETAPE='';ecran('e_menu');
+}
+function regler(r){if(Salon.slot===hote())Salon.ref('regle').set({...regle(),...r});}
+
+function salle(){
+  ecran('e_salle');
+  const r=regle(),h=hote(),moi=Salon.slot>=0&&Salon.slot===h,la=Salon.joueurs().filter(j=>Salon.present(j.i));
+  $('sallecode').textContent=Salon.code;
+  const spec=ents(D().spectators).map(([,s])=>s.n);
+  $('salleliste').innerHTML=la.map(j=>`<div>${esc(j.nom)}${j.i===h?' 👑':''}</div>`).join('')+(spec.length?`<div class="netmsg">👁 ${esc(spec.join(', '))}</div>`:'');
+  $('sallereglage').innerHTML=moi?`<div class="deux trois">${Object.entries(NIVEAUX).map(([k,N])=>`<button class="bs" aria-pressed="${k===r.niv}" onclick="regler({niv:'${k}'})">${N.n}</button>`).join('')}</div>
+    <p class="netmsg" style="margin:6px 0 0">${NIVEAUX[r.niv].t}</p>
+    <p class="lib" style="margin:12px 0 8px">Qui cache le code ?</p>
+    <div class="deux"><button class="bs" aria-pressed="${!r.cache}" onclick="regler({cache:false})">Le téléphone</button><button class="bs" aria-pressed="${r.cache}" onclick="regler({cache:true})">Chacun son tour</button></div>`
+    :`<p class="lib" style="margin:0">Niveau ${NIVEAUX[r.niv].n}<br>${r.cache?'Chacun cache le code à son tour':'Le téléphone cache le code'}</p>`;
+  show('bdemarrer',moi);$('bdemarrer').disabled=la.length<2;
+  $('sallemsg').textContent=moi?(la.length<2?'En attente d\'un deuxième joueur…':''):'En attente que '+(h===undefined?'quelqu\'un':Salon.nomDe(h))+' démarre…';
+}
+
+/* Ce qui est affiché : une seule description pour le solo et le jeu en ligne */
+function scene(){
+  if(!Salon.enLigne()){
+    if(!SOLO)return null;
+    return{niv:SOLO.niv,secret:SOLO.secret,g:SOLO.g,fin:SOLO.fin,voir:!!SOLO.fin,joue:!SOLO.fin,cle:'solo'};
+  }
+  const m=manche();if(!m)return null;
+  const moi=Salon.slot,p=parts(m),jeJoue=p.includes(moi),fin=finie(m),cacheur=m.cacheur===moi&&moi>=0;
+  const e=jeJoue?essais(m.n,moi):null,enCours=jeJoue&&!e.fin&&!!m.secret&&!fin;
+  const vue=VUE!==null&&p.includes(VUE)?VUE:jeJoue?moi:p[0],ev=essais(m.n,vue);
+  return{niv:m.niv,secret:m.secret,g:ev.g,fin:ev.fin,m,p,vue,manche:fin,cacheur,cle:m.n+'-'+vue,
+    voir:!!m.secret&&(fin||cacheur||!!e?.fin),joue:enCours&&vue===moi,compose:cacheur&&!m.secret,
+    masque:enCours&&vue!==moi,enCours,mien:e};
+}
+
+const pion=(c,cl)=>`<i class="pion c${c} ${cl||''}">${c==='x'?'':`<svg aria-hidden="true"><use href="#s${c}"/></svg>`}</i>`;
+function indices(sc,p,neuf){
+  const l=[];for(let i=0;i<p;i++)l.push(i<sc[0]?'bon':i<sc[0]+sc[1]?'mal':'');
+  return`<div class="ind" role="img" aria-label="${pl(sc[0],'bien placé')}, ${pl(sc[1],'mal placé')}">${l.map((x,i)=>`<i class="${x}${neuf&&x?' neuf':''}" style="animation-delay:${i*90}ms"></i>`).join('')}</div>`;
+}
+let DERNIER='';
+function dessine(){
+  const s=scene();if(!s)return;
+  const N=NIVEAUX[s.niv],P=[...Array(N.p).keys()],enl=Salon.enLigne();
+  $('soustitre').textContent=enl?'('+Salon.code+')':N.n;
+  show('joueurs',enl);
+  if(enl){
+    const v=victoires();
+    $('joueurs').innerHTML=(s.m.cacheur!==undefined?[s.m.cacheur]:[]).concat(s.p).map(i=>{
+      const e=essais(s.m.n,i),c=i===s.m.cacheur;
+      return`<button class="${i===s.vue?'actif':''}" ${c?'disabled':`onclick="voir(${i})"`}>${c?'🔒 ':''}${esc(Salon.nomDe(i))}${Salon.present(i)?'':'<span class="absent"></span>'} ${c?'':e.fin==='ok'?'✓ '+e.g.length:e.fin?'✗':e.g.length+'/'+N.max}<b>${v[i]?'🏆'+v[i]:''}</b></button>`;
+    }).join('');
+  }
+  const el=$('plateau');
+  el.className='p'+N.p;
+  el.style.setProperty('--p',N.p);el.style.setProperty('--l',N.max+1);el.style.setProperty('--reste',enl?'286px':'242px');
+  const rang=(i)=>{
+    const g=s.g[i],act=s.joue&&i===s.g.length;
+    if(g){const neuf=NEUF&&i===s.g.length-1;return`<div class="rang"><b>${i+1}</b>${P.map(k=>`<span class="trou">${pion(s.masque?'x':g[k])}</span>`).join('')}${indices(compare(s.secret,g),N.p,neuf)}</div>`;}
+    return`<div class="rang${act?' actif':''}"><b>${i+1}</b>${P.map(k=>act?trou(k):'<span class="trou"></span>').join('')}${indices([0,0],N.p)}</div>`;
+  };
+  const trou=k=>`<button class="trou${k===SEL?' sel':''}" onclick="choisir(${k})" aria-label="Case ${k+1}${CUR[k]!=null?', '+COULEURS[CUR[k]]:', vide'}">${CUR[k]!=null?pion(CUR[k],k===POSE?'tombe':''):''}</button>`;
+  const ouvert=s.voir||s.compose,anim=ouvert&&!OUVERT&&DERNIER===s.cle;
+  el.innerHTML=`<div class="rang secret${s.compose?' actif':''}"><b></b>${P.map(k=>s.compose?trou(k):`<span class="trou">${s.voir?pion(s.secret[k]):''}</span>`).join('')}<span></span>
+    <div class="volet net${ouvert&&!anim?' ouvert':''}">${enl&&!s.secret?'':'Code secret'}</div></div>${Array.from({length:N.max},(_,i)=>rang(i)).join('')}`;
+  if(anim){const v=el.querySelector('.volet');v.getBoundingClientRect();v.classList.remove('net');v.classList.add('ouvert');}
+  OUVERT=ouvert;DERNIER=s.cle;POSE=-1;NEUF=false;
+  bas(s,N);
+}
+function bas(s,N){
+  let h='',t='';
+  if(s.joue||s.compose){
+    const plein=CUR.filter(c=>c!=null).length===N.p;
+    h=`<div class="palette" style="--c:${N.c}">${[...Array(N.c).keys()].map(c=>`<button onclick="poser(${c})" aria-label="${COULEURS[c]}">${pion(c)}</button>`).join('')}</div>
+      <div class="actions"><button class="bs" onclick="effacer()">Effacer</button><button class="bp" onclick="valider()" ${plein?'':'disabled'}>${s.compose?'Cacher ce code':'Valider'}</button></div>
+      <div class="legende"><span><i class="b"></i>bien placé</span><span><i></i>bonne couleur, mal placée</span></div>`;
+    if(s.compose)t='Choisissez le code secret';
+    else if(!s.g.length)t=enl2(s)||'Trouvez les '+N.p+' couleurs cachées';
+    else{const[b,m]=compare(s.secret,s.g[s.g.length-1]);t=b||m?[b&&pl(b,'bien placé'),m&&pl(m,'mal placé')].filter(Boolean).join(', '):'Aucune de ces couleurs !';}
+  }else if(!Salon.enLigne()){
+    const st=(load('mm_stats')||{})[s.niv]||{};
+    h=`<div class="bilan"><strong>${s.fin==='ok'?'Trouvé en '+pl(s.g.length,'essai')+' !':'Raté, voici le code'}</strong>
+      <p>${SOLO.record&&st.g>1?'Nouveau record':st.r?'Record : '+pl(st.r,'essai'):'Première partie à ce niveau'} · ${pl(st.g||0,'code trouvé').replace('code trouvés','codes trouvés')} sur ${st.j||1}</p>
+      <button class="bp" onclick="soloNouveau('${s.niv}')">Nouveau code</button></div>`;
+  }else{
+    const m=s.m,nom=i=>i===Salon.slot?'vous':Salon.nomDe(i);
+    if(s.manche){
+      const g=gagnant(m),e=g>=0&&g!==m.cacheur?essais(m.n,g):null;
+      h=`<div class="bilan"><strong>${g<0?'Personne n\'a trouvé':g===Salon.slot?'🏆 Vous gagnez la manche !':'🏆 '+esc(Salon.nomDe(g))+' gagne la manche'}</strong>
+        <p>${e?'Code trouvé en '+pl(e.g.length,'essai'):g>=0?'Personne n\'a trouvé son code':'Voici le code secret'}</p>
+        ${Salon.spectateur()?'':'<button class="bp" onclick="mancheSuivante()">Manche suivante</button>'}</div>`;
+    }else if(!m.secret){
+      const parti=!Salon.present(m.cacheur);
+      t=Salon.nomDe(m.cacheur)+(parti?' est parti':' prépare le code secret…');
+      if(parti&&!Salon.spectateur())h='<button class="bp" style="width:100%" onclick="mancheSuivante()">Manche suivante</button>';
+    }else{
+      const reste=s.p.filter(i=>!essais(m.n,i).fin&&Salon.present(i)).map(nom).join(', ');
+      if(s.enCours){t='Les essais de '+Salon.nomDe(s.vue)+', couleurs cachées';h=`<button class="bp" style="width:100%" onclick="voir(${Salon.slot})">Revenir à mon jeu</button>`;}
+      else if(s.mien)h=`<div class="bilan"><strong>${s.mien.fin==='ok'?'Trouvé en '+pl(s.mien.g.length,'essai')+' !':'Raté, voici le code'}</strong><p style="margin-bottom:0">On attend : ${esc(reste)}. Touchez un prénom pour suivre sa grille.</p></div>`;
+      else{t=s.cacheur?'Ils cherchent votre code…':Salon.spectateur()?'La grille de '+Salon.nomDe(s.vue):'Vous jouez à la prochaine manche';}
+    }
+  }
+  $('bas').innerHTML=h;
+  base(t);
+}
+const enl2=s=>s.m?.cacheur!==undefined?'Trouvez le code de '+Salon.nomDe(s.m.cacheur):'';
+let BASE='',TMSG=0;
+function base(t){BASE=t;if(!TMSG)$('msg').textContent=t;}
+annonce=t=>{clearTimeout(TMSG);$('msg').textContent=t;$('sallemsg').textContent=t;TMSG=setTimeout(()=>{TMSG=0;$('msg').textContent=BASE;if(Salon.enLigne()&&!manche())salle();},3000);};
+
+// ── Poser les pions ──
+function vide(){CUR=[];SEL=0;}
+function choisir(k){
+  if(k===SEL&&CUR[k]!=null)CUR[k]=null;
+  SEL=k;sonClic(.3);dessine();
+}
+function poser(c){
+  const s=scene();if(!s||!(s.joue||s.compose))return;
+  const p=NIVEAUX[s.niv].p;
+  if(SEL<0)return;
+  CUR[SEL]=c;POSE=SEL;
+  let k=-1;for(let i=1;i<p;i++){const j=(SEL+i)%p;if(CUR[j]==null){k=j;break;}}
+  if(k>=0)SEL=k;
+  if(sonPret())sonJoue('pose',AC.currentTime,.4,1.35);
+  dessine();
+}
+function effacer(){
+  if(CUR[SEL]!=null)CUR[SEL]=null;
+  else for(let k=(NIVEAUX[scene().niv].p)-1;k>=0;k--)if(CUR[k]!=null){CUR[k]=null;SEL=k;break;}
+  sonClic(.3);dessine();
+}
+function valider(){
+  const s=scene();if(!s||!(s.joue||s.compose))return;
+  const N=NIVEAUX[s.niv],g=CUR.slice(0,N.p);
+  if(g.length<N.p||g.some(c=>c==null))return;
+  if(s.compose){
+    if(N.diff&&new Set(g).size<N.p){annonce('Niveau facile : 4 couleurs différentes');return;}
+    vide();Salon.ref('manches/'+s.m.n).update({secret:g,ts:firebase.database.ServerValue.TIMESTAMP});return;
+  }
+  const sc=compare(s.secret,g),liste=[...s.g,g],fin=sc[0]===N.p?'ok':liste.length>=N.max?'non':null;
+  vide();NEUF=true;clearTimeout(TMSG);TMSG=0;
+  if(sonPret()&&!fin)for(let i=0;i<sc[0]+sc[1];i++)sonJoue('pose',AC.currentTime+.05+i*.09,.35,i<sc[0]?1.7:1.2);
+  if(fin==='ok'){sonVictoire();sparks(innerWidth/2,innerHeight*.3,60);}else if(fin)sonPerdu();
+  if(!s.m){SOLO.g=liste;SOLO.fin=fin;if(fin)soloFin();soloGarde();dessine();}
+  else Salon.ref(`essais/${s.m.n}/${Salon.slot}`).set({g:liste,fin,ms:Math.max(0,Salon.maintenant()-s.m.ts)});
+}
+function voir(i){VUE=i;dessine();}
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.metaKey||e.ctrlKey||$('partie').style.display==='none')return;
+  const s=scene();if(!s||!(s.joue||s.compose))return;
+  const c=+e.key-1;
+  if(c>=0&&c<NIVEAUX[s.niv].c)poser(c);
+  else if(e.key==='Backspace')effacer();
+  else if(e.key==='Enter'&&e.target.tagName!=='BUTTON')valider();
+});
+
+// ── Suivi de la partie en ligne ──
+let ETAPE='',VUS=null;
+Salon.change=n=>{
+  const m=manche();
+  if(!m){if(D().slots&&D().presence!==undefined)salle();return;}
+  if(!D().slots)return;
+  const neuve=!ETAPE.startsWith(Salon.code+'/'+m.n+'/'),fin=finie(m),etape=Salon.code+'/'+m.n+'/'+fin;
+  if(neuve){VUE=null;vide();OUVERT=false;VUS=null;}
+  /* Annonce de ceux qui trouvent ; rien pour ce qui était déjà joué en arrivant */
+  const finis=parts(m).filter(i=>essais(m.n,i).fin);
+  if(VUS&&n==='essais'&&!fin)finis.filter(i=>!VUS.includes(i)&&i!==Salon.slot).forEach(i=>annonce(Salon.nomDe(i)+(essais(m.n,i).fin==='ok'?' a trouvé en '+pl(essais(m.n,i).g.length,'essai')+' !':' n\'a pas trouvé')));
+  if(n==='essais'||VUS||D().essais!==undefined)VUS=finis;
+  if($('partie').style.display==='none')jouer();
+  dessine();
+  ETAPE=etape;
+};
+
+// ── Démarrage ──
+Chat.monter();menu();
+$('nom').value=load('yams_prenom')||'';
+(async()=>{
+  const lien=new URLSearchParams(location.search).get('code');
+  if(lien)history.replaceState(null,'',location.pathname);
+  if(await Salon.reprendre().catch(()=>false))return;
+  if(lien){
+    $('code').value=lien.toUpperCase().slice(0,8);
+    ecran('e_ligne');show('bcreer',false);show('oucode',false);$('bjoin').className='bp';
+    if(!$('nom').value)$('nom').focus();
+  }
+})();
+</script>
+</body>
+</html>
