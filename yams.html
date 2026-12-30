@@ -58,7 +58,9 @@
     .btson svg{display:block}
     .btson.coin{position:fixed;top:calc(8px + env(safe-area-inset-top));right:8px;z-index:5}
     .tete b{font-size:17px;font-weight:800;text-shadow:0 1px 8px #000}
-    .tete small{display:block;font-size:12px;color:var(--txt2);text-shadow:0 1px 6px #000}
+    .tete>div{min-width:0}
+    .tete #yspectbadge{color:var(--or);font-weight:600}
+    .tete small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:var(--txt2);text-shadow:0 1px 6px #000}
 
     #ygame.solo{--rh:clamp(19px,calc((100svh - 228px)/17),34px)}
 
@@ -87,7 +89,7 @@
     .ft .tt td{background:var(--encre);color:#fff;border-color:#2c3a6e;font-size:15px}
     .ft .tt td:not(:first-child){color:var(--or)}
     .ft .plein{background:#dbe6ff;color:#143a9e}
-    .ft .zero{background:#f0f1f5;color:#7b8297;text-decoration:line-through}
+    .ft .zero{background:#ffc9cf;color:#b3001b;font-weight:800;box-shadow:inset 0 0 0 1.5px #e8596a}
     .ft .dispo{background:#fff3d1;color:var(--or-fonce);cursor:pointer;box-shadow:inset 0 0 0 1.5px #f3cf7c}
     .ft .dispo.nul{background:#fffaf0;color:#857044;font-weight:600;box-shadow:inset 0 0 0 1px #f3e6c4}
     .ft .barrer{color:#cf8c96;cursor:pointer;font-size:13px}
@@ -132,6 +134,7 @@
     /* ── Chat ── */
     #ychatarea{margin:2px 6px 14px}
     .chat-t{padding:7px 12px;font-size:13px;font-weight:700;background:#eef1f8;color:#4a5476}
+    #ychatspec{display:block;font-weight:500;margin-top:2px;word-break:break-word}
     #ychatmsgs{height:104px;overflow-y:auto;padding:6px 12px;font-size:14px;line-height:1.45;word-break:break-word}
     .chat-s{display:flex;gap:6px;padding:6px;border-top:1px solid #dfe3ee}
     .chat-s input{flex:1;min-width:0;min-height:42px;border:1.5px solid #cfd5e6;border-radius:10px;padding:0 12px;font:500 16px var(--font);color:var(--encre);background:#fff;outline:none}
@@ -412,6 +415,7 @@
     <div id="ystep_spectate" class="ygcard" style="display:none">
       <p class="lib">Regarder une partie</p>
       <div class="pile">
+        <input id="yspectnom" class="yninput" type="text" placeholder="Votre prénom" maxlength="14">
         <input id="yspectcode" class="yninput" type="text" placeholder="Code, par exemple ROSE-42" maxlength="8" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase">
         <button class="bp" onclick="netSpectate()">Regarder</button>
         <div id="yspectmsg" class="netmsg"></div>
@@ -423,6 +427,7 @@
       <p class="lib">Code de la partie à partager</p>
       <div id="ynrcode" style="font-size:36px;font-weight:800;letter-spacing:2px;color:var(--or)"></div>
       <div id="ynrlist" style="min-height:60px;margin:16px 0;font-size:16px;line-height:1.8"></div>
+      <div id="ynrspec" class="netmsg" style="display:none;margin-bottom:14px"></div>
       <button id="ynrstart" class="bp" style="width:100%" onclick="netStartGame()">Démarrer la partie</button>
       <div id="ynrwait" class="netmsg">En attente que l'hôte démarre…</div>
     </div>
@@ -432,7 +437,7 @@
   <div id="ygame" style="display:none;position:relative">
     <div class="tete jeu">
       <button id="yskinbtn" class="bi" onclick="toggleSkinPicker()" aria-label="Style des dés"></button>
-      <div><b>Yams Maduli</b> <span id="ygamecode" style="font-size:14px;color:var(--txt2)"></span><small id="yspectbadge" style="display:none">Mode spectateur</small></div>
+      <div><b>Yams Maduli</b> <span id="ygamecode" style="font-size:14px;color:var(--txt2)"></span><small id="yspectbadge" style="display:none"></small></div>
       <button class="bi btson" onclick="sonBascule()"></button>
       <button class="bi" onclick="yNew()" aria-label="Quitter la partie">&#8635;</button>
     </div>
@@ -445,7 +450,7 @@
     </div>
     <div id="ymsg" role="status"></div>
     <div id="ychatarea" class="feuille" style="display:none">
-      <div class="chat-t">Discussion<span id="ychatbadge" style="display:none" class="ychatbadge"></span></div>
+      <div class="chat-t">Discussion<span id="ychatbadge" style="display:none" class="ychatbadge"></span><span id="ychatspec" style="display:none"></span></div>
       <div id="ychatmsgs" onclick="chatMarkSeen()"></div>
       <div class="chat-s">
         <input id="ychatin" type="text" placeholder="Message" maxlength="100" onkeydown="if(event.key==='Enter')chatSend()" onfocus="chatMarkSeen()">
@@ -963,6 +968,7 @@ function yNew(force){
     try{FBDB.ref('rooms/'+ROOM_CODE+'/chat').off();}catch(e){}
   }
   clearPending();
+  specStop();
   ONLINE=false;MY_SLOT=-1;NET_SEQ=-1;ROOM_CODE=null;SPECTATING=false;
   CHAT_LISTENING=false;PRESENCE_WATCHING=false;ONLINE_SLOTS={};CHAT_UNREAD=false;
   ['ychatarea','yspectbadge','ygame','yend','ycount'].forEach(id=>show(id,false));
@@ -1230,6 +1236,7 @@ async function netCreate(){
   const ref=FBDB.ref('rooms/'+code);
   await ref.set({status:'lobby',mode:GAME_MODE,host:name,slots:{0:{name}},state:null});
   showLobby(code,true);
+  specListen();
   ref.child('slots').on('value',s=>updateLobbyList(s.val()));
 }
 async function netJoin(){
@@ -1249,6 +1256,7 @@ async function netJoin(){
   MY_SLOT=myIdx;ROOM_CODE=code;ONLINE=true;
   await ref.child('slots/'+myIdx).set({name});
   showLobby(code,false);
+  specListen();
   ref.child('slots').on('value',s=>updateLobbyList(s.val()));
   ref.child('state').on('value',s=>{
     if(s.val()&&s.val().phase==='playing'){
@@ -1259,6 +1267,8 @@ async function netJoin(){
 }
 async function netSpectate(){
   if(!FBDB){spectMsg('Firebase indisponible.',true);return;}
+  const nom=$('yspectnom').value.trim().slice(0,14);
+  if(!nom){spectMsg('Entrez votre prénom pour que les joueurs sachent qui regarde.',true);$('yspectnom').focus();return;}
   const code=(document.getElementById('yspectcode').value.trim().toUpperCase());
   if(!code){spectMsg('Entrez le code de la partie.',true);return;}
   spectMsg('Connexion…');
@@ -1269,7 +1279,9 @@ async function netSpectate(){
   if(data.mode!==GAME_MODE){spectMsg(OLD_MODE,true);return;}
   ROOM_CODE=code;ONLINE=true;SPECTATING=true;MY_SLOT=-1;
   document.getElementById('ystep_spectate').style.display='none';
-  document.getElementById('yspectbadge').style.display='';
+  $('ygamecode').textContent='('+code+')';
+  store('yams_prenom',nom);
+  specJoin(nom);specListen();
   if(data.status==='playing'&&data.state){
     netWatchState(ref.child('state'));
     chatListen();
@@ -1289,8 +1301,9 @@ async function netSpectate(){
     });
   }else{
     spectMsg('Partie introuvable ou déjà terminée.',true);
+    specStop();
     ROOM_CODE=null;ONLINE=false;SPECTATING=false;
-    document.getElementById('yspectbadge').style.display='none';
+    showStep('ystep_spectate');
   }
 }
 
@@ -1305,6 +1318,7 @@ async function netReconnect(code,slotIdx){
   MY_SLOT=slotIdx;ROOM_CODE=code;ONLINE=true;
   document.getElementById('ystep_net').style.display='none';
   setupPresence();
+  specListen();
   netWatchState(FBDB.ref('rooms/'+code+'/state'));
   chatListen();
 }
@@ -1383,8 +1397,64 @@ function chatSend(){
   const text=inp.value.trim();
   if(!text)return;
   inp.value='';
-  const name=SPECTATING?'👁 Spectateur':(MY_SLOT>=0&&PLAYERS[MY_SLOT])?PLAYERS[MY_SLOT].name:'?';
+  const name=SPECTATING?'👁 '+SPEC_NAME:(MY_SLOT>=0&&PLAYERS[MY_SLOT])?PLAYERS[MY_SLOT].name:'?';
   FBDB.ref('rooms/'+ROOM_CODE+'/chat').push({n:name,t:text,ts:Date.now()});
+}
+// ── Spectateurs : chacun s'inscrit avec son prénom, et disparaît dès qu'il part ──
+let SPEC_NAME='',SPEC_ME=null,SPEC_LIST=null,SPEC_CONN=null,SPECTATORS=null;
+$('yspectnom').value=load('yams_prenom')||'';
+function specJoin(nom){
+  SPEC_NAME=nom;
+  const me=SPEC_ME=FBDB.ref('rooms/'+ROOM_CODE+'/spectators').push();
+  SPEC_CONN=snap=>{
+    if(!snap.val())return;
+    me.onDisconnect().remove();
+    me.set({n:nom,ts:Date.now()});
+  };
+  FBDB.ref('.info/connected').on('value',SPEC_CONN);
+}
+function specListen(){
+  if(SPEC_LIST||!FBDB||!ROOM_CODE)return;
+  SPEC_LIST=FBDB.ref('rooms/'+ROOM_CODE+'/spectators');
+  SPEC_LIST.on('value',snap=>{
+    const avant=SPECTATORS;
+    SPECTATORS=snap.val()||{};
+    specShow();
+    if(!avant)return;
+    const moi=SPEC_ME&&SPEC_ME.key;
+    const venus=Object.keys(SPECTATORS).filter(k=>!avant[k]&&k!==moi),partis=Object.keys(avant).filter(k=>!SPECTATORS[k]&&k!==moi);
+    if(venus.length)flashMsg('👁 '+SPECTATORS[venus[0]].n+' regarde la partie');
+    else if(partis.length)flashMsg(avant[partis[0]].n+' ne regarde plus la partie');
+  });
+}
+function specShow(){
+  const moi=SPEC_ME&&SPEC_ME.key,l=SPECTATORS||{};
+  const autres=Object.keys(l).filter(k=>k!==moi).sort((a,b)=>l[a].ts-l[b].ts).map(k=>l[k].n);
+  const noms=autres.join(', '),tous=(SPECTATING?[SPEC_NAME+' (vous)',...autres]:autres).join(', ');
+  $('yspectbadge').textContent=SPECTATING?(noms?'Vous regardez avec '+noms:'Mode spectateur'):autres.length>1?'👁 '+autres.length+' spectateurs : '+noms:'👁 Spectateur : '+noms;
+  show('yspectbadge',SPECTATING||!!noms);
+  $('ychatspec').textContent=$('ynrspec').textContent='👁 Regardent la partie : '+tous;
+  show('ychatspec',!!tous);show('ynrspec',!!tous);
+}
+function specStop(){
+  if(SPEC_CONN)FBDB.ref('.info/connected').off('value',SPEC_CONN);
+  if(SPEC_LIST)SPEC_LIST.off();
+  if(SPEC_ME){SPEC_ME.onDisconnect().cancel();SPEC_ME.remove();}
+  SPEC_NAME='';SPEC_ME=SPEC_LIST=SPEC_CONN=SPECTATORS=null;
+  ['yspectbadge','ychatspec','ynrspec'].forEach(id=>show(id,false));
+}
+// Message de passage : l'indication précédente revient au bout de 3 secondes
+let FLASH=null;
+function flashMsg(t){
+  if(PENDING_SCORE)return;
+  const avant=FLASH&&LAST_MSG===FLASH.t?FLASH.avant:LAST_MSG,f=FLASH={t,avant};
+  msg(t);
+  setTimeout(()=>{
+    if(FLASH!==f)return;
+    FLASH=null;
+    if(LAST_MSG===t)msg(avant);
+    else if(PENDING_PREV_MSG===t)PENDING_PREV_MSG=avant;
+  },3000);
 }
 function updChatBadge(){
   const b=document.getElementById('ychatbadge');
@@ -1429,7 +1499,7 @@ function chatListen(){
     if(!ml)return;
     ml.innerHTML='';
     if(!data)return;
-    const myName=(MY_SLOT>=0&&PLAYERS[MY_SLOT])?PLAYERS[MY_SLOT].name:'';
+    const myName=SPECTATING?'👁 '+SPEC_NAME:(MY_SLOT>=0&&PLAYERS[MY_SLOT])?PLAYERS[MY_SLOT].name:'';
     const sorted=Object.values(data).sort((a,b)=>a.ts-b.ts);
     sorted.forEach(m=>{
       const div=document.createElement('div');
