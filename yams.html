@@ -1230,7 +1230,7 @@ function genCode(){return NET_WORDS[Math.floor(Math.random()*NET_WORDS.length)]+
 const OLD_MODE='Cette partie utilise un mode qui n\'existe plus. Créez une nouvelle partie.';
 // Un code d'un autre jeu tapé ici : on ouvre le bon jeu
 function autreJeu(d,code){
-  const page={mm:'mastermind.html',p4:'puissance4.html',tc:'touche-coule.html',dm:'dames.html',dd:'dessine.html',pb:'petitbac.html',pc:'chevaux.html',co:'coinche.html',pk:'poker.html',ra:'rami.html',ta:'tarot.html',un:'uno.html',oi:'oie.html',mo:'morpion.html',lo:'loto.html',sc:'scopa.html',sm:'septetdemi.html'}[d.mode];
+  const page={mm:'mastermind.html',p4:'puissance4.html',tc:'touche-coule.html',dm:'dames.html',dd:'dessine.html',pb:'petitbac.html',pc:'chevaux.html',co:'coinche.html',pk:'poker.html',ra:'rami.html',ta:'tarot.html',un:'uno.html',oi:'oie.html',mo:'morpion.html',lo:'loto.html',sc:'scopa.html',sm:'septetdemi.html',rk:'rummi.html'}[d.mode];
   if(!page)return false;
   location.href=page+'?code='+encodeURIComponent(code);return true;
 }
