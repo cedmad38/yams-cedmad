@@ -118,7 +118,7 @@
 <script src="vocal.js?v=1"></script>
 <script src="fete.js?v=1"></script>
 <script src="rami.js?v=1"></script>
-<script src="commun.js?v=13"></script>
+<script src="commun.js?v=14"></script>
 <script>
 const K=Rami;
 let SOLO=null,VU={cle:'',c:''},ANIM=0,TORDI=0,ENVOI=false,PRIS=new Set(),ETALE=[],TRI=0,NEUF=[];
@@ -243,6 +243,7 @@ function dessine(){
   const e=scene();if(!e)return;
   if(VU.cle!==e.cle||!e.c.startsWith(VU.c)||e.c.length-VU.c.length>90){
     if(VU.cle!==e.cle)stopAnim();else{clearTimeout(ANIM);ANIM=0;lache();}
+    if(VU.cle!==e.cle&&!e.c)sonCarte(.1,'donne');
     VU={cle:e.cle,c:e.c};
   }
   if(!ANIM)peint();
@@ -258,9 +259,9 @@ function avance(){
   if(moi||v.x==='n')lache();
   ANIM=1;NEUF=v.i||[];peint();
   let t;
-  if(v.x==='n'){for(let i=0;i<4;i++)sonCarte(i*.1);base('Manche '+(s.k+1));t=600;}
-  else if(v.x==='p'){sonCarte();base(dit('piochez','pioche'));t=moi?200:420;}
-  else if(v.x==='d'){sonCarte();base(dit('prenez ','prend ')+nomC(v.c));t=moi?250:900;}
+  if(v.x==='n'){sonCarte(0,'donne');base('Manche '+(s.k+1));t=600;}
+  else if(v.x==='p'){sonCarte(0,'pioche');base(dit('piochez','pioche'));t=moi?200:420;}
+  else if(v.x==='d'){sonCarte(0,'pioche');base(dit('prenez ','prend ')+nomC(v.c));t=moi?250:900;}
   else if(v.x==='o'){v.i.forEach((_,i)=>sonCarte(i*.12));sonAir([[0,.05,.12],[4,.15,.12],[7,.25,.3]],.18);base(dit('posez ','pose ')+(v.ouvre&&e.r.ouv?v.pts+' points':pl(v.i.length,'combinaison')));t=moi?500:1400;}
   else if(v.x==='a'){sonCarte();base(v.joker?dit('reprenez un joker','reprend un joker'):dit('ajoutez ','ajoute ')+nomC(v.c));t=moi?350:1000;}
   else{sonCarte();base(dit('jetez ','jette ')+nomC(v.c));t=moi?350:750;}
@@ -343,6 +344,7 @@ Salon.change=n=>{
 };
 
 // ── Démarrage ──
+cartesCharge();
 demarre();
 </script>
 </body>

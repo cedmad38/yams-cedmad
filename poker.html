@@ -125,7 +125,7 @@
 <script src="vocal.js?v=1"></script>
 <script src="fete.js?v=1"></script>
 <script src="poker.js?v=1"></script>
-<script src="commun.js?v=13"></script>
+<script src="commun.js?v=14"></script>
 <script>
 const K=Poker;
 let SOLO=null,VU={cle:'',c:''},ANIM=0,TORDI=0,ENVOI=false,MISE=0,COMBI=false;
@@ -216,6 +216,7 @@ function dessine(){
   const e=scene();if(!e)return;
   if(VU.cle!==e.cle||!e.c.startsWith(VU.c)||e.c.length-VU.c.length>18){
     if(VU.cle!==e.cle)stopAnim();else{clearTimeout(ANIM);ANIM=0;}
+    if(VU.cle!==e.cle&&!e.c)sonCarte(.1,'donne');
     VU={cle:e.cle,c:e.c};
   }
   if(!ANIM)peint();
@@ -235,10 +236,10 @@ function avance(){
     else if(b.gagnants.includes(n.moi))sonAir([[4,0,.15],[7,.1,.15],[12,.2,.4]],.2);
   };
   ANIM=1;
-  if(v.x==='n'){peint(s,{neuf:true});for(let i=0;i<4;i++)sonCarte(i*.11);apres(fin,650);return;}
+  if(v.x==='n'){peint(s,{neuf:true});sonCarte(0,'donne');apres(fin,650);return;}
   const av=v.av,vite=e.moi<0||av.plie[e.moi]?.65:1,tapis=!!b?.montre&&s0.board<5;
   peint({...av,tour:-1});
-  if(v.x==='f')sonCarte();else if(v.x!=='c'||K.aSuivre(s0))sonJetons(v.x==='c'?2:4);else if(sonPret())sonJoue('clic',AC.currentTime,.5,.6);
+  if(v.x==='f')sonCarte(0,'pioche');else if(v.x!=='c'||K.aSuivre(s0))sonJetons(v.x==='c'?2:4);else if(sonPret())sonJoue('clic',AC.currentTime,.5,.6);
   const rues=[3,4,5].filter(n=>n>s0.board&&n<=s.board);
   const rue=()=>{
     const n=rues.shift();if(!n){apres(fin,b&&b.montre?300:0);return;}
@@ -361,6 +362,7 @@ Salon.change=n=>{
 };
 
 // ── Démarrage ──
+cartesCharge();
 demarre();
 </script>
 </body>

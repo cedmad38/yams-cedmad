@@ -24,6 +24,10 @@ function sparks(x,y,n){
 const CHOCS={"des":[[0.0,0.0439],[0.0559,0.0645],[0.1324,0.0696],[0.2139,0.0804],[0.3063,0.1],[0.4183,0.0639],[0.4942,0.0704],[0.5766,0.0799],[0.6685,0.0877],[0.7682,0.0899],[0.87,0.0825],[0.9645,0.0512],[1.0278,0.08],[1.1198,0.0664],[1.1982,0.0992]],"tapis":[[1.3093,0.1158],[1.4371,0.1414],[1.5905,0.1305],[1.7329,0.0943],[1.8392,0.1468],[1.998,0.0804],[2.0904,0.0884],[2.1908,0.1656],[2.3684,0.1171],[2.4975,0.1372],[2.6466,0.1306]],"main":[[2.7893,0.6],[3.4012,0.58],[3.9932,0.58]]};
 let CHOCS_WAV=null;
 const chocsCharge=()=>CHOCS_WAV=CHOCS_WAV||fetch('sons-des.wav?v=2').then(r=>r.ok?r.arrayBuffer():Promise.reject()).catch(()=>CHOCS_WAV=null);
+/* Vraies cartes, du même pack : sons-cartes.wav, chargé seulement par les pages qui appellent cartesCharge() */
+const CARTES={"carte":[[0.0,0.0519],[0.0639,0.1397],[0.2156,0.1317],[0.3593,0.0998],[0.471,0.0918],[0.5748,0.0439],[0.6307,0.1197]],"pioche":[[0.7624,0.32],[1.0944,0.2395],[1.3459,0.1237]],"donne":[[1.4816,1.03]]};
+let CARTES_WAV=null;
+const cartesCharge=()=>CARTES_WAV=CARTES_WAV||fetch('sons-cartes.wav?v=1').then(r=>r.ok?r.arrayBuffer():Promise.reject()).catch(()=>CARTES_WAV=null);
 const SON_TOUR={};
 let SON_ON=localStorage.getItem('yams_son')!=='0',AC=null,SONS=null,SON_OUT=null;
 /* Bruit bref + résonances amorties : modes=[fréquence, volume, durée] */
@@ -46,14 +50,14 @@ function sonInit(ctx){
   const c=AC.createDynamicsCompressor();c.threshold.value=-10;c.ratio.value=5;c.attack.value=.002;c.release.value=.08;
   SON_OUT=AC.createGain();SON_OUT.gain.value=.8;SON_OUT.connect(c);c.connect(AC.destination);
   SONS={clic:[sonTampon(.05,[[1450,1,.008],[2600,.3,.004]],.3,.002,.7)]};
-  chocsCharge().then(w=>w&&new Promise((ok,ko)=>ctx.decodeAudioData(w.slice(0),ok,ko))).then(b=>{
-    if(!b)return;
-    for(const k in CHOCS)SONS[k]=CHOCS[k].map(([t,d])=>{
+  const lis=(w,l)=>w&&new Promise((ok,ko)=>ctx.decodeAudioData(w.slice(0),ok,ko)).then(b=>{
+    for(const k in l)SONS[k]=l[k].map(([t,d])=>{
       const i=Math.round(t*b.sampleRate),n=Math.round(d*b.sampleRate),o=ctx.createBuffer(1,n,b.sampleRate);
       o.getChannelData(0).set(b.getChannelData(0).subarray(i,i+n));return o;
     });
-    SONS.bord=SONS.pose=SONS.tapis;
-  }).catch(()=>{});
+  });
+  chocsCharge().then(w=>lis(w,CHOCS)).then(()=>{if(SONS.tapis)SONS.bord=SONS.pose=SONS.tapis;}).catch(()=>{});
+  if(CARTES_WAV)CARTES_WAV.then(w=>lis(w,CARTES)).catch(()=>{});
 }
 function sonReveil(){
   if(!SON_ON)return;
@@ -81,26 +85,8 @@ function sonJoue(type,quand,vol,ton,x,clair){
   else g.connect(SON_OUT);
   s.start(quand);
 }
-/* Une carte : le papier qui glisse, puis le petit claquement sec quand elle se pose. Que du souffle, aucune note : une note grave ferait tambour */
-function sonPapier(glisse,claque,aigu){
-  const sr=AC.sampleRate,n=Math.floor(sr*(glisse+.07)),b=AC.createBuffer(1,n,sr),d=b.getChannelData(0);
-  const k=f=>1-Math.exp(-2*Math.PI*f/sr),filtre=(bas,haut)=>{let a=0,c=0,e=0,g=0;return x=>{a+=k(haut)*(x-a);c+=k(haut)*(a-c);e+=k(bas)*(c-e);const y=c-e;g+=k(bas)*(y-g);return y-g;};};
-  const fg=filtre(2200,aigu),fc=filtre(1100,aigu*.8);let grain=1,max=0;
-  for(let i=0;i<n;i++){
-    const t=i/sr,u=t/glisse,x=Math.random()*2-1,r=t-glisse;
-    if(i%90===0)grain=.55+Math.random()*.45;
-    const g=fg(x)*(u<1?Math.pow(Math.sin(Math.PI*Math.pow(u,1.4)),1.5)*grain:0)*.5;
-    const c=fc(x)*(r>0?Math.min(1,r/.0005)*(Math.exp(-r/.005)+.22*Math.exp(-r/.02)):0)*claque;
-    d[i]=(g+c)*Math.min(1,(n-i)/sr/.006);max=Math.max(max,Math.abs(d[i]));
-  }
-  for(let i=0;i<n;i++)d[i]/=max;
-  return b;
-}
-function sonCarte(q=0){
-  if(!sonPret())return;
-  if(!SONS.carte)SONS.carte=[sonPapier(.085,1,7500),sonPapier(.07,1.1,8500),sonPapier(.1,.9,6800),sonPapier(.078,1,7900)];
-  sonJoue('carte',AC.currentTime+q,.5,.92+Math.random()*.16);
-}
+/* Jeux de cartes : carte posée, 'pioche' carte tirée, 'donne' cartes mélangées */
+function sonCarte(q=0,quoi='carte'){if(sonPret()&&SONS[quoi])sonJoue(quoi,AC.currentTime+q,quoi==='donne'?.5:.7,.95+Math.random()*.1);}
 /* Dé gardé ou relâché : un vrai petit coup de dé sur la table */
 function sonDe(){if(sonPret())sonJoue('pose',AC.currentTime,.3,1.25);}
 function sonClic(vol){if(sonPret())sonJoue('clic',AC.currentTime,vol||.4);}
