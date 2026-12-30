@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07060f">
+<meta name="robots" content="noindex">
+<title>Loto</title>
+<link rel="stylesheet" href="commun.css?v=2">
+<style>
+  .choix{margin-bottom:12px}
+  .choix .lib{margin-bottom:6px}
+  .rang{display:flex;gap:6px}
+  .rang button{flex:1;padding:0 4px}
+  .rang [aria-pressed=true]{background:var(--or);color:#2a1500;border-color:var(--or)}
+  .joueurs button{padding:0 8px}
+
+  /* ── Tirage ── */
+  #tirage{position:relative;display:grid;grid-template-columns:86px 1fr auto;align-items:center;gap:10px;margin:0 6px;padding:7px 10px;min-height:96px;border-radius:18px;background:linear-gradient(#7a1430,#4d0a1e);border:2px solid #b8395a;box-shadow:inset 0 0 22px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.5)}
+  .boule{--b:30px;width:var(--b);height:var(--b);border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 34% 26%,#fff,transparent 34%),radial-gradient(circle,#fffdf5 53%,var(--k) 55%);color:#1b1410;font-weight:900;font-size:calc(var(--b)*.4);box-shadow:0 2px 5px rgba(0,0,0,.5);font-variant-numeric:tabular-nums;flex:none}
+  #grosse .boule{--b:82px}
+  #grosse .boule.neuve{animation:boule .55s cubic-bezier(.2,.8,.3,1.2)}
+  @keyframes boule{from{transform:translateX(-70px) rotate(-220deg) scale(.5);opacity:0}}
+  .d0{--k:#e0322f}.d1{--k:#1f6fe0}.d2{--k:#1f9a45}.d3{--k:#e09a00}.d4{--k:#8b35c9}.d5{--k:#e0559f}.d6{--k:#119aa8}.d7{--k:#8a5a2b}.d8{--k:#4a4f5e}
+  #infos{min-width:0;font-size:13px;font-weight:600;color:rgba(255,255,255,.85)}
+  #infos b{display:block;font-size:17px;font-weight:800;color:#fff}
+  #avant{display:flex;gap:4px;margin-top:5px;overflow:hidden}
+  #btable{padding:0 10px;font-size:13px;min-height:44px}
+  #cri{position:fixed;left:0;right:0;top:34svh;z-index:40;display:grid;place-items:center;pointer-events:none;text-align:center;font-size:44px;line-height:1.05;font-weight:900;color:#ffd45e;-webkit-text-stroke:1.5px #7a1020;text-shadow:0 4px 0 #7a1020,0 8px 26px #000;animation:cri 2.2s ease-out forwards}
+  #cri small{display:block;font-size:22px;-webkit-text-stroke:0;color:#fff;text-shadow:0 1px 8px #000,0 0 3px #000}
+  @keyframes cri{0%{transform:scale(.3) rotate(-10deg);opacity:0}15%{transform:scale(1.12) rotate(-4deg);opacity:1}82%{transform:scale(1) rotate(-4deg);opacity:1}to{opacity:0}}
+
+  /* ── Cartons ── */
+  #cartons{display:grid;gap:8px;margin:8px 6px 0}
+  .carton{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;padding:5px;border-radius:11px;background:#f4c542;box-shadow:0 3px 10px rgba(0,0,0,.5)}
+  .carton:nth-child(2){background:#7cc4f0}.carton:nth-child(3){background:#9ddb8e}
+  .carton>*{height:clamp(29px,calc((100svh - 330px - (var(--nc) - 1)*22px)/var(--nc)/3),42px);border:0;border-radius:5px;padding:0;display:grid;place-items:center;font:800 18px var(--font);font-variant-numeric:tabular-nums}
+  .carton i{background:rgba(255,255,255,.32)}
+  .carton button{position:relative;background:#fffdf5;color:#1b1410;cursor:pointer}
+  .carton button.oui{color:#fff}
+  .carton button.oui::before{content:'';position:absolute;width:min(92%,38px);aspect-ratio:1;max-height:96%;border-radius:50%;background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.6),transparent 40%),#c8102e;box-shadow:0 1px 3px rgba(0,0,0,.45)}
+  .carton button span{position:relative}
+  .carton .bon{background:#ffe9a8}
+  .carton button.non{animation:non .3s}
+  @keyframes non{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  #actes{position:sticky;bottom:8px;z-index:5;margin:9px 6px 0}
+  #actes>button{width:100%}
+  #crier{border:0;border-radius:var(--rayon);min-height:54px;font:900 21px var(--font);color:#fff;background:linear-gradient(#ff5a4d,#c8102e);cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 16px 3px rgba(255,80,60,.7);animation:bat .7s ease-in-out infinite}
+  @keyframes bat{50%{transform:scale(1.03)}}
+  #crier:disabled{background:#23223a;color:rgba(255,255,255,.55);box-shadow:none;animation:none;cursor:default}
+  #aide{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 6px 0}
+  #aide button{min-height:42px;padding:0 4px;font-size:13.5px}
+  #suite{padding:8px 6px 0}
+  #tout{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:14px;background:rgba(4,4,16,.8)}
+  #tout>div{width:100%;max-width:400px;padding:12px;border-radius:18px;background:#fffdf5;color:#1b1410;text-align:center;font-weight:700}
+  #tout .g{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin:9px 0}
+  #tout .g span{aspect-ratio:1;display:grid;place-items:center;border-radius:50%;font-size:14px;color:#a59d8d;background:#f0ebdd}
+  #tout .g .s{background:#c8102e;color:#fff}
+  #tout .g .f{box-shadow:0 0 0 3px var(--or)}
+  .bilan table{width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:14px}
+  .bilan td{padding:5px 6px;border-top:1px solid rgba(255,255,255,.16);text-align:left}
+  .bilan td:last-child{text-align:right;font-weight:800;color:var(--or);white-space:nowrap}
+  @media (prefers-reduced-motion:reduce){.neuve,#crier,.non{animation:none!important}}
+</style>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+</head>
+<body>
+<script src="famille.js?v=1"></script>
+<div id="page">
+  <div id="accueil">
+    <a class="bi coin g" href="index.html" aria-label="Tous les jeux" style="text-decoration:none">&#8249;</a>
+    <button class="bi btson coin d" onclick="sonBascule()"></button>
+    <div class="titre">Loto</div>
+    <div class="signe">par Cedmad</div>
+    <div id="e_menu">
+      <div class="ygcard pile">
+        <button class="bp" onclick="ecran('e_ligne')">Jouer en famille</button>
+        <button class="bs" id="reprise" style="display:none" onclick="soloReprendre()">Reprendre ma partie en solo</button>
+      </div>
+      <div class="ygcard" id="solo"></div>
+    </div>
+  </div>
+
+  <div id="partie" style="display:none">
+    <div class="tete">
+      <button class="bi" onclick="quitter()" aria-label="Quitter">&#8249;</button>
+      <div id="titre"><b>Loto</b> <span id="soustitre"></span></div>
+      <button class="bi btson" onclick="sonBascule()"></button>
+    </div>
+    <div class="joueurs" id="joueurs"></div>
+    <div id="tirage"><div id="grosse"></div><div id="infos"></div><button class="bs" id="btable" onclick="table(true)">Tous les<br>numéros</button></div>
+    <div id="msg" role="status"></div>
+    <div id="suite"></div>
+    <div id="cartons"></div>
+    <div id="actes"></div>
+    <div id="aide"></div>
+    <div id="chat" class="feuille" style="display:none"></div>
+  </div>
+</div>
+<div id="tout" style="display:none" onclick="table(false)"></div>
+
+<script src="vocal.js?v=1"></script>
+<script src="fete.js?v=1"></script>
+<script src="loto.js?v=1"></script>
+<script src="commun.js?v=17"></script>
+<script>
+const K=Loto;
+let SOLO=null,VU={cle:'',c:''},TIC=0,TROBOT=0,ENVOI=false,COCHES={cle:'',s:new Set()},TABLE=false;
+Salon.jeu='lo';
+const REGLE={nc:2,vit:5,but:1,rob:0},MAX=12;
+const maj=t=>t[0].toUpperCase()+t.slice(1);
+const stopTic=()=>{clearTimeout(TIC);clearTimeout(TROBOT);TIC=TROBOT=0;};
+function oublie(){SOLO=null;VU={cle:'',c:''};stopTic();ENVOI=false;$('cri')?.remove();table(false);tais();Fete.stop();}
+
+// ── Réglages ──
+const choix=(t,k,l,moi,r,f)=>`<div class="choix"><p class="lib">${t}</p><div class="rang">${l.map(([v,n])=>`<button class="bs" ${moi?'':'disabled'} aria-pressed="${r[k]===v}" onclick="${f}({${k}:${v}})">${n}</button>`).join('')}</div></div>`;
+const choixRegles=(moi,r,f)=>choix('Cartons par joueur','nc',[[1,'1'],[2,'2'],[3,'3']],moi,r,f)+choix('Vitesse du tirage','vit',[[7,'Tranquille'],[5,'Normale'],[3,'Rapide']],moi,r,f)+choix('On gagne avec','but',[[1,'Quine et la suite'],[0,'Carton plein']],moi,r,f)
+  +`<p class="netmsg" style="margin:0 0 12px">${r.but?'Quine : une rangée, 1 point. Double quine : deux rangées, 2 points. Carton plein : 3 points.':'Le premier qui remplit un carton gagne.'}</p>`;
+function reglages(moi,r){
+  const la=Salon.joueurs().filter(j=>Salon.present(j.i)).length,l=[0,1,2,3].filter(n=>la+n<=MAX);
+  return choixRegles(moi,r,'regler')+(l.length>1?choix('Robots en plus','rob',l.map(n=>[n,n]),moi,r,'regler'):'');
+}
+const regSolo=()=>({nc:2,vit:5,but:1,...load('lo_reg')});
+function reglerSolo(r){store('lo_reg',{...regSolo(),...r});menu();}
+function menu(){
+  const s=load('lo_solo');
+  show('reprise',!!s&&!!s.c&&!K.lit(s.c,s).fin);
+  $('solo').innerHTML=choixRegles(true,regSolo(),'reglerSolo')+'<p class="lib" style="margin-bottom:6px">Contre combien de robots ?</p><div class="rang">'+[1,2,3,4,5].map(n=>`<button class="bp" onclick="soloNouveau(${n})">${n}</button>`).join('')+'</div>';
+}
+const graine=()=>[...crypto.getRandomValues(new Uint32Array(2))].map(x=>x.toString(36)).join('');
+
+// ── Voix ── le téléphone annonce les numéros
+const DIT={1:'le tout premier',7:'le porte-bonheur',11:'les deux bâtons',22:'les deux canards',33:'dites trente-trois',44:'les deux chaises',50:'la moitié de cent',77:'les deux cannes',88:'les quatre ronds',90:'le tout dernier'};
+let VOIX=load('lo_voix')!==0;
+const tais=()=>{try{speechSynthesis.cancel();}catch(e){}};
+function parle(t){
+  if(!VOIX||!SON_ON||document.hidden||!window.speechSynthesis)return;
+  try{
+    if(speechSynthesis.speaking)speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(t),v=speechSynthesis.getVoices().filter(x=>x.lang.replace('_','-').startsWith('fr'));
+    u.lang='fr-FR';u.rate=.95;if(v.length)u.voice=v.find(x=>x.lang.replace('_','-')==='fr-FR')||v[0];speechSynthesis.speak(u);
+  }catch(e){}
+}
+/* Les téléphones n'autorisent la voix qu'après un appui */
+document.addEventListener('click',()=>{try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}catch(e){}},{once:true,capture:true});
+function voix(){VOIX=!VOIX;store('lo_voix',VOIX?1:0);if(!VOIX)tais();peint();}
+
+// ── Solo ──
+function soloNouveau(rob){stopTic();Fete.stop();SOLO={...regSolo(),n:rob+1,g:graine(),c:'',id:Date.now()};store('lo_solo',SOLO);jouer();dessine();}
+function soloReprendre(){SOLO=load('lo_solo');jouer();dessine();}
+
+// ── En famille ── manches/n = {j: les places (-1 = robot), nc, vit, but, g} ; essais/n = {c: la partie écrite}
+const D=()=>Salon.d;
+const ecrit=n=>D().essais?.[n]?.c||'';
+const regles=m=>({g:m.g,n:m.j.length,nc:m.nc,but:m.but,vit:m.vit});
+const resultat=(n,m)=>{const s=K.lit(ecrit(n),regles(m));return{fin:s.fin,gagne:s.gagne};};
+async function mancheSuivante(){
+  const la=Salon.joueurs().map(j=>j.i).filter(i=>Salon.present(i)),m=manche(),n=(m?.n||0)+1;
+  if(m&&!resultat(m.n,m).fin)return;
+  if(la.length<2){annonce('Il faut être au moins deux');return;}
+  const j=la.slice(0,MAX),r=regle();
+  for(let k=0;k<r.rob&&j.length<MAX;k++)j.push(-1);
+  await Salon.ref('manches/'+n).transaction(v=>v?undefined:{j,nc:r.nc,vit:r.vit,but:r.but,g:graine(),ts:firebase.database.ServerValue.TIMESTAMP});
+  Salon.ref('status').set('playing');
+}
+function scene(){
+  if(!Salon.enLigne())return SOLO&&{cle:'solo'+SOLO.id,c:SOLO.c,r:SOLO,moi:0};
+  const m=manche();if(!m)return null;
+  return{cle:Salon.code+m.n,c:ecrit(m.n),r:regles(m),m,moi:Salon.slot<0?-1:m.j.indexOf(Salon.slot)};
+}
+function nomJ(e,j){
+  if(!e.m)return j?'Robot'+(e.r.n>2?' '+j:''):'Vous';
+  if(e.m.j[j]>=0)return Salon.nomDe(e.m.j[j]);
+  const l=e.m.j.map((_,k)=>k).filter(k=>e.m.j[k]<0);return'Robot'+(l.length>1?' '+(l.indexOf(j)+1):'');
+}
+const robot=(e,j)=>e.m?e.m.j[j]<0:j>0;
+/* Une boule ne part que si rien n'a bougé ; un cri passe même si une boule vient de sortir */
+function ajoute(x,cri){
+  const e=scene();if(!e)return;
+  const va=c=>{if(c===e.c)return true;if(!cri||!c.startsWith(e.c))return false;const s=K.lit(c,e.r);return s.gains.length===K.lit(e.c,e.r).gains.length&&K.peut(s,+x.slice(1));};
+  if(!e.m){SOLO.c+=x+'.';store('lo_solo',SOLO);dessine();return;}
+  if(ENVOI&&!cri)return;
+  if(!cri)ENVOI=true;
+  Salon.ref(`essais/${e.m.n}/c`).transaction(c=>va(c||'')?(c||'')+x+'.':undefined).then(r=>{if(cri&&!r.committed)annonce('Trop tard, quelqu\'un a crié avant !');}).catch(()=>annonce('Vérifiez internet')).then(()=>{if(!cri)ENVOI=false;dessine();});
+}
+
+// ── Mes pions ── gardés sur ce téléphone, pour retrouver sa partie après une coupure
+let AUTO=load('lo_auto')===1;
+function coches(e){
+  if(COCHES.cle!==e.cle){const l=load('lo_coches');COCHES={cle:e.cle,s:new Set(l?.cle===e.cle?l.l:[])};}
+  return AUTO?K.lit(VU.c,e.r).vus:COCHES.s;
+}
+function garde(){store('lo_coches',{cle:COCHES.cle,l:[...COCHES.s]});}
+function touche(n,b){
+  const e=scene();if(!e||e.moi<0||AUTO)return;
+  const s=K.lit(VU.c,e.r),l=coches(e);if(s.fin)return;
+  if(l.has(n)){l.delete(n);sonClic(.2);}
+  else if(s.vus.has(n)){l.add(n);if(sonPret())sonJoue('pose',AC.currentTime,.4,1.2);}
+  else{b.classList.remove('non');void b.offsetWidth;b.classList.add('non');annonce('Le '+n+' n\'est pas encore sorti');return;}
+  garde();peint();
+}
+function bascule(){
+  const e=scene();if(!e)return;
+  /* En revenant au choix à la main, on garde ce qui était déjà coché */
+  if(AUTO){const v=K.lit(VU.c,e.r).vus;COCHES={cle:e.cle,s:new Set(v)};garde();}
+  AUTO=!AUTO;store('lo_auto',AUTO?1:0);sonClic(.3);peint();
+}
+function crie(){
+  const e=scene();if(!e||e.moi<0)return;
+  const s=K.lit(e.c,e.r);if(!K.peut(s,e.moi)){annonce('Trop tard !');return;}
+  ajoute('g'+e.moi,true);
+}
+
+// ── Déroulé ──
+function dessine(){
+  const e=scene();if(!e)return;
+  if(VU.cle===e.cle&&VU.c===e.c){peint();return;}
+  const suite=VU.cle===e.cle&&e.c.startsWith(VU.c),avant=suite?K.lit(VU.c,e.r):null;
+  if(!suite){Fete.stop();$('cri')?.remove();}
+  VU={cle:e.cle,c:e.c};stopTic();
+  const s=K.lit(e.c,e.r);
+  peint(suite&&s.n>avant.n);
+  if(!suite)return;
+  if(s.gains.length>avant.gains.length){
+    const g=s.gains[s.gains.length-1],moi=!e.m&&g.j===0,nom=nomJ(e,g.j);
+    if(!s.fin){
+      $('cri')?.remove();document.body.insertAdjacentHTML('beforeend',`<div id="cri"><div>${maj(K.NOMS[g.but])} !<small>${esc(moi?'Bravo, c\'est vous !':nom)}</small></div></div>`);
+      const c=$('cri');setTimeout(()=>c.remove(),2200);
+      sonAir([[0,0,.14],[4,.12,.14],[7,.24,.14],[12,.36,.6]],.24);parle(maj(K.NOMS[g.but])+(moi?' ! Bravo !':' pour '+nom+' !'));
+    }else arrivee(e,s);
+  }else if(s.n>avant.n){
+    const n=s.sortis[s.n-1];
+    if(sonPret()){const t=AC.currentTime;sonJoue('tapis',t+.05,.35,1.5);sonJoue('tapis',t+.2,.22,1.7);sonJoue('tapis',t+.31,.12,1.9);}
+    parle(n+(DIT[n]?', '+DIT[n]:''));
+  }
+}
+function arrivee(e,s){
+  const g=s.gagne===e.moi;parle('Carton plein !');
+  if(!e.m){
+    const st=load('lo_stats')||{j:0,g:0};st.j++;if(g)st.g++;store('lo_stats',st);peint();
+    if(g)Fete.victoire({titre:'VICTOIRE !',nom:'',dans:900});else sonPerdu();return;
+  }
+  Fete.victoire({titre:g?'VICTOIRE !':'BRAVO !',nom:nomJ(e,s.gagne),perdu:e.moi>=0&&!g,dans:900});
+}
+/* Le premier téléphone présent tire les boules ; s'il s'endort, le suivant prend le relais */
+function tic(e,s){
+  if(TIC||s.fin)return;
+  const l=e.m?e.m.j.filter(i=>i>=0&&Salon.present(i)):[0],rang=e.m?l.indexOf(Salon.slot):0;if(rang<0)return;
+  const encore=x=>x&&x.cle===e.cle&&x.c===e.c,vit=e.r.vit*1000,bot=s.cartons.findIndex((_,j)=>robot(e,j)&&K.peut(s,j));
+  /* Les robots crient un peu après : on a le temps de crier avant eux */
+  if(bot>=0&&!TROBOT)TROBOT=setTimeout(()=>{TROBOT=0;const x=scene();if(encore(x))ajoute('g'+bot,true);},Math.max(2400,vit*.7)+rang*2500);
+  if(s.n<90)TIC=setTimeout(()=>{TIC=0;const x=scene();if(!encore(x))return;if(document.hidden&&!x.m)return;ajoute('t');},(s.dernier?.x==='g'?4500:s.n?vit:2500)+rang*2500);
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&scene())dessine();});
+
+// ── Dessin ──
+const boule=(n,cl='')=>`<div class="boule d${K.colonne(n)} ${cl}">${n}</div>`;
+function peint(neuve){
+  const e=scene();if(!e)return;
+  const s=K.lit(VU.c,e.r),enl=!!e.m,j=e.moi,n=s.sortis[s.n-1],mes=j>=0?coches(e):new Set();
+  $('soustitre').textContent=enl?'('+Salon.code+')':'';
+  const autres=enl?Salon.joueurs().map(x=>x.i).filter(i=>!e.m.j.includes(i)&&Salon.present(i)):[],v=enl?victoires():{},x0=$('joueurs').scrollLeft;
+  $('joueurs').innerHTML=(enl?'<span class="vxbar"></span>':'')+s.pts.map((p,k)=>`<button disabled ${enl&&e.m.j[k]>=0?`data-j="${e.m.j[k]}"`:''} class="${s.gagne===k?'actif':''}">${esc(nomJ(e,k))}${enl&&e.m.j[k]>=0&&!Salon.present(e.m.j[k])?'<span class="absent"></span>':''}<b>${p}</b>${enl&&e.m.j[k]>=0&&v[e.m.j[k]]?` 🏆${v[e.m.j[k]]}`:''}</button>`).join('')+autres.map(i=>`<button disabled data-j="${i}">${esc(Salon.nomDe(i))}</button>`).join('')+(enl?'<span class="vxgens"></span>':'');
+  $('joueurs').scrollLeft=x0;
+  if(enl)Vocal.peint();
+  const gb=n?boule(n,neuve?'neuve':''):'<div class="boule d8">?</div>';
+  if($('grosse').dataset.n!==String(n)||neuve){$('grosse').innerHTML=gb;$('grosse').dataset.n=n;}
+  $('infos').innerHTML=`<b>${s.fin?'Partie finie':maj(K.NOMS[s.but])}</b>${n?pl(s.n,'numéro')+' sur 90':'Le tirage va commencer'}<div id="avant">${s.sortis.slice(0,-1).slice(-4).reverse().map(x=>boule(x)).join('')}</div>`;
+
+  /* Mes cartons : les rangées remplies passent en jaune clair */
+  const C=$('cartons');C.style.setProperty('--nc',e.r.nc);
+  const mien=j>=0?s.cartons[j]:[];
+  C.innerHTML=mien.map(k=>`<div class="carton">${k.map(l=>{const ok=l.every(x=>!x||mes.has(x));return l.map(x=>x?`<button class="${mes.has(x)?'oui':''} ${ok?'bon':''}" onclick="touche(${x},this)" aria-pressed="${mes.has(x)}"><span>${x}</span></button>`:'<i></i>').join('');}).join('')}</div>`).join('');
+  const reste=j>=0&&!s.fin?Math.min(...mien.map(k=>K.manque(k,s.but,mes))):9;
+  let h='';
+  if(j>=0&&!s.fin)h=`<button id="crier" ${reste?'disabled':''} onclick="crie()">${maj(K.NOMS[s.but])} !</button>`;
+  if($('actes').innerHTML!==h)$('actes').innerHTML=h;
+  $('aide').innerHTML=(j>=0?`<button class="bs" onclick="bascule()">Cocher : ${AUTO?'automatique':'moi-même'}</button>`:'')+`<button class="bs" onclick="voix()">Voix : ${VOIX?'oui':'non'}</button>`;
+  h='';
+  if(s.fin){
+    const st=load('lo_stats')||{g:0,j:1};
+    h=`<div class="bilan"><strong>🏆 ${!enl&&s.gagne===0?'Vous avez gagné !':esc(nomJ(e,s.gagne))+' gagne'}</strong><table>${s.gains.map(g=>`<tr><td>${maj(K.NOMS[g.but])}</td><td>${esc(nomJ(e,g.j))}</td><td>${g.n} numéros</td></tr>`).join('')}</table>${enl?'':`<p>${pl(st.g,'partie')} gagnée${st.g>1?'s':''} sur ${st.j}</p>`}${enl?(Salon.spectateur()?'':'<button class="bp" onclick="mancheSuivante()">Nouvelle partie</button>'):`<button class="bp" onclick="soloNouveau(${e.r.n-1})">Rejouer</button>`}${enl&&Salon.slot===hote()?'<div style="margin-top:14px">'+reglages(true,regle())+'</div>':''}</div>`;
+  }
+  if($('suite').innerHTML!==h)$('suite').innerHTML=h;
+  if(TABLE)table(true);
+  base(s.fin?'':enl&&Salon.spectateur()?'Vous regardez la partie':enl&&j<0?'Vous jouerez la prochaine partie':!reste?'Criez vite !':reste===1?'Plus qu\'un numéro pour '+(s.but===3?'le ':'la ')+K.NOMS[s.but]+' !':n&&DIT[n]?n+', '+DIT[n]:AUTO?'Les numéros se cochent tout seuls':'Touchez vos numéros quand ils sortent');
+  tic(e,s);
+}
+function table(on){
+  TABLE=on;show('tout',on);if(!on)return;
+  const e=scene();if(!e){TABLE=false;show('tout',false);return;}
+  const s=K.lit(VU.c,e.r);
+  $('tout').innerHTML=`<div>${s.n?pl(s.n,'numéro')+' déjà sorti'+(s.n>1?'s':''):'Aucun numéro sorti'}<div class="g">${Array.from({length:90},(_,i)=>i+1).map(x=>`<span class="${s.vus.has(x)?'s':''} ${x===s.sortis[s.n-1]?'f':''}">${x}</span>`).join('')}</div>Touchez pour fermer</div>`;
+}
+
+// ── Suivi de la partie en ligne ──
+Salon.change=n=>{
+  const m=manche();
+  if(!m){if(D().slots&&D().presence!==undefined)salle();return;}
+  if(!D().slots||D().essais===undefined||n==='status'||n==='host'||n==='mode'||n==='spectators')return;
+  /* Quelqu'un arrive ou part : le tour de rôle pour tirer les boules peut changer */
+  if(n==='presence')stopTic();
+  if($('partie').style.display==='none')jouer();
+  dessine();
+};
+
+// ── Démarrage ──
+demarre();
+</script>
+</body>
+</html>
