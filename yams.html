@@ -128,6 +128,13 @@
     /* ── Choix du style des dés ── */
     #yskpanel{position:absolute;z-index:50;left:8px;top:52px;display:none;grid-template-columns:repeat(3,1fr);gap:6px;width:236px;padding:10px;background:#fff;color:var(--encre);border-radius:16px;box-shadow:0 10px 34px rgba(0,0,0,.5)}
     #yskpanel button{border:0;background:none;border-radius:10px;padding:8px 2px 6px;font-size:12px;font-weight:600;color:inherit;cursor:pointer}
+    .bloc div{display:flex;gap:6px}
+    .bloc button{flex:1;min-height:44px;border:1px solid rgba(255,255,255,.28);border-radius:12px;background:rgba(255,255,255,.1);color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+    .bloc button[aria-pressed=true]{background:var(--or);color:#2a1500;border-color:var(--or)}
+    #yskpanel .bloc{grid-column:1/-1;border-top:1px solid #dfe3ee;padding-top:8px}
+    #yskpanel .bloc .lib{color:inherit;text-shadow:none;margin:0 0 6px;font-size:13px}
+    #yskpanel .bloc button{background:#eef1f8;font-size:13px;min-height:42px}
+    #yskpanel .bloc button[aria-pressed=true]{background:var(--or);box-shadow:none}
     #yskpanel button[aria-pressed=true]{background:#fff3d1;box-shadow:inset 0 0 0 2px var(--or)}
     .mini{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;margin:0 auto 4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
     .mini i{width:9px;height:9px;border-radius:50%}
@@ -384,6 +391,7 @@
           <button class="bp" onclick="showStep('ystep_net')">Jouer en ligne</button>
           <button class="bs" onclick="showStep('ystep_spectate')">Regarder une partie</button>
         </div>
+        <div class="ygcard bloc"></div>
       </div>
 
       <div id="ystepcpt" style="display:none">
@@ -932,6 +940,13 @@ function setBusy(val){
   const rb=document.getElementById('yrb');if(rb)rb.disabled=val;
   const fl=document.getElementById('yfelt');if(fl)fl.style.pointerEvents=val?'none':'';
 }
+let BLOC_AUTO=localStorage.getItem('yams_bloc')==='1';
+function blocRegle(v){
+  BLOC_AUTO=v;try{localStorage.setItem('yams_bloc',v?'1':'0');}catch(e){}
+  sonClic(.4);blocPeint();
+}
+function blocPeint(){document.querySelectorAll('.bloc').forEach(e=>e.innerHTML=`<p class="lib">Bloquer les dés</p><div>${[[false,'Moi-même'],[true,'Automatique']].map(([v,t])=>`<button aria-pressed="${BLOC_AUTO===v}" onclick="blocRegle(${v})">${t}</button>`).join('')}</div>`);}
+blocPeint();
 async function yRoll(){
   if(ONLINE&&MY_SLOT!==CURRENT_PLAYER)return;
   clearPending();
@@ -957,12 +972,29 @@ async function yRoll(){
     if(ONLINE)netPush();
     setBusy(false);return;
   }
-  /* Aucun dé n'est bloqué d'office : c'est le joueur qui touche ceux qu'il garde */
+  /* Au choix de chaque téléphone : le joueur bloque ses dés lui-même, ou le jeu en propose qu'il peut changer */
+  if(BLOC_AUTO){const sug=aiSug(G.dice,G.scores);G.kept=G.kept.map((k,i)=>k||sug[i]);}
   rdice();rcard();uctrl();
-  msg((NUM_PLAYERS>1?G.name+' — ':'')+'Touchez les dés à garder, puis relancez.');
+  const kc=G.kept.filter(Boolean).length;
+  msg((NUM_PLAYERS>1?G.name+' — ':'')+(BLOC_AUTO?kc+' dé'+(kc>1?'s bloqués':' bloqué')+', changez si besoin.':'Touchez les dés à garder, puis relancez.'));
   if(ONLINE)netPush();
   setBusy(false);
 }
+function aiSug(d,sc){
+  const c=cm(d),mx=Math.max(...Object.values(c)),vs=Object.keys(c).map(Number).sort((a,b)=>b-a);
+  if(mx===5)return[true,true,true,true,true];
+  if(mx===4){const v=vs.find(v=>c[v]>=4);return d.map(x=>x===v)}
+  if(isLS(d)&&!('gst'in sc))return[true,true,true,true,true];
+  if(isFH(d)&&!('ful'in sc))return[true,true,true,true,true];
+  if(mx===3){const v=vs.find(v=>c[v]===3);if(vs.some(w=>w!==v&&c[w]>=2))return[true,true,true,true,true];const k=[false,false,false,false,false];let ct=0;d.forEach((x,i)=>{if(x===v&&ct<3){k[i]=true;ct++}});return k}
+  const u=[...new Set(d)].sort((a,b)=>a-b);
+  for(const s of[[1,2,3,4],[2,3,4,5],[3,4,5,6]]){if(s.every(n=>u.includes(n))){const k=[false,false,false,false,false],us={};d.forEach((x,i)=>{if(s.includes(x)&&!us[x]){k[i]=true;us[x]=true}});return k}}
+  const ps=vs.filter(v=>c[v]>=2);
+  if(ps.length>=2){const t2=ps.slice(0,2),k=[false,false,false,false,false],ct={};d.forEach((x,i)=>{if(t2.includes(x)&&(ct[x]||0)<2){k[i]=true;ct[x]=(ct[x]||0)+1}});return k}
+  if(ps.length===1){const v=ps[0],k=[false,false,false,false,false];let ct=0;d.forEach((x,i)=>{if(x===v&&ct<2){k[i]=true;ct++}});return k}
+  const k=[false,false,false,false,false];k[d.indexOf(Math.max(...d))]=true;return k;
+}
+
 function yNew(force){
   if($('ygame').style.display!=='none'&&!force&&!confirm('Quitter la partie en cours ?'))return;
   if(ONLINE&&FBDB&&ROOM_CODE){
@@ -1402,10 +1434,11 @@ function hideSkinPicker(){$('yskpanel').style.display='none';}
 function toggleSkinPicker(){
   const p=$('yskpanel');
   if(p.style.display==='grid'){hideSkinPicker();return;}
-  p.innerHTML=DICE_SKINS.map((sk,i)=>`<button aria-pressed="${i===CURRENT_SKIN}" onclick="applySkin(${i})">${mini(sk)}${sk.n}</button>`).join('');
+  p.innerHTML=DICE_SKINS.map((sk,i)=>`<button aria-pressed="${i===CURRENT_SKIN}" onclick="applySkin(${i})">${mini(sk)}${sk.n}</button>`).join('')+'<div class="bloc"></div>';
+  blocPeint();
   p.style.display='grid';
 }
-document.addEventListener('click',e=>{if(!e.target.closest('#yskinbtn')&&!e.target.closest('#yskpanel'))hideSkinPicker();});
+document.addEventListener('click',e=>{if(e.target.isConnected&&!e.target.closest('#yskinbtn')&&!e.target.closest('#yskpanel'))hideSkinPicker();});
 applySkin(CURRENT_SKIN);
 
 window.addEventListener('beforeunload',e=>{
