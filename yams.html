@@ -157,6 +157,8 @@
     .choix button:active{background:var(--or);color:#2a1500}
     .bas{display:flex;gap:8px;margin-top:12px}
     .bas button{flex:1;min-height:46px;border:0;border-radius:12px;font-size:15px;font-weight:700;color:#4a5476;background:#eef1f8;cursor:pointer}
+    .bas.pile2{flex-direction:column}
+    .bas.pile2 button{flex:none}
     .bas .eff{color:var(--rouge);background:#fdecee}
 
     /* ── Résultats ── */
@@ -370,6 +372,7 @@
         <div class="ygcard" id="yreprise" style="display:none">
           <p class="lib" id="yreprisetxt"></p>
           <button class="bp" style="width:100%" onclick="countResume()">Reprendre la feuille</button>
+          <button class="bl" onclick="eraseOpen()">Effacer cette feuille</button>
         </div>
         <div class="ygcard">
           <p class="lib">Pour jouer avec de vrais dés : notez les points, les totaux se calculent tout seuls.</p>
@@ -451,7 +454,7 @@
     <div class="tete">
       <button class="bi" onclick="countClose()" aria-label="Retour à l'accueil">&#8249;</button>
       <div><b>Tableau de comptage</b></div>
-      <span></span>
+      <button class="bi" onclick="eraseOpen()" aria-label="Effacer la partie"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button>
     </div>
     <div id="ycountcard" class="feuille"></div>
     <div class="pied">
@@ -951,6 +954,25 @@ function pickOpen(col,ri){
     <div class="choix" style="--n:${o.n}">${o.vals.map(x=>btn(x.v,x.t)).join('')}${row.id==='cha'?'':btn(0,o.n===6?'':'Barrer','non')}</div>
     <div class="bas">${cur!==undefined?'<button class="eff" onclick="pickSet(null)">Effacer la case</button>':''}<button onclick="pickClose()">Annuler</button></div>`;
   $('ysaisie').classList.add('vis');
+}
+/* Effacer la partie en cours : depuis la feuille ou depuis l'accueil */
+function eraseOpen(){
+  clearTimeout(CPT_TIMER);PICK=null;
+  const c=load(CPT_KEY);if(!c)return;
+  const n=c.players.reduce((a,p)=>a+dlmPlayerFilled(p),0);
+  $('ysaisiebox').innerHTML=`<h2>Effacer la partie en cours ?</h2><p>${c.players.map(p=>esc(p.name)).join(', ')} : ${n} case${n>1?'s':''} remplie${n>1?'s':''}. Les points effacés ne pourront pas être récupérés.</p>
+    <div class="bas pile2"><button class="eff" onclick="eraseDo(true)">Recommencer avec les mêmes joueurs</button><button class="eff" onclick="eraseDo(false)">Supprimer la feuille</button><button onclick="pickClose()">Annuler</button></div>`;
+  $('ysaisie').classList.add('vis');
+}
+function eraseDo(again){
+  const c=load(CPT_KEY);pickClose();if(!c)return;
+  if(again){
+    store(CPT_KEY,{players:c.players.map(p=>({name:p.name,dlmSheet:newSheet()})),cur:0});
+    countResume();
+  }else{
+    localStorage.removeItem(CPT_KEY);COUNT=null;
+    countClose();
+  }
 }
 function pickClose(){PICK=null;$('ysaisie').classList.remove('vis');}
 function pickSet(v){
