@@ -936,6 +936,7 @@ async function yRoll(){
   if(ONLINE&&MY_SLOT!==CURRENT_PLAYER)return;
   clearPending();
   if(G.phase!=='roll'||G.rollsLeft<=0||G.busy)return;
+  if(!G.fresh&&G.kept.every(k=>k)){msg('Tout est bloqué : libérez au moins un dé.');return;}
   setBusy(true);
 
   const rolled=[];
@@ -956,28 +957,12 @@ async function yRoll(){
     if(ONLINE)netPush();
     setBusy(false);return;
   }
-  const sug=aiSug(G.dice,G.scores);G.kept=G.kept.map((k,i)=>k||sug[i]);
+  /* Aucun dé n'est bloqué d'office : c'est le joueur qui touche ceux qu'il garde */
   rdice();rcard();uctrl();
-  const kc=sug.filter(Boolean).length;
-  msg((NUM_PLAYERS>1?G.name+' — ':'')+'Garder '+kc+' dé'+(kc>1?'s':'')+' — modifiez si besoin, puis relancez.');
+  msg((NUM_PLAYERS>1?G.name+' — ':'')+'Touchez les dés à garder, puis relancez.');
   if(ONLINE)netPush();
   setBusy(false);
 }
-function aiSug(d,sc){
-  const c=cm(d),mx=Math.max(...Object.values(c)),vs=Object.keys(c).map(Number).sort((a,b)=>b-a);
-  if(mx===5)return[true,true,true,true,true];
-  if(mx===4){const v=vs.find(v=>c[v]>=4);return d.map(x=>x===v)}
-  if(isLS(d)&&!('gst'in sc))return[true,true,true,true,true];
-  if(isFH(d)&&!('ful'in sc))return[true,true,true,true,true];
-  if(mx===3){const v=vs.find(v=>c[v]===3);if(vs.some(w=>w!==v&&c[w]>=2))return[true,true,true,true,true];const k=[false,false,false,false,false];let ct=0;d.forEach((x,i)=>{if(x===v&&ct<3){k[i]=true;ct++}});return k}
-  const u=[...new Set(d)].sort((a,b)=>a-b);
-  for(const s of[[1,2,3,4],[2,3,4,5],[3,4,5,6]]){if(s.every(n=>u.includes(n))){const k=[false,false,false,false,false],us={};d.forEach((x,i)=>{if(s.includes(x)&&!us[x]){k[i]=true;us[x]=true}});return k}}
-  const ps=vs.filter(v=>c[v]>=2);
-  if(ps.length>=2){const t2=ps.slice(0,2),k=[false,false,false,false,false],ct={};d.forEach((x,i)=>{if(t2.includes(x)&&(ct[x]||0)<2){k[i]=true;ct[x]=(ct[x]||0)+1}});return k}
-  if(ps.length===1){const v=ps[0],k=[false,false,false,false,false];let ct=0;d.forEach((x,i)=>{if(x===v&&ct<2){k[i]=true;ct++}});return k}
-  const k=[false,false,false,false,false];k[d.indexOf(Math.max(...d))]=true;return k;
-}
-
 function yNew(force){
   if($('ygame').style.display!=='none'&&!force&&!confirm('Quitter la partie en cours ?'))return;
   if(ONLINE&&FBDB&&ROOM_CODE){
