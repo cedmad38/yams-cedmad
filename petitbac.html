@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07060f">
+<meta name="robots" content="noindex">
+<title>Petit bac</title>
+<link rel="stylesheet" href="commun.css?v=2">
+<style>
+  /* ── La lettre et le temps, toujours visibles ── */
+  #bandeau{position:sticky;top:0;z-index:4;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin:0 6px 8px;padding:6px 8px;border-radius:16px;background:rgba(12,14,34,.92);border:1px solid var(--verre-bord)}
+  #lettre{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-size:33px;font-weight:800;color:#2a1500;background:linear-gradient(#ffd36b,#f0a21c)}
+  #info{font-size:14px;font-weight:600;line-height:1.25;min-width:0}
+  #info small{display:block;font-size:12px;color:var(--txt2)}
+  #temps{min-width:56px;padding:5px 8px;border-radius:12px;font-size:20px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;background:rgba(255,255,255,.1)}
+  #temps.vite{background:var(--rouge)}
+  #tirage{display:grid;justify-items:center;gap:14px;padding:40px 0;font-size:18px;font-weight:700;text-shadow:0 1px 8px #000}
+  #tirage b{width:150px;height:150px;border-radius:34px;display:grid;place-items:center;font-size:104px;font-weight:800;line-height:1;color:#2a1500;text-shadow:none;background:linear-gradient(#ffd36b,#f0a21c);box-shadow:0 14px 40px rgba(0,0,0,.6)}
+  #tirage .sort{animation:sort .5s cubic-bezier(.2,1.9,.4,1)}
+  @keyframes sort{from{transform:scale(.6)}}
+
+  /* ── La feuille à remplir ── */
+  #bas{padding:0 6px}
+  .grille{display:grid;gap:6px;margin-bottom:10px}
+  .grille label{display:grid;grid-template-columns:96px 1fr;align-items:center;border-radius:12px;background:#fff;color:var(--encre);overflow:hidden}
+  .grille span{padding:0 8px;font-size:13px;font-weight:700;line-height:1.15;color:#4a5476}
+  .grille input{width:100%;min-width:0;height:44px;border:0;border-left:1px solid #dfe3ee;padding:0 12px;font:700 17px var(--font);color:var(--encre);background:none;outline:none}
+  .grille label:focus-within{box-shadow:0 0 0 3px var(--or)}
+  .grille .faux input{color:var(--rouge);text-decoration:line-through}
+
+  /* ── Correction ── */
+  .cat{margin-bottom:8px;border-radius:14px;overflow:hidden;background:#fff;color:var(--encre)}
+  .cat h3{margin:0;padding:6px 12px;font-size:14px;font-weight:800;background:#eef1f8;color:#33406b}
+  .cat>div{display:grid;grid-template-columns:68px 1fr auto auto;align-items:center;gap:8px;min-height:42px;padding:3px 6px 3px 12px;border-top:1px solid #e8ebf3}
+  .cat i{font-style:normal;font-size:13px;color:#4a5476;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cat strong{font-size:16px;overflow-wrap:anywhere;min-width:0}
+  .cat strong small{display:block;font-size:11px;font-weight:600;color:var(--rouge)}
+  .cat .non strong{color:#9097ad;font-weight:600}
+  .cat .non strong>span{text-decoration:line-through}
+  .cat em{font-style:normal;font-weight:800;color:#0b7a3b;min-width:24px;text-align:right}
+  .cat .non em{color:#9097ad}
+  .cat button{min-height:36px;min-width:72px;border:1.500px solid #cfd5e6;border-radius:10px;padding:0 8px;font-size:12px;font-weight:700;color:#4a5476;background:#fff;cursor:pointer}
+  .cat [aria-pressed=true]{background:var(--rouge);border-color:var(--rouge);color:#fff}
+  .cat p{margin:0;padding:6px 12px;font-size:13px;color:#4a5476;border-top:1px solid #e8ebf3}
+  .rang{display:grid;gap:4px;margin:8px 0 10px;text-align:left}
+  .rang div{display:flex;justify-content:space-between;padding:5px 12px;border-radius:10px;background:rgba(255,255,255,.1);font-weight:700}
+  .rang .top{background:var(--or);color:#2a1500}
+  .choix{margin-bottom:12px}
+  .choix .lib{margin-bottom:6px}
+  .choix .cats{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+  .cats button{border:1.500px solid var(--verre-bord);border-radius:99px;min-height:38px;padding:0 13px;font-size:14px;font-weight:600;color:#fff;background:rgba(255,255,255,.08);cursor:pointer}
+  .cats [aria-pressed=true]{background:var(--or);color:#2a1500;border-color:var(--or)}
+  details summary{cursor:pointer;min-height:44px;display:grid;place-items:center;font-weight:700}
+  .jeu #chat{display:none!important}
+  @media (prefers-reduced-motion:reduce){#tirage .sort{animation:none}}
+</style>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+</head>
+<body>
+<script src="famille.js?v=1"></script>
+<div id="page">
+  <div id="accueil">
+    <a class="bi coin g" href="index.html" aria-label="Tous les jeux" style="text-decoration:none">&#8249;</a>
+    <button class="bi btson coin d" onclick="sonBascule()"></button>
+    <div class="titre">Petit bac</div>
+    <div class="signe">par Cedmad</div>
+
+    <div id="e_menu">
+      <div class="ygcard pile">
+        <button class="bp" onclick="ecran('e_ligne')">Jouer en famille</button>
+        <p class="netmsg" style="margin:0">Une lettre, une réponse par catégorie,<br>et on compare tous ensemble.</p>
+      </div>
+      <div class="ygcard">
+        <p class="lib">Jouer contre le téléphone</p>
+        <div class="niveaux" id="nivsolo"></div>
+        <details id="solocats"><summary>Choisir les catégories</summary><div class="choix"><div class="cats" id="solochoix"></div></div></details>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="partie" style="display:none">
+    <div class="tete">
+      <button class="bi" onclick="quitter()" aria-label="Quitter">&#8249;</button>
+      <div id="titre"><b>Petit bac</b> <span id="soustitre"></span></div>
+      <button class="bi btson" onclick="sonBascule()"></button>
+    </div>
+    <div class="joueurs" id="joueurs"></div>
+    <div id="bandeau"><div id="lettre"></div><div id="info"></div><div id="temps" role="timer"></div></div>
+    <div id="msg" role="status"></div>
+    <div id="bas"></div>
+    <div id="chat" class="feuille" style="display:none"></div>
+  </div>
+</div>
+
+<script src="vocal.js?v=1"></script>
+<script src="fete.js?v=1"></script>
+<script src="commun.js?v=9"></script>
+<script src="mots.js?v=1"></script>
+<script src="bac.js?v=1"></script>
+<script>
+const NIVEAUX={facile:{n:'Facile',t:'Il sèche souvent',p:.45},moyen:{n:'Moyen',t:'Il s\'en sort bien',p:.7},dur:{n:'Difficile',t:'Il trouve presque tout',p:.93}};
+const TIRAGE=3500,DERNIER=15000,BASE_CATS=['prenom','animal','ville','manger','metier','objet'];
+
+// ── État ──
+let SOLO=null,VU={cle:'',phase:''},BAS='',TIC=0,DERSEC=-1,ROULE='';
+let FEUILLE={cle:'',r:[]},TENVOI=0;
+Salon.jeu='pb';
+const REGLE={cats:BASE_CATS,du:120,to:5};
+const D=()=>Salon.d;
+const pastilles=(l,moi,f)=>Object.entries(CATS).map(([k,C])=>`<button ${moi?'':'disabled'} aria-pressed="${l.includes(k)}" onclick="${f}('${k}')">${C.n}</button>`).join('');
+/* Entre 3 et 8 catégories, dans l'ordre de la liste */
+function bascule(l,k){
+  const n=Object.keys(CATS).filter(x=>x===k?!l.includes(k):l.includes(x));
+  return n.length<3||n.length>8?null:n;
+}
+const TROP='Gardez entre 3 et 8 catégories';
+function reglages(moi,r){
+  const choix=(t,k,l)=>`<div class="choix"><p class="lib">${t}</p><div class="deux trois">${l.map(([v,n])=>`<button class="bs" ${moi?'':'disabled'} aria-pressed="${r[k]===v}" onclick="regler({${k}:${v}})">${n}</button>`).join('')}</div></div>`;
+  return`<div class="choix"><p class="lib">Catégories</p><div class="cats">${pastilles(r.cats,moi,'categorie')}</div></div>`
+    +choix('Temps par lettre','du',[[60,'1 min'],[120,'2 min'],[180,'3 min']])
+    +choix('Nombre de lettres','to',[[3,'3'],[5,'5'],[8,'8']]);
+}
+function categorie(k){const n=bascule(regle().cats,k);if(n)regler({cats:n});else annonce(TROP);}
+const catsSolo=()=>{const l=(load('pb_cats')||BASE_CATS).filter(k=>CATS[k]);return l.length<3?BASE_CATS:l;};
+function categorieSolo(k){const n=bascule(catsSolo(),k);if(n){store('pb_cats',n);menu();}}
+function menu(){
+  const st=load('pb_stats')||{};
+  $('nivsolo').innerHTML=Object.entries(NIVEAUX).map(([k,N])=>`<button onclick="soloNouveau('${k}')">${N.n}<small>${N.t}</small>${st[k]?.j?`<em>${pl(st[k].g,'gagnée')}\nsur ${st[k].j}</em>`:''}</button>`).join('');
+  $('solochoix').innerHTML=pastilles(catsSolo(),true,'categorieSolo');
+}
+function oublie(){SOLO=null;clearInterval(TIC);TIC=0;clearTimeout(TENVOI);TENVOI=0;VU={cle:'',phase:''};BAS=ROULE='';FEUILLE={cle:'',r:[]};document.body.classList.remove('jeu');}
+
+function tireLettre(vues){
+  const l=[...LETTRES].filter(x=>!vues.includes(x)),s=l.length?l:[...LETTRES];
+  return s[Math.floor(Math.random()*s.length)];
+}
+
+// ── Solo ──
+function soloNouveau(niv){SOLO={niv,cats:catsSolo(),id:Date.now(),l:[]};soloSuite();}
+function soloSuite(){
+  const n=SOLO.l.length+1,l=tireLettre(SOLO.l.map(x=>x.m.l)),p=NIVEAUX[SOLO.niv].p;
+  const tel=SOLO.cats.map(c=>{const x=exemples(c,l);return x.length&&Math.random()<p?x[Math.floor(Math.random()*x.length)]:'';});
+  SOLO.l.push({m:{n,k:n,p:1,to:5,l,c:SOLO.cats,du:120,ts:Date.now()},e:{0:{r:[]},1:{r:tel}}});
+  jouer();dessine();
+}
+
+// ── Manches ──
+/* manches/n = {l: lettre, c: catégories, du, to, p: numéro de partie, k: rang de la lettre, ts, stop:{s,ts}, end, clos}
+   essais/n/joueur = {r: réponses, f: a fini, v: {"cat_joueur": refusé}, ok: prêt pour la suite} */
+const manches=()=>SOLO?SOLO.l.map(x=>x.m):ents(D().manches).map(([n,m])=>({n:+n,...m}));
+const copies=n=>SOLO?SOLO.l[n-1].e:D().essais?.[n]||{};
+const maintenant=()=>SOLO?Date.now():Salon.maintenant();
+const finJeu=m=>Math.min(m.ts+TIRAGE+m.du*1000,m.stop?m.stop.ts+DERNIER:Infinity);
+function phaseDe(m){
+  if(m.clos)return'fin';
+  const t=maintenant();
+  return m.end||t>=finJeu(m)?'corr':t<m.ts+TIRAGE?'tirage':'jeu';
+}
+const ceux=E=>ents(E).filter(([,e])=>e.r!==undefined||e.f).map(([i])=>+i);
+const presents=()=>SOLO?[0]:Salon.joueurs().map(j=>j.i).filter(i=>Salon.present(i));
+const nomJ=i=>SOLO?(i?'Téléphone':'Vous'):Salon.nomDe(i);
+const moiJ=()=>SOLO?0:Salon.slot;
+
+/* Une réponse est refusée si plus de la moitié des autres la refusent, ou si son auteur la retire */
+function avis(E,c,s){
+  const k=c+'_'+s,l=ents(E).filter(([,e])=>e.v?.[k]).map(([i])=>+i),autres=ceux(E).length-1;
+  return{l,non:l.includes(s)||l.filter(i=>i!==s).length>(SOLO?0:autres/2)};
+}
+/* 3 points si on est seul à avoir trouvé, 2 pour une réponse unique, 1 si quelqu'un a mis la même */
+function corrige(m,E,c){
+  const l=ceux(E).map(s=>{
+    const t=String(E[s].r?.[c]||'').trim(),a=avis(E,c,s);
+    return{s,t,a,faux:!!t&&!bonneLettre(t,m.l),bon:!!t&&bonneLettre(t,m.l)&&!a.non,pts:0};
+  }),bons=l.filter(x=>x.bon);
+  bons.forEach(x=>x.pts=bons.length===1&&l.length>1?3:bons.some(y=>y!==x&&memeMot(y.t)===memeMot(x.t))?1:2);
+  return l;
+}
+/* Pendant qu'on écrit, la lettre en cours ne compte pas encore */
+function points(p){
+  const v={};
+  manches().filter(m=>m.p===p&&['corr','fin'].includes(phaseDe(m))).forEach(m=>{const E=copies(m.n);m.c.forEach((_,c)=>corrige(m,E,c).forEach(x=>v[x.s]=(v[x.s]||0)+x.pts));});
+  return v;
+}
+async function mancheSuivante(){
+  if(SOLO){soloSuite();return;}
+  const m=manche();
+  if(m&&!['corr','fin'].includes(phaseDe(m)))return;
+  if(presents().length<2){annonce('Il faut être au moins deux');return;}
+  const r=regle(),neuve=!m||m.clos,n=(m?.n||0)+1;
+  const suiv={l:tireLettre(manches().map(x=>x.l).slice(-15)),c:r.cats,du:r.du,to:neuve?r.to:m.to,p:neuve?(m?.p||0)+1:m.p,k:neuve?1:m.k+1,ts:firebase.database.ServerValue.TIMESTAMP};
+  await Salon.ref('manches/'+n).transaction(x=>x?undefined:suiv);
+  Salon.ref('status').set('playing');
+}
+/* Correction terminée : la lettre suivante, ou le classement */
+function suite(){
+  const m=scene()?.m;if(!m||phaseDe(m)!=='corr')return;
+  if(m.k<m.to){mancheSuivante();return;}
+  if(SOLO){
+    m.clos=true;
+    const v=points(1),st=load('pb_stats')||{},n=st[SOLO.niv]=st[SOLO.niv]||{j:0,g:0};
+    n.j++;if((v[0]||0)>(v[1]||0))n.g++;
+    store('pb_stats',st);dessine();
+  }else Salon.ref(`manches/${m.n}/clos`).set(true);
+}
+function pret(){
+  if(SOLO){suite();return;}
+  const m=manche();
+  if(copies(m.n)[Salon.slot]?.ok)suite();
+  else Salon.ref(`essais/${m.n}/${Salon.slot}/ok`).set(true);
+}
+function vote(c,s){
+  const m=scene().m,k=c+'_'+s,E=copies(m.n),i=moiJ(),v=!E[i]?.v?.[k];
+  sonClic(.3);
+  if(SOLO){E[0].v={...E[0].v,[k]:v||null};dessine();}
+  else Salon.ref(`essais/${m.n}/${i}/v/${k}`).set(v||null);
+}
+
+// ── Écrire ses réponses ──
+function ecrit(i,el){
+  FEUILLE.r[i]=el.value;
+  const m=scene().m;
+  marque(m);
+  if(SOLO){SOLO.l[m.n-1].e[0].r=[...FEUILLE.r];return;}
+  if(!TENVOI)TENVOI=setTimeout(envoie,500);
+}
+/* Mes réponses partent au fur et à mesure : rien n'est perdu si le téléphone s'éteint. Les autres ne les voient qu'à la correction. */
+function envoie(){
+  clearTimeout(TENVOI);TENVOI=0;
+  const m=manche();
+  if(SOLO||!m||Salon.slot<0||FEUILLE.cle!==Salon.code+m.n)return;
+  Salon.ref(`essais/${m.n}/${Salon.slot}/r`).set(m.c.map((_,i)=>String(FEUILLE.r[i]||'').slice(0,40)));
+}
+const complet=m=>m.c.every((_,i)=>bonneLettre(FEUILLE.r[i],m.l));
+function marque(m){
+  document.querySelectorAll('.grille label').forEach((l,i)=>{const t=String(FEUILLE.r[i]||'').trim();l.classList.toggle('faux',t.length>1&&!bonneLettre(t,m.l));});
+  const b=$('fini');if(b&&!b.dataset.fait)b.disabled=!complet(m);
+}
+function fini(){
+  const m=scene().m;if(!complet(m))return;
+  if(SOLO){m.end=true;dessine();return;}
+  envoie();
+  Salon.ref(`essais/${m.n}/${Salon.slot}/f`).set(true);
+  Salon.ref(`manches/${m.n}/stop`).transaction(x=>x?undefined:{s:Salon.slot,ts:firebase.database.ServerValue.TIMESTAMP});
+}
+/* « Suivant » du clavier : on passe à la case d'après */
+function touche(ev,i){
+  if(ev.key!=='Enter')return;
+  ev.preventDefault();
+  const l=[...document.querySelectorAll('.grille input')],v=l.slice(i+1).concat(l.slice(0,i)).find(x=>!x.value.trim());
+  if(v)v.focus();else ev.target.blur();
+}
+
+function scene(){
+  const l=manches(),m=l[l.length-1];
+  return m&&{m,cle:(SOLO?'solo'+SOLO.id+'_':Salon.code)+m.n,phase:phaseDe(m)};
+}
+
+// ── Dessin de l'écran ──
+function dessine(){
+  const e=scene();if(!e)return;
+  const{m,phase,cle}=e,E=copies(m.n),enl=!SOLO,moi=moiJ(),spec=enl&&moi<0;
+  const suivi=VU.cle===cle,change=!suivi||VU.phase!==phase,avant=VU.phase;
+  if(!suivi)Fete.stop();
+  if(FEUILLE.cle!==cle){clearTimeout(TENVOI);TENVOI=0;FEUILLE={cle,r:[...(E[moi]?.r||[])]};}
+  VU={cle,phase};
+  document.body.classList.toggle('jeu',phase==='jeu'||phase==='tirage');
+  /* Le temps est fini : on envoie ce qui est écrit */
+  if(change&&phase==='jeu'&&!spec&&!E[moi]?.r)envoie();
+  if(change&&suivi&&avant==='jeu'&&phase==='corr'){envoie();sonAir([[7,0,.2],[4,.15,.2],[0,.3,.5]],.24);}
+
+  $('soustitre').textContent=enl?'('+Salon.code+')':NIVEAUX[SOLO.niv].n;
+  const v=points(m.p),la=enl?Salon.joueurs().filter(j=>Salon.present(j.i)||v[j.i]).map(j=>j.i):[0,1];
+  $('joueurs').innerHTML=(enl?'<span class="vxbar"></span>':'')+la.map(i=>`<button disabled data-j="${i}" class="${i===moi?'actif':''}">${phase==='jeu'&&E[i]?.f||phase==='corr'&&E[i]?.ok?'✅ ':''}${esc(nomJ(i))}${!enl||Salon.present(i)?'':'<span class="absent"></span>'}<b>${v[i]||0}</b></button>`).join('')+(enl?'<span class="vxgens"></span>':'');
+  if(enl)Vocal.peint();
+
+  show('bandeau',phase!=='tirage'&&phase!=='fin');
+  $('lettre').textContent=m.l;
+  show('temps',phase==='jeu');
+  const nb=Object.keys(E).length;
+  $('info').innerHTML=phase==='jeu'?(m.stop?esc(nomJ(m.stop.s))+' a fini, dépêchez-vous !':'Des mots en '+m.l)+`<small>Lettre ${m.k} sur ${m.to}</small>`:`On compare !<small>Seul : 3 · unique : 2 · pareil : 1</small>`;
+
+  /* La feuille n'est refaite que si on change d'étape : on ne coupe personne en train d'écrire */
+  const participe=ceux(E).includes(moi),etat=phase==='corr'||phase==='fin'?JSON.stringify([E,presents(),D().slots,regle(),m]):phase==='jeu'?[!!E[moi]?.f,spec].join():'';
+  const b=[cle,phase,etat].join('|');
+  if(BAS!==b){
+    const refait=!BAS.startsWith(cle+'|'+phase+'|');
+    BAS=b;
+    if(phase==='jeu'&&!refait){const f=$('fini');if(f&&E[moi]?.f){f.dataset.fait=1;f.disabled=true;f.textContent='On attend les autres…';}}
+    else $('bas').innerHTML=phase==='tirage'?`<div id="tirage"><span>Lettre ${m.k} sur ${m.to}</span><b></b><span>Préparez-vous !</span></div>`
+      :phase==='jeu'?(spec?'<div class="bilan"><strong>Ils écrivent…</strong><p>Vous verrez toutes les réponses à la fin</p></div>':feuille(m,E[moi]?.f)):phase==='corr'?correction(m,E,moi,participe):classement(m,v,spec);
+    if(phase==='jeu'&&refait){marque(m);if(!spec&&suivi)document.querySelector('.grille input')?.focus({preventScroll:true});}
+    if(refait&&(phase==='corr'||phase==='fin'))scrollTo(0,0);
+  }
+  base('');
+  horloge();
+  if(!TIC)TIC=setInterval(horloge,120);
+  if(phase==='fin'&&avant==='corr'&&suivi)gagnants(v,moi);
+}
+function feuille(m,f){
+  return`<form class="grille" onsubmit="return false">${m.c.map((c,i)=>`<label><span>${CATS[c]?.n||c}</span><input type="text" maxlength="40" value="${esc(FEUILLE.r[i]||'')}" oninput="ecrit(${i},this)" onkeydown="touche(event,${i})" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words" enterkeyhint="next"></label>`).join('')}</form>
+  <button class="bp" id="fini" style="width:100%;margin-bottom:14px" ${f?'data-fait="1"':''} disabled onclick="fini()">${f?'On attend les autres…':'J\'ai fini !'}</button>`;
+}
+function correction(m,E,moi,participe){
+  const la=presents().filter(i=>ceux(E).includes(i)),ok=la.filter(i=>E[i].ok),dernier=m.k>=m.to,mien=!!E[moi]?.ok;
+  return m.c.map((c,i)=>{
+    const l=corrige(m,E,i),dits=l.map(x=>memeMot(x.t)),idees=exemples(c,m.l).filter(x=>!dits.includes(memeMot(x))).slice(0,3);
+    return`<section class="cat"><h3>${CATS[c]?.n||esc(c)}</h3>${l.map(x=>{
+      const vote=x.a.l.includes(moi),nb=x.a.l.filter(j=>j!==x.s).length;
+      return`<div class="${x.bon?'':'non'}"><i>${esc(nomJ(x.s))}</i><strong>${x.t?`<span>${esc(x.t)}</span>`:'—'}${x.faux?'<small>Pas la bonne lettre</small>':x.a.non?'<small>Refusé</small>':nb&&!SOLO?`<small>${nb} contre</small>`:''}</strong><em>${x.pts?'+'+x.pts:'0'}</em>${x.t&&!x.faux&&participe?`<button aria-pressed="${vote}" onclick="vote(${i},${x.s})">${x.s===moi?(vote?'Remettre':'Retirer'):vote?(SOLO?'Refusé':'Contre'):'Refuser'}</button>`:'<span></span>'}</div>`;
+    }).join('')}${idees.length?`<p>Il y avait aussi : ${esc(idees.join(', '))}</p>`:''}</section>`;
+  }).join('')+(!participe?'':`<div class="bilan" style="margin-bottom:12px">${SOLO?'':`<p>${mien?`${ok.length} sur ${la.length} ont vérifié`:'Vérifiez les réponses, refusez celles qui ne vont pas'}</p>`}<button class="bp" ${mien&&moi!==hote()?'disabled':''} onclick="pret()">${mien?(moi===hote()?'Continuer sans attendre':'On attend les autres…'):SOLO?(dernier?'Voir le résultat':'Lettre suivante'):'C\'est bon pour moi'}</button></div>`);
+}
+function classement(m,v,spec){
+  const l=(SOLO?[0,1]:Salon.joueurs().map(j=>j.i).filter(i=>Salon.present(i)||v[i])).sort((a,b)=>(v[b]||0)-(v[a]||0)),max=v[l[0]]||0,t=l.filter(i=>(v[i]||0)===max);
+  const titre=t.length>1?'Égalité !':t[0]===moiJ()?'🏆 Vous avez gagné !':'🏆 '+esc(SOLO?'Le téléphone':nomJ(t[0]))+' gagne';
+  return`<div class="bilan"><strong>${titre}</strong><div class="rang">${l.map(i=>`<div class="${max&&v[i]===max?'top':''}"><span>${esc(nomJ(i))}</span><span>${pl(v[i]||0,'point')}</span></div>`).join('')}</div>${spec?'':`<button class="bp" onclick="${SOLO?`soloNouveau('${SOLO.niv}')`:'mancheSuivante()'}">Nouvelle partie</button>`}${!SOLO&&Salon.slot===hote()?'<div style="margin-top:16px">'+reglages(true,regle())+'</div>':''}</div>`;
+}
+function gagnants(v,moi){
+  const max=Math.max(0,...Object.values(v)),l=Object.keys(v).filter(i=>v[i]===max).map(Number);
+  if(!max||SOLO&&!l.includes(0))return sonPerdu();
+  const g=l.includes(moi);
+  Fete.victoire({titre:l.length>1?'ÉGALITÉ !':g?'VICTOIRE !':'BRAVO !',nom:SOLO?pl(v[0],'point'):l.map(nomJ).join(' et '),perdu:!g&&moi>=0,dans:500});
+}
+function horloge(){
+  const e=scene();if(!e)return;
+  const{m,phase}=e;
+  if(phase!==VU.phase||e.cle!==VU.cle){dessine();return;}
+  if(phase==='tirage'){
+    const b=document.querySelector('#tirage b'),r=m.ts+TIRAGE-maintenant();
+    if(!b)return;
+    /* Les lettres défilent, puis la bonne s'arrête */
+    if(r>1300){const l=[...LETTRES].filter(x=>x!==b.textContent);b.textContent=matchMedia('(prefers-reduced-motion:reduce)').matches?'?':l[Math.floor(Math.random()*l.length)];if(b.textContent!=='?')sonClic(.12);}
+    else if(ROULE!==e.cle){ROULE=e.cle;b.textContent=m.l;b.classList.add('sort');sonAir([[0,0,.2],[7,.12,.5]],.24);}
+    else b.textContent=m.l;
+    return;
+  }
+  if(phase==='jeu'){
+    const s=Math.max(0,Math.ceil((finJeu(m)-maintenant())/1000));
+    $('temps').textContent=s<60?s+' s':Math.floor(s/60)+':'+String(s%60).padStart(2,'0');$('temps').classList.toggle('vite',s<=15);
+    if(s!==DERSEC){DERSEC=s;if(s<=10&&s>0)sonClic(.35);}
+  }
+  if(SOLO||Salon.slot<0||!D().presence)return;
+  const E=copies(m.n),la=presents().filter(i=>phase==='jeu'||ceux(E).includes(i));
+  if(!la.includes(Salon.slot))return;
+  /* Tout le monde a fini, ou tout le monde a vérifié : on avance sans attendre */
+  if(phase==='jeu'&&!m.end&&la.length>1&&la.every(i=>E[i]?.f)&&FAIT!==e.cle+'j'){FAIT=e.cle+'j';Salon.ref(`manches/${m.n}/end`).set(true);}
+  if(phase==='corr'&&la.length>1&&la.every(i=>E[i]?.ok)&&FAIT!==e.cle+'c'){FAIT=e.cle+'c';suite();}
+}
+let FAIT='';
+
+// ── Suivi de la partie en ligne ──
+Salon.change=n=>{
+  if(!manche()){if(D().slots&&D().presence!==undefined)salle();return;}
+  if(!D().slots||D().essais===undefined||n==='status'||n==='host'||n==='mode'||n==='spectators')return;
+  if($('partie').style.display==='none')jouer();
+  dessine();
+};
+
+// ── Démarrage ──
+demarre();
+</script>
+</body>
+</html>
