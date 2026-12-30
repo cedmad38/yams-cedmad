@@ -186,6 +186,7 @@
     /* ── Résultats ── */
     #yend{padding:28px 16px;text-align:center}
     #yend .ygcard{max-width:400px}
+    #yrejouer small{display:block;font-size:12.5px;font-weight:600;margin-top:1px}
     .rang{display:flex;align-items:center;gap:12px;padding:10px 4px;border-top:1px solid var(--verre-bord);font-size:16px;text-align:left}
     .rang span:nth-child(2){flex:1;overflow:hidden;text-overflow:ellipsis}
     .rang b{color:var(--or);font-variant-numeric:tabular-nums}
@@ -501,6 +502,7 @@
       <div id="yranks"></div>
       <div class="vxbar" data-tous></div>
       <div class="pile" style="margin-top:18px">
+        <button class="bp" id="yrejouer" onclick="rejouer()">Rejouer</button>
         <button class="bs" id="yendback" style="display:none" onclick="countResume()">Revenir à la feuille</button>
         <button class="bp" id="yendnew" onclick="endNew()">Nouvelle partie</button>
       </div>
@@ -676,14 +678,39 @@ function showEndScreen(sorted,partial,calme){
   $('yranks').innerHTML=rankHTML(sorted);
   show('yendback',false);
   $('yendnew').textContent=partial?'Accueil':'Nouvelle partie';
-  $('yendnew').className=partial?'bs':'bp';
+  $('yendnew').className='bs';
+  /* Rejouer : mêmes joueurs, et le dernier du classement commence */
+  const l=COUNT_OPEN?COUNT.players:PLAYERS;
+  show('yrejouer',!partial&&!SPECTATING);
+  $('yrejouer').innerHTML='Rejouer'+(l.length>1?`<small>${esc(l[perdant(l)].name)} commence</small>`:'');
   $('yendback').className=partial?'bp':'bs';
   show('yend',true);
   if(partial||calme)return;
   const seul=sorted.length<2,noms=sorted.filter(p=>p.tot===sorted[0].tot).map(p=>p.name).join(' et ');
   Fete.victoire({titre:seul?'BRAVO !':'VICTOIRE !',nom:seul?sorted[0].tot+' points':noms,dans:500});
 }
+function perdant(l){const t=l.map(dlmPlayerTotal);return t.indexOf(Math.min(...t));}
+async function rejouer(){
+  Fete.stop();
+  if(COUNT_OPEN){
+    const c=perdant(COUNT.players);
+    store(CPT_KEY,{players:COUNT.players.map(p=>({name:p.name,dlmSheet:newSheet()})),cur:c});
+    countResume();return;
+  }
+  const c=perdant(PLAYERS),neufs=PLAYERS.map((p,i)=>({...mkPlayer(i+1),name:p.name}));
+  if(ONLINE){
+    /* Si deux joueurs touchent en même temps, seul le premier compte ; tout le monde repart par l'état reçu */
+    const b=$('yrejouer');b.disabled=true;
+    try{await FBDB.ref('rooms/'+ROOM_CODE+'/state').transaction(v=>!v?v:v.phase!=='ended'?undefined:{seq:v.seq+1,phase:'playing',mode:GAME_MODE,cp:c,lastScore:null,players:neufs.map(netJoueur)});}
+    catch(e){alert('La partie n\'a pas pu être relancée. Vérifiez internet et réessayez.');}
+    b.disabled=false;return;
+  }
+  PLAYERS=neufs;CURRENT_PLAYER=c;VIEW_PLAYER=-1;G=PLAYERS[c];
+  openGame();
+  msg((NUM_PLAYERS>1?G.name+' — ':'')+'Lancez les dés !');
+}
 function endGameDLM(calme){
+  FINI=true;
   showEndScreen(PLAYERS.map(p=>({name:p.name,tot:dlmPlayerTotal(p)})).sort((a,b)=>b.tot-a.tot),false,calme);
 }
 
@@ -892,7 +919,8 @@ function sonBascule(){
 }
 
 async function throwDice(ids){
-  const me=G,ctr=$('yctr');
+  /* Retenu dès le départ : en ligne, une mise à jour peut remplacer G pendant que les dés roulent */
+  const me=G,ctr=$('yctr'),salle=ROOM_CODE,yams=!G.fresh&&cv(G.dice)[0]===5,qui=NUM_PLAYERS>1||ONLINE?G.name:'';
   ctr.classList.add('cache');
   if(DICE3D){
     /* On ramasse les dés, on les secoue dans la main, puis on lance */
@@ -905,9 +933,7 @@ async function throwDice(ids){
     await throwCSS(ids);
   }
   ctr.classList.remove('cache');
-  if(G===me&&!G.fresh&&cv(G.dice)[0]===5){
-    Fete.yams(NUM_PLAYERS>1||ONLINE?G.name:'');
-  }
+  if(yams&&(ONLINE?ROOM_CODE===salle&&!FINI:G===me))Fete.yams(qui);
 }
 async function throwCSS(ids){
   const W=$('yfelt').clientWidth,anims=[];let end=0;
@@ -1223,12 +1249,15 @@ function normDlmSheet(sh){
 function netSerialize(phase){
   return{
     seq:NET_SEQ,phase:phase||'playing',mode:GAME_MODE,cp:CURRENT_PLAYER,lastScore:LAST_SCORE||null,
-    players:PLAYERS.map(p=>({
-      name:p.name,dice:p.dice,kept:p.kept,
-      rollsLeft:p.rollsLeft,rollsUsed:p.rollsUsed||0,
-      phase:p.phase,fresh:p.fresh,scores:p.scores||{},
-      dlmSheet:p.dlmSheet||null,dlmDI:p.dlmDI||0,dlmUI:p.dlmUI!==undefined?p.dlmUI:13
-    }))
+    players:PLAYERS.map(netJoueur)
+  };
+}
+function netJoueur(p){
+  return{
+    name:p.name,dice:p.dice,kept:p.kept,
+    rollsLeft:p.rollsLeft,rollsUsed:p.rollsUsed||0,
+    phase:p.phase,fresh:p.fresh,scores:p.scores||{},
+    dlmSheet:p.dlmSheet||null,dlmDI:p.dlmDI||0,dlmUI:p.dlmUI!==undefined?p.dlmUI:13
   };
 }
 function netPush(phase){
@@ -1237,7 +1266,7 @@ function netPush(phase){
   FBDB.ref('rooms/'+ROOM_CODE+'/state').set(netSerialize(phase));
 }
 
-let FIN_TIMER=null;
+let FIN_TIMER=null,FINI=false;
 function applyNetState(data){
   if(!data)return;
   if(data.seq!==undefined&&data.seq<=NET_SEQ)return;
@@ -1257,6 +1286,8 @@ function applyNetState(data){
     return p;
   });
   NUM_PLAYERS=PLAYERS.length;CURRENT_PLAYER=data.cp||0;G=PLAYERS[CURRENT_PLAYER];
+  /* Quelqu'un a relancé une partie : on quitte le classement */
+  if(FINI&&data.phase!=='ended'){FINI=false;VIEW_PLAYER=-1;clearTimeout(FIN_TIMER);Fete.stop();}
   openGame();
   chatListen();
   // Case remplie par un autre joueur
@@ -1267,6 +1298,7 @@ function applyNetState(data){
     if(ids.length)throwDice(ids);
   }
   if(data.phase==='ended'){
+    FINI=true;
     /* Les autres joueurs et les spectateurs voient aussi la fin, juste après la dernière case */
     clearTimeout(FIN_TIMER);
     if(arrive)endGameDLM(true);
