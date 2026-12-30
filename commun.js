@@ -61,7 +61,7 @@ function sonReveil(){
     if(!AC){
       const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
       /* iPhone : respecte le bouton silencieux et ne coupe pas la musique en cours */
-      try{if(navigator.audioSession)navigator.audioSession.type='ambient';}catch(e){}
+      try{if(navigator.audioSession&&!Vocal.actif())navigator.audioSession.type='ambient';}catch(e){}
       sonInit(new C());
     }
     if(AC.state!=='running')AC.resume().catch(()=>{});
@@ -217,6 +217,7 @@ const Salon={
       return r;
     });
     Chat.ouvrir();
+    Vocal.salle({ref:p=>FBDB.ref('rooms/'+code+'/'+p),nom:()=>nom,qui:()=>slot<0?'s':'j'+slot});
   },
   passage(avant){
     this.joueurs().forEach(({i,nom})=>{
@@ -229,6 +230,7 @@ const Salon={
   quitter(garder){
     if(!garder)try{sessionStorage.removeItem('salon_'+this.jeu);}catch(e){}
     if(!this.code)return;
+    Vocal.salle(null);
     Chat.fermer();
     FBDB.ref('.info/connected').off('value',this.conn);
     this.ecoutes.forEach(r=>r.off());

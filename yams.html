@@ -446,6 +446,7 @@
       <p class="lib">Code de la partie à partager</p>
       <div id="ynrcode" style="font-size:36px;font-weight:800;letter-spacing:2px;color:var(--or)"></div>
       <div id="ynrlist" style="min-height:60px;margin:16px 0;font-size:16px;line-height:1.8"></div>
+      <div class="vxbar" data-tous></div>
       <div id="ynrspec" class="netmsg" style="display:none;margin-bottom:14px"></div>
       <button id="ynrstart" class="bp" style="width:100%" onclick="netStartGame()">Démarrer la partie</button>
       <div id="ynrwait" class="netmsg">En attente que l'hôte démarre…</div>
@@ -498,6 +499,7 @@
   <div id="yend" style="display:none">
     <div class="ygcard">
       <div id="yranks"></div>
+      <div class="vxbar" data-tous></div>
       <div class="pile" style="margin-top:18px">
         <button class="bs" id="yendback" style="display:none" onclick="countResume()">Revenir à la feuille</button>
         <button class="bp" id="yendnew" onclick="endNew()">Nouvelle partie</button>
@@ -505,6 +507,7 @@
     </div>
   </div>
 </div>
+<script src="vocal.js?v=1"></script>
 <script>
 const DPOS={1:[[50,50]],2:[[30,30],[70,70]],3:[[30,30],[50,50],[70,70]],4:[[30,30],[70,30],[30,70],[70,70]],5:[[30,30],[70,30],[50,50],[30,70],[70,70]],6:[[30,25],[70,25],[30,50],[70,50],[30,75],[70,75]]};
 
@@ -601,7 +604,7 @@ function rcard(){
   const viewing=VIEW_PLAYER>=0&&VIEW_PLAYER!==CURRENT_PLAYER;
   let h='';
   if(NUM_PLAYERS>1){
-    h+=`<div class="joueurs">${PLAYERS.map((p,i)=>`<button class="${i===CURRENT_PLAYER?'actif':''}${i===VIEW_PLAYER?' vu':''}" onclick="viewPlayer(${i})">${esc(p.name)}${ONLINE&&ONLINE_SLOTS[i]===false?'<span class="yoffline"></span>':''}${dlmPlayerFilled(p)>=DLM_CASES?' ✓':''}<b>${dlmPlayerTotal(p)}</b></button>`).join('')}</div>`;
+    h+=`<div class="joueurs">${ONLINE?'<span class="vxbar"></span>':''}${PLAYERS.map((p,i)=>`<button data-j="${i}" class="${i===CURRENT_PLAYER?'actif':''}${i===VIEW_PLAYER?' vu':''}" onclick="viewPlayer(${i})">${esc(p.name)}${ONLINE&&ONLINE_SLOTS[i]===false?'<span class="yoffline"></span>':''}${dlmPlayerFilled(p)>=DLM_CASES?' ✓':''}<b>${dlmPlayerTotal(p)}</b></button>`).join('')}<span class="vxgens"></span></div>`;
   }
   if(viewing)h+=`<div class="vuede"><span>Feuille de ${esc(vPlayer.name)}</span><button onclick="viewPlayer(${VIEW_PLAYER})">Fermer</button></div>`;
   h+=sheetHTML(s,(col,row,ri,x)=>{
@@ -612,6 +615,7 @@ function rcard(){
     return`<td class="${x}"></td>`;
   });
   el.innerHTML=h;
+  Vocal.peint();
   scrollChip(el);
 }
 /* Garde le joueur actif visible quand la rangée de noms dépasse l'écran */
@@ -823,7 +827,7 @@ function sonReveil(){
     if(!AC){
       const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
       /* iPhone : respecte le bouton silencieux et ne coupe pas la musique en cours */
-      try{if(navigator.audioSession)navigator.audioSession.type='ambient';}catch(e){}
+      try{if(navigator.audioSession&&!Vocal.actif())navigator.audioSession.type='ambient';}catch(e){}
       sonInit(new C());
     }
     if(AC.state!=='running')AC.resume().catch(()=>{});
@@ -1568,6 +1572,9 @@ function specJoin(nom){
 }
 function specListen(){
   if(SPEC_LIST||!FBDB||!ROOM_CODE)return;
+  const salle=ROOM_CODE;
+  Vocal.salle({ref:p=>FBDB.ref('rooms/'+salle+'/'+p),qui:()=>SPECTATING?'s':'j'+MY_SLOT,
+    nom:()=>SPECTATING?SPEC_NAME:$('ygame').style.display!=='none'&&PLAYERS[MY_SLOT]?.name||$('ynetname')?.value.trim()||'Joueur '+(MY_SLOT+1)});
   SPEC_LIST=FBDB.ref('rooms/'+ROOM_CODE+'/spectators');
   SPEC_LIST.on('value',snap=>{
     const avant=SPECTATORS;
@@ -1590,6 +1597,7 @@ function specShow(){
   show('ychatspec',!!tous);show('ynrspec',!!tous);
 }
 function specStop(){
+  Vocal.salle(null);
   if(SPEC_CONN)FBDB.ref('.info/connected').off('value',SPEC_CONN);
   if(SPEC_LIST)SPEC_LIST.off();
   if(SPEC_ME){SPEC_ME.onDisconnect().cancel();SPEC_ME.remove();}

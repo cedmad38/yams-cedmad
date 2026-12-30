@@ -18,6 +18,8 @@
   .trois{grid-template-columns:repeat(3,1fr);gap:6px}
   .deux .bs{padding:0 4px}
   .deux [aria-pressed=true]{background:var(--or);color:#2a1500;border-color:var(--or)}
+  .ligne{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
+  .ligne .vxbar{margin:0!important}
   #sallecode{font-size:36px;font-weight:800;letter-spacing:2px;color:var(--or);line-height:1.1}
   #salleliste{margin:10px 0 12px;font-size:16px;line-height:1.6}
 
@@ -129,7 +131,7 @@
     <div id="e_salle" class="ygcard" style="display:none">
       <p class="lib" style="margin-bottom:6px">Code de la partie</p>
       <div id="sallecode"></div>
-      <button class="bs" style="margin-top:12px;width:100%" onclick="Salon.partager()">Envoyer le lien à la famille</button>
+      <div class="ligne"><button class="bs" onclick="Salon.partager()">Envoyer le lien</button><div class="vxbar" data-tous></div></div>
       <div id="salleliste"></div>
       <div id="sallereglage"></div>
       <button class="bp" id="bdemarrer" style="width:100%;margin-top:14px" onclick="mancheSuivante()">Démarrer</button>
@@ -152,7 +154,8 @@
   </div>
 </div>
 
-<script src="commun.js?v=2"></script>
+<script src="vocal.js?v=1"></script>
+<script src="commun.js?v=3"></script>
 <script>
 const NIVEAUX={
   facile:{n:'Facile',t:'4 couleurs toutes différentes',p:4,c:6,max:10,diff:true},
@@ -180,7 +183,7 @@ let SOLO=null,CUR=[],SEL=0,VUE=null,POSE=-1,NEUF=false,OUVERT=false;
 Salon.jeu='mm';
 
 function ecran(id){['e_menu','e_ligne','e_salle'].forEach(e=>show(e,e===id));show('accueil',true);show('partie',false);if(id==='e_menu')menu();}
-function jouer(){show('accueil',false);show('partie',true);}
+function jouer(){show('accueil',false);show('partie',true);scrollTo(0,0);}
 function menu(){
   const st=load('mm_stats')||{},s=load('mm_solo');
   show('reprise',!!s&&!s.fin);
@@ -304,10 +307,11 @@ function dessine(){
   show('joueurs',enl);
   if(enl){
     const v=victoires();
-    $('joueurs').innerHTML=(s.m.cacheur!==undefined?[s.m.cacheur]:[]).concat(s.p).map(i=>{
+    $('joueurs').innerHTML='<span class="vxbar"></span>'+(s.m.cacheur!==undefined?[s.m.cacheur]:[]).concat(s.p).map(i=>{
       const e=essais(s.m.n,i),c=i===s.m.cacheur;
-      return`<button class="${i===s.vue?'actif':''}" ${c?'disabled':`onclick="voir(${i})"`}>${c?'🔒 ':''}${esc(Salon.nomDe(i))}${Salon.present(i)?'':'<span class="absent"></span>'} ${c?'':e.fin==='ok'?'✓ '+e.g.length:e.fin?'✗':e.g.length+'/'+N.max}<b>${v[i]?'🏆'+v[i]:''}</b></button>`;
-    }).join('');
+      return`<button data-j="${i}" class="${i===s.vue?'actif':''}" ${c?'disabled':`onclick="voir(${i})"`}>${c?'🔒 ':''}${esc(Salon.nomDe(i))}${Salon.present(i)?'':'<span class="absent"></span>'} ${c?'':e.fin==='ok'?'✓ '+e.g.length:e.fin?'✗':e.g.length+'/'+N.max}<b>${v[i]?'🏆'+v[i]:''}</b></button>`;
+    }).join('')+'<span class="vxgens"></span>';
+    Vocal.peint();
   }
   const el=$('plateau');
   el.className='p'+N.p;
