@@ -170,11 +170,22 @@ for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) CORNE
 
 function simulate(bodies, statics, box, duration) {
   const dt = 1 / 240, frames = [], r = new T.Vector3(), vp = new T.Vector3(), t = new T.Vector3(), n = new T.Vector3(), im = new T.Vector3(), dq = new T.Quaternion();
+  /* Chocs relevés pour le son : { t, type, force 0..1, x }, un seul par contact rapproché */
+  const hits = [], recent = new Map();
+  let now = 0;
+  const note = (key, type, speed, min, x) => {
+    if (speed < min) return;
+    const force = Math.min(1, speed / 15), old = recent.get(key);
+    if (old && now - old.t < .032) { old.force = Math.max(old.force, force); return; }
+    const h = { t: now, type, force, x };
+    recent.set(key, h); hits.push(h);
+  };
   const contact = (b, normal, depth) => {
     vp.copy(b.w).cross(r).add(b.v);
     const vn = vp.dot(normal);
     b.p.addScaledVector(normal, depth * .35);
     if (vn >= 0) return;
+    if (normal.z) note('s' + b.n, 'tapis', -vn, 1.3, b.p.x); else note('m' + b.n, 'bord', -vn, 1.5, b.p.x);
     const e = -vn > 2.2 ? REST : 0;
     const jn = -(1 + e) * vn / (1 + IINV * t.copy(r).cross(normal).lengthSq());
     im.copy(normal).multiplyScalar(jn);
@@ -190,7 +201,9 @@ function simulate(bodies, statics, box, duration) {
   };
   const UP = new T.Vector3(0, 0, 1), WX0 = new T.Vector3(1, 0, 0), WX1 = new T.Vector3(-1, 0, 0), WY0 = new T.Vector3(0, 1, 0), WY1 = new T.Vector3(0, -1, 0);
   const hit = new T.Vector3();
+  bodies.forEach((b, i) => { b.n = i; });
   for (let s = 0; s <= duration * 240; s++) {
+    now = s * dt;
     if (s % 4 === 0) frames.push(bodies.map(b => ({ p: b.p.clone(), q: b.q.clone() })));
     for (const b of bodies) {
       if (s * dt < b.delay) continue;
@@ -223,6 +236,7 @@ function simulate(bodies, statics, box, duration) {
         a.p.addScaledVector(hit, push); if (o) o.p.addScaledVector(hit, -push);
         const rel = (o ? vp.copy(a.v).sub(o.v) : vp.copy(a.v)).dot(hit);
         if (rel < 0) {
+          note(i + '-' + j, 'des', -rel, 1.2, a.p.x);
           const jn = -1.4 * rel * (o ? .5 : 1);
           a.v.addScaledVector(hit, jn); if (o) o.v.addScaledVector(hit, -jn);
           a.w.add(t.set(hit.y, -hit.x, .4).multiplyScalar(jn * .5));
@@ -230,13 +244,14 @@ function simulate(bodies, statics, box, duration) {
       }
     }
   }
+  frames.hits = hits;
   return frames;
 }
 
 /* ───────── Moteur ───────── */
 const yawQ = [0, 1, 2, 3].map(k => new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 0, 1), k * Math.PI / 2));
 const upQ = v => new T.Quaternion().setFromUnitVectors(FACE_NORMAL[v], FACE_NORMAL[1]);
-const UPRIGHT = {};
+const UPRIGHT = {}, UPY = new T.Vector3(0, 1, 0);
 for (let v = 1; v <= 6; v++) UPRIGHT[v] = yawQ.map(y => y.clone().multiply(upQ(v)));
 UPRIGHT[6] = yawQ.map(y => y.clone().multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), Math.PI)));
 const nearest = (v, q) => UPRIGHT[v].reduce((a, b) => (Math.abs(a.dot(q)) >= Math.abs(b.dot(q)) ? a : b));
@@ -302,7 +317,9 @@ export function createDice(tray, opts = {}) {
   const request = () => { if (!raf && !rolling) raf = requestAnimationFrame(() => { raf = 0; if (!rolling) draw(); }); };
 
   function rest(i, v) {
-    const m = dice[i];
+    const m = dice[i], u = m.userData, now = performance.now();
+    /* Garde l'ancienne pose un instant : c'est elle qu'on ramasse avant de relancer */
+    if (u.v !== v || !u.old || now - u.old.at > 60) u.old = { at: now, on: m.visible, p: m.position.clone(), q: m.quaternion.clone() };
     if (m.userData.v !== v) { m.quaternion.copy(UPRIGHT[v][0]); m.userData.v = v; }
     m.position.copy(slot(i)); m.scale.setScalar(1); m.visible = true;
   }
@@ -319,8 +336,8 @@ export function createDice(tray, opts = {}) {
       values.forEach((v, i) => rest(i, v));
       request();
     },
-    /* Lance les dés `ids`, qui s'arrêtent sur values[i]. Résout à la fin du mouvement. */
-    roll(ids, values) {
+    /* Lance les dés `ids`, qui s'arrêtent sur values[i], après `wait` secondes dans la main. Résout à la fin. */
+    roll(ids, values, wait = 0) {
       if (!layout() || !ids.length) return Promise.resolve();
       const me = ++token; rolling = true;
       const halfW = W / 2 / S, box = { x0: -halfW + .1, x1: halfW - .1, y0: -trayH / 2 / S + .05, y1: (trayH / 2 + ABOVE * .62) / S };
@@ -344,10 +361,24 @@ export function createDice(tray, opts = {}) {
         const from = last[k].p.clone(), to = slot(id);
         return { m: dice[id], fix, qLast: q.clone().multiply(fix), qEnd, from, to, k };
       });
+      opts.hits?.([...frames.hits.map(h => ({ ...h, t: h.t + wait, x: h.x / halfW })), ...plan.map(d => ({ t: wait + T1 + T2 - .05 + Math.random() * .07, type: 'pose', force: .12 + Math.random() * .16, x: d.to.x / halfW }))]);
       return new Promise(done => {
-        const t0 = performance.now(), q = new T.Quaternion();
+        const start = performance.now(), t0 = start + wait * 1000, q = new T.Quaternion();
+        let inHand = wait > 0;
+        /* La main ramasse les dés : ils filent vers le bord droit, d'où ils seront relancés */
+        const pick = plan.map(({ m }) => ({ m, ...m.userData.old }));
+        const gather = now => pick.forEach(({ m, on, p, q: from }, k) => {
+          const u = Math.min(1, Math.max(0, (now - start - k * 14) / 210)), s = u * u;
+          m.visible = on && u < 1;
+          m.position.set(p.x + (V / 2 / S + 1.2 - p.x) * s, p.y + s * .9, p.z + Math.sin(Math.PI * u) * .8 + s);
+          m.quaternion.copy(from);
+          m.rotateOnWorldAxis(UPY, s * 1.4);
+        });
+        if (inHand) gather(start);
         const step = now => {
           if (me !== token) { done(); return; }
+          if (now < t0) { gather(now); draw(); requestAnimationFrame(step); return; }
+          if (inHand) { inHand = false; plan.forEach(({ m }) => { m.visible = true; }); }
           const t = Math.max(0, (now - t0) / 1000);
           if (t < T1) {
             const f = Math.min(frames.length - 2, Math.floor(t * 60)), a = Math.min(1, t * 60 - f);
@@ -371,9 +402,9 @@ export function createDice(tray, opts = {}) {
         /* Onglet en arrière-plan : requestAnimationFrame s'arrête, la partie ne doit pas rester bloquée */
         setTimeout(() => {
           if (me !== token || !rolling) { done(); return; }
-          plan.forEach(({ m, qEnd, to }) => { m.position.copy(to); m.quaternion.copy(qEnd); });
+          plan.forEach(({ m, qEnd, to }) => { m.visible = true; m.position.copy(to); m.quaternion.copy(qEnd); });
           token++; rolling = false; draw(); done();
-        }, (T1 + T2) * 1000 + 700);
+        }, (wait + T1 + T2) * 1000 + 700);
       });
     },
   };

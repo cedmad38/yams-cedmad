@@ -54,6 +54,9 @@
 
     /* ── En-tête de partie ── */
     .tete{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;padding:2px 8px;height:48px;text-align:center}
+    .tete.jeu{grid-template-columns:44px 1fr 44px 44px;text-align:left}
+    .btson svg{display:block}
+    .btson.coin{position:fixed;top:calc(8px + env(safe-area-inset-top));right:8px;z-index:5}
     .tete b{font-size:17px;font-weight:800;text-shadow:0 1px 8px #000}
     .tete small{display:block;font-size:12px;color:var(--txt2);text-shadow:0 1px 6px #000}
 
@@ -347,6 +350,7 @@
     <div class="signe">par Cedmad</div>
 
     <div id="yhome">
+      <button class="bi btson coin" onclick="sonBascule()"></button>
       <div class="onglets" role="tablist">
         <button role="tab" id="ytabjeu" aria-selected="true" onclick="showTab('jeu')">Jouer</button>
         <button role="tab" id="ytabcpt" aria-selected="false" onclick="showTab('cpt')">Comptage</button>
@@ -426,9 +430,10 @@
 
   <!-- ── Partie ── -->
   <div id="ygame" style="display:none;position:relative">
-    <div class="tete">
+    <div class="tete jeu">
       <button id="yskinbtn" class="bi" onclick="toggleSkinPicker()" aria-label="Style des dés"></button>
       <div><b>Yams Maduli</b> <span id="ygamecode" style="font-size:14px;color:var(--txt2)"></span><small id="yspectbadge" style="display:none">Mode spectateur</small></div>
+      <button class="bi btson" onclick="sonBascule()"></button>
       <button class="bi" onclick="yNew()" aria-label="Quitter la partie">&#8635;</button>
     </div>
     <div id="yskpanel"></div>
@@ -625,7 +630,7 @@ async function _commitDLM(col,catId,ri,barrer,scoreVal){
   G.rollsLeft=3;G.rollsUsed=0;G.phase='roll';G.fresh=true;G.busy=false;
   VIEW_PLAYER=-1;rdice();rcard();uctrl();updTi();
   if(ONLINE)netPush();
-  msg((NUM_PLAYERS>1?G.name+' — ':'')+'Lancez les dés !');
+  msg(ONLINE&&MY_SLOT!==CURRENT_PLAYER?'':(NUM_PLAYERS>1?G.name+' — ':'')+'Lancez les dés !');
 }
 
 function rankHTML(sorted){
@@ -643,7 +648,7 @@ function showEndScreen(sorted,partial){
   $('yendnew').className=partial?'bs':'bp';
   $('yendback').className=partial?'bp':'bs';
   show('yend',true);
-  if(!partial)sparks(innerWidth/2,innerHeight*.28,60);
+  if(!partial){sparks(innerWidth/2,innerHeight*.28,60);sonVictoire();}
 }
 function endGameDLM(){
   showEndScreen(PLAYERS.map(p=>({name:p.name,tot:dlmPlayerTotal(p)})).sort((a,b)=>b.tot-a.tot));
@@ -705,7 +710,7 @@ function slotPos(i,s){
   return{x:(w-S*5-gap*4)/2+i*(S+gap),y:(f.clientHeight-S)/2};
 }
 function start3D(createDice){
-  DICE3D=createDice($('yfelt'),{slot:slotPos,size:dieSize,lost:()=>{DICE3D.el.remove();DICE3D=null;document.body.classList.remove('des3d');redice();}});
+  DICE3D=createDice($('yfelt'),{hits:sonDes,slot:slotPos,size:dieSize,lost:()=>{DICE3D.el.remove();DICE3D=null;document.body.classList.remove('des3d');redice();}});
   document.body.classList.add('des3d');
   DICE3D.skin((DICE_SKINS[CURRENT_SKIN]||DICE_SKINS[0]).id);
   redice();
@@ -748,15 +753,128 @@ function rdice(){
   DICE3D?.show(G.dice);
   $('yctr').textContent=G.phase!=='done'?combo(G.dice):'';
 }
-function tk(i){if(ONLINE&&MY_SLOT!==CURRENT_PLAYER)return;if(G.phase!=='roll'||G.fresh||G.rollsLeft<=0||G.busy)return;G.kept[i]=!G.kept[i];rdice()}
+function tk(i){if(ONLINE&&MY_SLOT!==CURRENT_PLAYER)return;if(G.phase!=='roll'||G.fresh||G.rollsLeft<=0||G.busy)return;G.kept[i]=!G.kept[i];sonDe();rdice()}
+
+/* ───────── Sons ─────────
+   Vrais chocs de dés, découpés un par un dans « Casino Audio » de Kenney (kenney.nl, licence CC0) : sons-des.wav */
+const CHOCS={"des":[[0.0,0.0439],[0.0559,0.0645],[0.1324,0.0696],[0.2139,0.0804],[0.3063,0.1],[0.4183,0.0639],[0.4942,0.0704],[0.5766,0.0799],[0.6685,0.0877],[0.7682,0.0899],[0.87,0.0825],[0.9645,0.0512],[1.0278,0.08],[1.1198,0.0664],[1.1982,0.0992]],"tapis":[[1.3093,0.1158],[1.4371,0.1414],[1.5905,0.1305],[1.7329,0.0943],[1.8392,0.1468],[1.998,0.0804],[2.0904,0.0884],[2.1908,0.1656],[2.3684,0.1171],[2.4975,0.1372],[2.6466,0.1306]],"main":[[2.7893,0.6],[3.4012,0.58],[3.9932,0.58]]};
+let CHOCS_WAV=null;
+const chocsCharge=()=>CHOCS_WAV=CHOCS_WAV||fetch('sons-des.wav?v=2').then(r=>r.ok?r.arrayBuffer():Promise.reject()).catch(()=>CHOCS_WAV=null);
+const SON_TOUR={};
+let SON_ON=localStorage.getItem('yams_son')!=='0',AC=null,SONS=null,SON_OUT=null;
+/* Bruit bref + résonances amorties : modes=[fréquence, volume, durée] */
+function sonTampon(dur,modes,bruit,bdur,lisse){
+  const sr=AC.sampleRate,n=Math.floor(sr*dur),b=AC.createBuffer(1,n,sr),d=b.getChannelData(0);
+  let lp=0,max=0;
+  for(let i=0;i<n;i++){
+    const t=i/sr;
+    lp+=(Math.random()*2-1-lp)*lisse;
+    let v=lp*bruit*Math.exp(-t/bdur);
+    for(const[f,a,k]of modes)v+=a*Math.sin(2*Math.PI*f*t)*Math.exp(-t/k);
+    d[i]=v*Math.min(1,t/.0004)*Math.min(1,(dur-t)/.004);
+    max=Math.max(max,Math.abs(d[i]));
+  }
+  for(let i=0;i<n;i++)d[i]/=max;
+  return b;
+}
+function sonInit(ctx){
+  AC=ctx;
+  const c=AC.createDynamicsCompressor();c.threshold.value=-10;c.ratio.value=5;c.attack.value=.002;c.release.value=.08;
+  SON_OUT=AC.createGain();SON_OUT.gain.value=.8;SON_OUT.connect(c);c.connect(AC.destination);
+  SONS={clic:[sonTampon(.05,[[1450,1,.008],[2600,.3,.004]],.3,.002,.7)]};
+  chocsCharge().then(w=>w&&new Promise((ok,ko)=>ctx.decodeAudioData(w.slice(0),ok,ko))).then(b=>{
+    if(!b)return;
+    for(const k in CHOCS)SONS[k]=CHOCS[k].map(([t,d])=>{
+      const i=Math.round(t*b.sampleRate),n=Math.round(d*b.sampleRate),o=ctx.createBuffer(1,n,b.sampleRate);
+      o.getChannelData(0).set(b.getChannelData(0).subarray(i,i+n));return o;
+    });
+    SONS.bord=SONS.pose=SONS.tapis;
+  }).catch(()=>{});
+}
+function sonReveil(){
+  if(!SON_ON)return;
+  try{
+    if(!AC){
+      const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+      /* iPhone : respecte le bouton silencieux et ne coupe pas la musique en cours */
+      try{if(navigator.audioSession)navigator.audioSession.type='ambient';}catch(e){}
+      sonInit(new C());
+    }
+    if(AC.state!=='running')AC.resume().catch(()=>{});
+  }catch(e){AC=null;}
+}
+/* Les téléphones n'autorisent le son qu'après un appui */
+['touchend','pointerup','click','keydown'].forEach(e=>document.addEventListener(e,sonReveil,{capture:true,passive:true}));
+const sonPret=()=>SON_ON&&AC&&AC.state==='running'&&!document.hidden;
+function sonJoue(type,quand,vol,ton,x,clair){
+  const l=SONS[type];if(!l)return;
+  const s=AC.createBufferSource(),g=AC.createGain();
+  s.buffer=l[SON_TOUR[type]=((SON_TOUR[type]||0)+1+Math.floor(Math.random()*(l.length-1)))%l.length];s.playbackRate.value=ton||1;g.gain.value=vol;
+  /* Un choc faible est plus mat, un choc fort plus brillant */
+  if(clair){const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=clair;f.Q.value=.4;s.connect(f);f.connect(g);}
+  else s.connect(g);
+  if(x!==undefined&&AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=Math.max(-.6,Math.min(.6,x*.6));g.connect(p);p.connect(SON_OUT);}
+  else g.connect(SON_OUT);
+  s.start(quand);
+}
+const SON_VOL={des:.8,tapis:1,bord:.7,pose:.9},SON_TON={des:1,tapis:1,bord:1.3,pose:1.12};
+/* Deux chocs presque simultanés : l'oreille n'entend que le plus fort */
+function sonTri(hits){
+  const g=[];
+  [...hits].sort((a,b)=>b.force-a.force).forEach(h=>{if(h.force>.07&&!g.some(o=>Math.abs(o.t-h.t)<(o.type===h.type?.028:.012)))g.push(h);});
+  return g;
+}
+function sonDes(hits){
+  if(!sonPret())return;
+  const t0=AC.currentTime+.01;
+  sonTri(hits).forEach(h=>sonJoue(h.type,t0+h.t,SON_VOL[h.type]*Math.pow(h.force,1.1),SON_TON[h.type]*(.93+Math.random()*.14),h.x,2500+15000*Math.pow(h.force,.6)));
+}
+/* Dé gardé ou relâché : un vrai petit coup de dé sur la table */
+function sonDe(){if(sonPret())sonJoue('pose',AC.currentTime,.3,1.25);}
+function sonClic(vol){if(sonPret())sonJoue('clic',AC.currentTime,vol||.4);}
+/* notes=[demi-tons depuis do5, début, durée] */
+function sonAir(notes,vol){
+  if(!sonPret())return;
+  const t0=AC.currentTime+.03;
+  notes.forEach(([n,t,d])=>[[1,1],[2,.28],[3,.1]].forEach(([h,a])=>{
+    const o=AC.createOscillator(),g=AC.createGain(),q=t0+t;
+    o.type='sine';o.frequency.value=523.25*Math.pow(2,n/12)*h;
+    g.gain.setValueAtTime(0,q);g.gain.linearRampToValueAtTime(vol*a,q+.008);g.gain.exponentialRampToValueAtTime(.0008,q+d);
+    o.connect(g);g.connect(SON_OUT);o.start(q);o.stop(q+d+.02);
+  }));
+}
+const sonYams=()=>sonAir([[0,0,.25],[4,.09,.25],[7,.18,.25],[12,.27,.7],[16,.27,.7]],.26);
+const sonVictoire=()=>sonAir([[0,0,.22],[0,.14,.2],[0,.28,.2],[7,.42,.5],[4,.72,.3],[7,.88,.3],[12,1.04,1.3],[16,1.04,1.3],[7,1.04,1.3]],.24);
+function sonBoutons(){
+  const ic=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/>${SON_ON?'<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>':'<path d="M16 9.5l5 5M21 9.5l-5 5"/>'}</svg>`;
+  document.querySelectorAll('.btson').forEach(b=>{b.innerHTML=ic;b.setAttribute('aria-label','Son');b.setAttribute('aria-pressed',SON_ON);b.title=SON_ON?'Son activé':'Son coupé';b.style.opacity=SON_ON?'':'.6';});
+}
+sonBoutons();
+if(SON_ON)chocsCharge();
+function sonBascule(){
+  SON_ON=!SON_ON;
+  try{localStorage.setItem('yams_son',SON_ON?'1':'0');}catch(e){}
+  if(SON_ON){sonReveil();setTimeout(()=>sonClic(.6),60);}
+  else if(AC)AC.suspend().catch(()=>{});
+  sonBoutons();
+}
 
 async function throwDice(ids){
   const me=G,ctr=$('yctr');
   ctr.classList.add('cache');
-  if(DICE3D)await DICE3D.roll(ids,[...G.dice]);
-  else await throwCSS(ids);
+  if(DICE3D){
+    /* On ramasse les dés, on les secoue dans la main, puis on lance */
+    const secoue=ids.length>1&&sonPret()&&!!SONS.main,pose=!G.kept.every(k=>!k)||G.rollsUsed>1;
+    if(secoue)sonJoue('main',AC.currentTime+(pose?.1:.02),.3+ids.length*.07,.94+Math.random()*.12,.35,8000);
+    await DICE3D.roll(ids,[...G.dice],secoue?(pose?.56:.48):pose?.24:0);
+  }
+  else{
+    sonDes(ids.flatMap((_,k)=>[{t:.12+k*.065,type:'tapis',force:.8,x:.5},{t:.2+k*.07,type:'des',force:.6,x:.2},{t:.3+k*.07,type:'tapis',force:.4,x:0}]));
+    await throwCSS(ids);
+  }
   ctr.classList.remove('cache');
   if(G===me&&!G.fresh&&cv(G.dice)[0]===5){
+    sonYams();
     const r=$('yfelt').getBoundingClientRect();
     if(r.width)sparks(r.left+r.width/2,r.top,46);
   }
@@ -854,13 +972,14 @@ function yNew(force){
 function endNew(){const c=COUNT_OPEN;COUNT_OPEN=false;yNew(true);showTab(c?'cpt':'jeu');}
 
 function uctrl(){
-  const btn=$('yrb'),rl=$('yrlc'),over=G.phase!=='roll';
-  btn.disabled=SPECTATING||over;
-  rl.textContent=SPECTATING?'':over?'Choisissez une case':G.rollsLeft===1?'Dernier lancer':G.rollsLeft+' lancers restants';
+  const btn=$('yrb'),rl=$('yrlc'),over=G.phase!=='roll',autre=ONLINE&&MY_SLOT!==CURRENT_PLAYER;
+  btn.disabled=SPECTATING||autre||over;
+  rl.textContent=autre||SPECTATING?'Tour de '+G.name:over?'Choisissez une case':G.rollsLeft===1?'Dernier lancer':G.rollsLeft+' lancers restants';
   document.querySelectorAll('#ypips i').forEach((e,i)=>e.classList.toggle('on',i<G.rollsLeft));
 }
 
 function flashScoreCell(col,catId){
+  sonClic(.5);
   const key=col?`${catId}-${col}`:catId;
   const el=document.querySelector(`[data-sid="${key}"]`);
   if(!el)return;
@@ -979,6 +1098,7 @@ function pickSet(v){
   if(!PICK)return;
   const{col,ri}=PICK,i=COUNT.cur,sh=COUNT.players[i].dlmSheet[col],id=DLM_ROWS[ri].id,isNew=sh[id]===undefined;
   if(v===null)delete sh[id];else sh[id]=v;
+  sonClic(.5);
   pickClose();
   if(!store(CPT_KEY,COUNT))alert('Attention : ce téléphone refuse l\'enregistrement, gardez la page ouverte.');
   rcount(v===null?null:id+'-'+col);
@@ -1346,7 +1466,7 @@ function chatListen(){
 </script>
 <script type="module">
   try {
-    const { createDice } = await import('./des3d.js');
+    const { createDice } = await import('./des3d.js?v=2');
     start3D(createDice);
   } catch (e) { console.warn('Dés 3D indisponibles, dés simples utilisés', e); }
 </script>
