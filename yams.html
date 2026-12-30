@@ -2,69 +2,172 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Yams Par Cedmad</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07060f">
+  <title>Yams Maduli</title>
   <style>
     :root {
-      --color-background-primary: rgba(255,255,255,0.10);
-      --color-background-secondary: rgba(255,255,255,0.07);
-      --color-background-success: rgba(0,150,180,0.25);
-      --color-border-secondary: rgba(255,255,255,0.28);
-      --color-border-tertiary: rgba(255,255,255,0.14);
-      --color-text-primary: #ffffff;
-      --color-text-secondary: rgba(255,255,255,0.68);
-      --color-text-tertiary: rgba(255,255,255,0.40);
-      --color-text-success: #7dd8e6;
-      --color-text-danger: #ff7a7a;
-      --border-radius-md: 8px;
-      --border-radius-lg: 12px;
-      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --or:#f5b638; --or-fonce:#8a5200; --encre:#14204a; --bleu:#1f4fd8; --rouge:#c8102e;
+      --verre:rgba(12,14,34,.66); --verre-bord:rgba(255,255,255,.22);
+      --txt:#fff; --txt2:rgba(255,255,255,.74); --txt3:rgba(255,255,255,.56);
+      --rayon:14px;
+      --font:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+      --rh:clamp(19px,calc((100svh - 266px)/17),34px);
     }
-    body { margin:0;padding:0;font-family:var(--font-sans);background:#0d0d0d url('bg.jpg') center/cover fixed no-repeat;display:flex;justify-content:center;min-height:100vh }
-    #yg { padding:16px 20px }
-    #yfelt, .yw { user-select:none; -webkit-user-select:none; }
-    #yfelt {
-      background:
-        radial-gradient(circle at 20% 20%, rgba(255,255,255,.20) 0, rgba(255,255,255,0) 22%),
-        radial-gradient(circle at 80% 78%, rgba(0,0,0,.28) 0, rgba(0,0,0,0) 32%),
-        radial-gradient(circle at 52% 48%, rgba(255,255,255,.04) 0, rgba(255,255,255,0) 50%),
-        repeating-linear-gradient(90deg, rgba(255,255,255,.02) 0 1px, rgba(0,0,0,.03) 1px 2px, transparent 2px 4px),
-        repeating-linear-gradient(0deg, rgba(255,255,255,.012) 0 2px, transparent 2px 4px),
-        linear-gradient(180deg,#2f9150 0%,#237441 38%,#16582f 100%);
-      border:4px solid #6a401d;
-      border-radius:12px;
-      box-shadow:
-        inset 0 1px 0 rgba(255,255,255,.22),
-        inset 0 -12px 18px rgba(0,0,0,.30),
-        inset 0 0 0 1px rgba(255,243,213,.12),
-        0 12px 22px rgba(0,0,0,.38),
-        0 2px 0 rgba(0,0,0,.38);
-    }
-    #yfelt::before {
-      content:'';
-      position:absolute;
-      inset:2px;
-      border-radius:9px;
-      pointer-events:none;
-      background:
-        linear-gradient(135deg, rgba(255,255,255,.12) 0, rgba(255,255,255,0) 30%, rgba(0,0,0,.09) 100%);
-      border:1px solid rgba(255,238,205,.14);
-      box-shadow:
-        inset 0 1px 0 rgba(255,255,255,.18),
-        inset 0 0 14px rgba(255,255,255,.04);
-    }
-    #yfelt::after {
-      content:'';
-      position:absolute;
-      inset:7px;
-      border-radius:6px;
-      pointer-events:none;
-      border:1px dashed rgba(255,255,255,.10);
-      opacity:.34;
-    }
+    *{box-sizing:border-box}
+    html{-webkit-text-size-adjust:100%;overflow-x:clip}
+    body{margin:0;font-family:var(--font);color:var(--txt);background:#07060f;display:flex;justify-content:center;min-height:100svh;-webkit-tap-highlight-color:transparent}
+    body::before{content:'';position:fixed;inset:0;z-index:-1;background:url('bg.jpg') center/cover no-repeat}
+    button{font-family:inherit;touch-action:manipulation}
+    button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+    [onclick],.yw{touch-action:manipulation}
+    #yg{width:100%;max-width:520px;min-height:100svh}
 
-    /* ── Dés 3D ── */
-    .yw {
+    /* ── Boutons ── */
+    .bp{border:0;border-radius:var(--rayon);min-height:48px;padding:0 22px;font-size:16px;font-weight:700;color:#2a1500;cursor:pointer;background:linear-gradient(#ffd36b,#f0a21c);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(120,62,0,.28),0 4px 14px rgba(0,0,0,.35);transition:transform .08s}
+    .bp:active{transform:translateY(2px)}
+    .bp:disabled{background:rgba(255,255,255,.14);color:rgba(255,255,255,.5);box-shadow:none;cursor:default;transform:none}
+    .bs{border:1.5px solid var(--verre-bord);border-radius:var(--rayon);min-height:46px;padding:0 18px;font-size:15px;font-weight:600;color:var(--txt);background:rgba(255,255,255,.08);cursor:pointer}
+    .bl{border:0;background:none;color:var(--txt2);min-height:44px;padding:0 14px;font-size:14px;cursor:pointer}
+    .bi{width:44px;height:44px;border:0;border-radius:12px;background:var(--verre);color:var(--txt);font-size:21px;display:grid;place-items:center;cursor:pointer;padding:0}
+
+    /* ── Accueil ── */
+    #ystart{padding:max(7svh,28px) 18px 28px;text-align:center}
+    .titre{font-size:38px;font-weight:800;letter-spacing:-.5px;line-height:1.05;text-shadow:0 2px 18px rgba(0,0,0,.7)}
+    .signe{font-size:14px;color:var(--txt2);margin-top:4px;text-shadow:0 1px 8px #000}
+    .onglets{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;max-width:340px;margin:26px auto 0;background:var(--verre);border:1px solid var(--verre-bord);border-radius:16px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+    .onglets button{border:0;border-radius:12px;min-height:44px;font-size:15px;font-weight:700;color:var(--txt2);background:none;cursor:pointer}
+    .onglets button[aria-selected=true]{background:#fff;color:var(--encre)}
+    .ygcard{background:var(--verre);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--verre-bord);border-radius:20px;padding:20px 18px;margin:12px auto 0;max-width:340px}
+    .lib{font-size:15px;color:var(--txt2);margin:0 0 14px}
+    .pile{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+    .nbj{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+    .nbj button{border:1.5px solid var(--verre-bord);border-radius:var(--rayon);background:rgba(255,255,255,.08);color:#fff;font-size:24px;font-weight:700;aspect-ratio:1;cursor:pointer}
+    .nbj button:active{background:var(--or);color:#2a1500}
+    .yninput{width:100%;min-height:46px;padding:0 14px;border:1.5px solid var(--verre-bord);border-radius:12px;font:600 16px var(--font);text-align:center;background:rgba(255,255,255,.1);color:#fff;outline:none}
+    .yninput:focus{border-color:var(--or)}
+    .yninput::placeholder{color:rgba(255,255,255,.5);font-weight:500}
+    .netmsg{font-size:14px;color:var(--txt2);min-height:18px}
+    .netmsg.err{color:#ff9a9a}
+    .ligne-nom{display:flex;gap:8px}
+    .ligne-nom .bi{flex:none;height:46px;background:rgba(255,255,255,.08);font-size:18px;color:var(--txt2)}
+
+    /* ── En-tête de partie ── */
+    .tete{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;padding:2px 8px;height:48px;text-align:center}
+    .tete b{font-size:17px;font-weight:800;text-shadow:0 1px 8px #000}
+    .tete small{display:block;font-size:12px;color:var(--txt2);text-shadow:0 1px 6px #000}
+
+    #ygame.solo{--rh:clamp(19px,calc((100svh - 228px)/17),34px)}
+
+    /* ── Feuille de score ── */
+    .feuille{background:#fff;color:var(--encre);border-radius:var(--rayon);overflow:hidden;margin:0 6px;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+    .joueurs{display:flex;gap:4px;padding:4px;overflow-x:auto;scrollbar-width:none;background:#eef1f8}
+    .joueurs::-webkit-scrollbar{display:none}
+    .joueurs button{flex:1 0 auto;border:0;border-radius:9px;min-height:30px;padding:0 10px;font-size:13px;font-weight:600;color:#4a5476;background:none;cursor:pointer;white-space:nowrap;font-variant-numeric:tabular-nums}
+    .joueurs button b{font-weight:800;margin-left:5px}
+    .joueurs .actif{background:var(--or);color:#2a1500}
+    .joueurs .vu{box-shadow:inset 0 0 0 2px var(--bleu);color:var(--bleu)}
+    .yoffline{display:inline-block;width:7px;height:7px;background:var(--rouge);border-radius:50%;margin-left:4px;vertical-align:middle}
+    .vuede{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;color:var(--bleu);background:#e8eeff;padding:0 4px 0 12px}
+    .vuede button{border:0;background:none;color:inherit;font:inherit;min-height:32px;padding:0 10px;cursor:pointer}
+    .ft{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
+    .ft col.c0{width:35%}
+    .ft tr{height:var(--rh)}
+    .ft td,.ft th{padding:0;text-align:center;font-size:15px;font-weight:700;line-height:1;border-top:1px solid #dfe3ee;border-left:1px solid #dfe3ee}
+    .ft td:first-child,.ft th:first-child{text-align:left;padding-left:10px;border-left:0;font-size:14px;font-weight:600;white-space:nowrap}
+    .ft .ht{background:linear-gradient(90deg,#1238c4,#3a1b78 55%,#a80f24)}
+    .ft .ht th{color:#fff;border:0;font-size:14px;font-weight:700}
+    .ft .sec{border-left:2px solid #aab3cc}
+    .ft .ht .sec{border-left:0}
+    .ft .bn td{background:#e9edf7;color:#4a5476;font-size:13px}
+    .ft .bn td.ok{color:var(--or-fonce);font-size:15px}
+    .ft .tt td{background:var(--encre);color:#fff;border-color:#2c3a6e;font-size:15px}
+    .ft .tt td:not(:first-child){color:var(--or)}
+    .ft .plein{background:#dbe6ff;color:#143a9e}
+    .ft .zero{background:#f0f1f5;color:#7b8297;text-decoration:line-through}
+    .ft .dispo{background:#fff3d1;color:var(--or-fonce);cursor:pointer;box-shadow:inset 0 0 0 1.5px #f3cf7c}
+    .ft .dispo.nul{background:#fffaf0;color:#857044;font-weight:600;box-shadow:inset 0 0 0 1px #f3e6c4}
+    .ft .barrer{color:#cf8c96;cursor:pointer;font-size:13px}
+    .ft .libre{cursor:pointer}
+    .ft .modif{cursor:pointer}
+    @media (hover:hover){.ft .dispo:hover,.ft .libre:hover{background:var(--or);color:#2a1500}.ft .barrer:hover{background:#fde8ea;color:var(--rouge)}}
+    @keyframes ypendingpulse{50%{opacity:.5}}
+    .ft .ypending{background:#e8780a!important;color:#fff!important;animation:ypendingpulse .65s ease-in-out infinite}
+    @keyframes yscoreflash{0%,40%{background-color:var(--or)}}
+    .yflash{animation:yscoreflash 1.4s ease-out}
+
+    /* ── Piste de dés ── */
+    #yfelt{position:relative;height:72px;margin:8px 6px 0;border:4px solid #6a3c18;border-radius:16px;user-select:none;-webkit-user-select:none;
+      background:radial-gradient(120% 160% at 28% 0,rgba(255,255,255,.16),transparent 55%),repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,rgba(0,0,0,.035) 1px 2px,transparent 2px 4px),linear-gradient(#24894a,#12592c);
+      box-shadow:inset 0 3px 10px rgba(0,0,0,.5),inset 0 0 0 1px rgba(0,0,0,.35),0 0 0 1px #2f1805,0 1px 0 1px rgba(255,214,160,.35),0 8px 18px rgba(0,0,0,.45)}
+    .ycanvas{position:absolute;z-index:2;pointer-events:none;display:block}
+    #yctr{position:absolute;z-index:3;left:50%;bottom:-15px;transform:translateX(-50%);padding:3px 12px;border-radius:99px;font-size:13px;font-weight:800;color:#2a1500;background:var(--or);white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+    #yctr:empty,#yctr.cache{display:none}
+    .ylck{position:absolute;z-index:3;top:-17px;left:50%;margin-left:-9px;width:18px;height:18px;border-radius:50%;background:var(--or);display:grid;place-items:center;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+    .des3d .yw{position:absolute;cursor:pointer;border-radius:12px}
+    .des3d .yw::before{content:'';position:absolute;inset:-9px -7px}
+    .des3d .yw.ywkept{box-shadow:0 0 0 5px rgba(245,182,56,.95),0 0 16px 6px rgba(245,182,56,.45)}
+    .cmd{display:grid;grid-template-columns:1fr 1.15fr;gap:10px;align-items:center;padding:17px 10px 0}
+    .cmd .etat{min-width:0;text-shadow:0 1px 6px #000}
+    #yrlc{display:block;font-size:15px;font-weight:700}
+    #yti{font-size:13px;color:var(--txt2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #yrb{display:flex;align-items:center;justify-content:center;gap:12px;font-size:18px;min-height:50px}
+    #ypips{display:flex;gap:4px}
+    #ypips i{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.22}
+    #ypips i.on{opacity:.9}
+    #ymsg{min-height:18px;line-height:18px;margin:6px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;font-size:13px;color:var(--txt2);text-shadow:0 1px 6px #000}
+    .eclat{position:fixed;z-index:60;width:8px;height:12px;border-radius:2px;pointer-events:none}
+
+    /* ── Choix du style des dés ── */
+    #yskpanel{position:absolute;z-index:50;left:8px;top:52px;display:none;grid-template-columns:repeat(3,1fr);gap:6px;width:236px;padding:10px;background:#fff;color:var(--encre);border-radius:16px;box-shadow:0 10px 34px rgba(0,0,0,.5)}
+    #yskpanel button{border:0;background:none;border-radius:10px;padding:8px 2px 6px;font-size:12px;font-weight:600;color:inherit;cursor:pointer}
+    #yskpanel button[aria-pressed=true]{background:#fff3d1;box-shadow:inset 0 0 0 2px var(--or)}
+    .mini{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;margin:0 auto 4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+    .mini i{width:9px;height:9px;border-radius:50%}
+    #yskinbtn .mini{width:28px;height:28px;margin:0}
+
+    /* ── Chat ── */
+    #ychatarea{margin:2px 6px 14px}
+    .chat-t{padding:7px 12px;font-size:13px;font-weight:700;background:#eef1f8;color:#4a5476}
+    #ychatmsgs{height:104px;overflow-y:auto;padding:6px 12px;font-size:14px;line-height:1.45;word-break:break-word}
+    .chat-s{display:flex;gap:6px;padding:6px;border-top:1px solid #dfe3ee}
+    .chat-s input{flex:1;min-width:0;min-height:42px;border:1.5px solid #cfd5e6;border-radius:10px;padding:0 12px;font:500 16px var(--font);color:var(--encre);background:#fff;outline:none}
+    .chat-s input:focus{border-color:var(--bleu)}
+    .chat-s button{min-height:42px;font-size:14px;padding:0 14px}
+    @keyframes chatpulse{50%{opacity:.4}}
+    .ychatbadge{display:inline-block;width:8px;height:8px;background:var(--rouge);border-radius:50%;margin-left:6px;animation:chatpulse .9s infinite}
+
+    /* ── Comptage ── */
+    #ycount{--rh:clamp(24px,calc((100svh - 176px)/17),38px)}
+    .pied{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 10px 14px}
+    .pied p{margin:0;font-size:13px;color:var(--txt2);text-shadow:0 1px 6px #000}
+    .pied button{flex:none}
+    #ysaisie{position:fixed;inset:0;z-index:80;display:none;align-items:flex-end;justify-content:center;background:rgba(4,5,16,.55)}
+    #ysaisie.vis{display:flex}
+    .feuillet{width:100%;max-width:520px;background:#fff;color:var(--encre);border-radius:22px 22px 0 0;padding:16px 14px calc(14px + env(safe-area-inset-bottom));animation:monte .2s ease-out}
+    @keyframes monte{from{transform:translateY(40%);opacity:.4}}
+    .feuillet h2{margin:0;font-size:20px;font-weight:800}
+    .feuillet p{margin:2px 0 12px;font-size:14px;color:#4a5476}
+    .choix{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:6px}
+    .choix button{border:0;border-radius:11px;min-height:46px;font-size:18px;font-weight:700;color:var(--encre);background:#eaf0ff;cursor:pointer;font-variant-numeric:tabular-nums}
+    .choix button small{display:block;font-size:11px;font-weight:600;color:#4a5476}
+    .choix button.non{background:#f0f1f5;color:#5d6580}
+    .choix button.sel{background:var(--bleu);color:#fff}
+    .choix button.sel small{color:#dbe6ff}
+    .choix button:active{background:var(--or);color:#2a1500}
+    .bas{display:flex;gap:8px;margin-top:12px}
+    .bas button{flex:1;min-height:46px;border:0;border-radius:12px;font-size:15px;font-weight:700;color:#4a5476;background:#eef1f8;cursor:pointer}
+    .bas .eff{color:var(--rouge);background:#fdecee}
+
+    /* ── Résultats ── */
+    #yend{padding:28px 16px;text-align:center}
+    #yend .ygcard{max-width:400px}
+    .rang{display:flex;align-items:center;gap:12px;padding:10px 4px;border-top:1px solid var(--verre-bord);font-size:16px;text-align:left}
+    .rang span:nth-child(2){flex:1;overflow:hidden;text-overflow:ellipsis}
+    .rang b{color:var(--or);font-variant-numeric:tabular-nums}
+
+    /* ── Dés de secours (sans 3D) ── */
+    body:not(.des3d) .yw {
       position:absolute;
       width:36px;
       height:36px;
@@ -74,7 +177,7 @@
       transition:transform .16s ease,filter .16s ease;
       border-radius:9px;
     }
-    .yw::after {
+    body:not(.des3d) .yw::after {
       content:'';
       position:absolute;
       left:50%;
@@ -89,22 +192,22 @@
       pointer-events:none;
       z-index:-1;
     }
-    .yw.ywkept {
+    body:not(.des3d) .yw.ywkept {
       filter:drop-shadow(0 8px 10px rgba(0,0,0,.30));
       box-shadow:0 0 0 2px rgba(186,20,20,.78), 0 0 0 4px rgba(247,205,86,.38);
     }
-    .dcu {
+    body:not(.des3d) .dcu {
       position:relative;
       width:100%;
       height:100%;
       transform-style:preserve-3d;
       will-change:transform;
     }
-    .yw:not(.ywkept):hover {
+    body:not(.des3d) .yw:not(.ywkept):hover {
       transform:translateY(-1px);
       filter:drop-shadow(0 12px 16px rgba(0,0,0,.37));
     }
-    .dcf {
+    body:not(.des3d) .dcf {
       position:absolute;
       width:36px;
       height:36px;
@@ -121,7 +224,7 @@
         inset 5px 0 8px rgba(255,255,255,.10),
         inset -4px 0 8px rgba(0,0,0,.05);
     }
-    .dcf::before {
+    body:not(.des3d) .dcf::before {
       content:'';
       position:absolute;
       inset:0;
@@ -131,7 +234,7 @@
         radial-gradient(circle at 28% 22%, rgba(255,255,255,.82) 0, rgba(255,255,255,.20) 22%, transparent 50%),
         linear-gradient(160deg, rgba(255,255,255,.16) 0, rgba(255,255,255,0) 44%, rgba(0,0,0,.07) 100%);
     }
-    .dcf::after {
+    body:not(.des3d) .dcf::after {
       content:'';
       position:absolute;
       inset:0;
@@ -139,14 +242,14 @@
       pointer-events:none;
       box-shadow:inset 0 0 0 1px rgba(255,248,232,.20);
     }
-    .dcf.front  { transform:translateZ(18px); }
-    .dcf.back   { transform:rotateY(180deg)  translateZ(18px); }
-    .dcf.right  { transform:rotateY(90deg)   translateZ(18px); }
-    .dcf.left   { transform:rotateY(-90deg)  translateZ(18px); }
-    .dcf.top    { transform:rotateX(90deg)   translateZ(18px); }
-    .dcf.bottom { transform:rotateX(-90deg)  translateZ(18px); }
-    .yw.ywkept .dcf { border-color:#c61e1e }
-    .ydot {
+    body:not(.des3d) .dcf.front  { transform:translateZ(18px); }
+    body:not(.des3d) .dcf.back   { transform:rotateY(180deg)  translateZ(18px); }
+    body:not(.des3d) .dcf.right  { transform:rotateY(90deg)   translateZ(18px); }
+    body:not(.des3d) .dcf.left   { transform:rotateY(-90deg)  translateZ(18px); }
+    body:not(.des3d) .dcf.top    { transform:rotateX(90deg)   translateZ(18px); }
+    body:not(.des3d) .dcf.bottom { transform:rotateX(-90deg)  translateZ(18px); }
+    body:not(.des3d) .yw.ywkept .dcf { border-color:#c61e1e }
+    body:not(.des3d) .ydot {
       position:absolute;
       width:6px;
       height:6px;
@@ -158,84 +261,8 @@
         inset 0 -1px 1px rgba(0,0,0,.72),
         0 0 0 1px rgba(0,0,0,.08);
     }
-    .ylck {
-      position:absolute;top:-12px;left:50%;transform:translateX(-50%);
-      pointer-events:none;z-index:10;
-      filter:drop-shadow(0 1px 2px rgba(0,0,0,.55));
-    }
-    @keyframes chatpulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.3)} }
-    .ychatbadge{display:inline-block;width:8px;height:8px;background:#dc2626;border-radius:50%;margin-left:5px;vertical-align:middle;animation:chatpulse .9s ease-in-out infinite}
-    .yoffline{display:inline-block;width:6px;height:6px;background:#dc2626;border-radius:50%;margin-left:3px;vertical-align:middle;opacity:.8}
-    @keyframes ypendingpulse{0%,100%{opacity:1}50%{opacity:.45}}
-    .ypending{background:#E8920A!important;color:#fff!important;animation:ypendingpulse .65s ease-in-out infinite;cursor:pointer!important}
-    @keyframes yscoreflash {
-      0%   { background-color:rgba(250,200,50,0); }
-      10%  { background-color:rgba(250,200,50,0.88); }
-      40%  { background-color:rgba(250,200,50,0.45); }
-      100% { background-color:rgba(250,200,50,0); }
-    }
-    .yflash { animation:yscoreflash 1.8s ease-out forwards; }
-
-    /* ── Feuille de score ── */
-    .ysr { display:flex;justify-content:space-between;align-items:center;padding:6px 9px;border-bottom:.5px solid var(--color-border-tertiary);cursor:pointer;transition:background .1s;font-size:14px;font-weight:600;color:var(--color-text-primary) }
-    .ysv { font-size:26px;font-weight:800;min-width:36px;text-align:right;line-height:1; }
-    .ysr:hover:not(.ysf) { background:var(--color-background-secondary) }
-    .ysr.ysav { background:var(--color-background-success) }
-    .ysr.ysr-l.ysav { background:#c6f2fa }
-    .ysr.ysav .ysv { color:var(--color-text-success);font-weight:500 }
-    .ysr.ysf { cursor:default; }
-    .ysr.ysf:not(.ysz) { background:#30b0ce; }
-    .ysr.ysf:not(.ysz) > span:first-child { color:rgba(255,255,255,.88)!important;font-weight:500!important; }
-    .ysr.ysf:not(.ysz) .ysv { color:#fff!important;font-weight:600; }
-    .ysr.ysf.ysz { background:#e0f5f9; }
-    .ysr.ysf.ysz > span:first-child { color:#85b0ba!important;font-weight:400!important; }
-    .ysr.ysf.ysz .ysv { color:#85b0ba!important; }
-    .ysr:not(.ysf) > span:first-child { font-weight:600 }
-
-    /* ── Écran de départ ── */
-    .ygcard { background:rgba(10,10,30,0.62);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1.5px solid rgba(255,255,255,0.30);border-radius:var(--border-radius-lg);padding:4px 20px 22px;margin:16px auto 0;max-width:300px }
-    .ypbtn { width:60px;height:60px;font-size:22px;font-weight:500;background:rgba(255,255,255,0.13);border:1.5px solid rgba(255,255,255,0.28);border-radius:var(--border-radius-lg);cursor:pointer;font-family:var(--font-sans);transition:background .12s,border-color .12s;color:var(--color-text-primary);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px) }
-    .ypbtn:hover { background:#BA7517;color:#FAE8C4;border-color:#BA7517 }
-    .yninput { padding:8px 12px;border:1.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:13px;font-family:var(--font-sans);outline:none;width:160px;text-align:center;background:var(--color-background-primary);color:var(--color-text-primary) }
-    .yninput:focus { border-color:#BA7517 }
-    .yninput::placeholder { color:rgba(255,255,255,0.35) }
-    .ymbtn { width:200px;padding:13px 18px;display:flex;align-items:center;gap:14px;background:rgba(255,255,255,0.13);border:1.5px solid rgba(255,255,255,0.28);border-radius:var(--border-radius-lg);cursor:pointer;font-family:var(--font-sans);transition:background .15s,border-color .15s;text-align:left;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px) }
-    .ymbtn:hover { background:#BA7517;border-color:#BA7517 }
-    .ymbtn:hover .ymbn,.ymbtn:hover .ymbs { color:#FAE8C4 }
-    .ymbn { font-size:14px;font-weight:500;color:var(--color-text-primary) }
-    .ymbs { font-size:11px;color:var(--color-text-tertiary);margin-top:2px }
-
-    /* ── Tableau de score + chat : fond blanc avec thème original ── */
-    #ycard, #ychatarea {
-      --color-background-primary: #ffffff;
-      --color-background-secondary: #f5f5f5;
-      --color-background-success: #ddf8fc;
-      --color-border-secondary: #cccccc;
-      --color-border-tertiary: #e0e0e0;
-      --color-text-primary: #111111;
-      --color-text-secondary: #666666;
-      --color-text-tertiary: #999999;
-      --color-text-success: #006272;
-      --color-text-danger: #c62828;
-      background: #ffffff;
-    }
-    /* ── Résultats ── */
-    .yrow { display:flex;align-items:center;gap:14px;padding:10px 18px;border-bottom:.5px solid var(--color-border-tertiary) }
-    .yrow:last-child { border-bottom:none }
-    /* ── Modal règles ── */
-    #yrmod{display:none;position:fixed;inset:0;background:rgba(0,0,0,.46);z-index:9999;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
-    #yrmod.vis{display:flex}
-    .yrmbx{background:#fff;border-radius:12px;max-width:480px;width:100%;max-height:83vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.3);font-family:var(--font-sans)}
-    .yrmbx h2{margin:0;padding:14px 18px 10px;font-size:13px;letter-spacing:2px;border-bottom:.5px solid #eee;text-align:center;font-weight:600}
-    .yrmbx .rs{padding:9px 18px;border-bottom:.5px solid #f4f4f4}
-    .yrmbx .rs h4{margin:0 0 5px;font-size:10px;color:#BA7517;text-transform:uppercase;letter-spacing:.6px;font-weight:700}
-    .yrmbx .rs p{font-size:11px;color:#333;line-height:1.55;margin:0 0 3px}
-    .yrmbx .rs ul{margin:2px 0;padding-left:14px}
-    .yrmbx .rs li{font-size:11px;color:#333;line-height:1.6;margin-bottom:1px}
-    .yrmbx .rscls{display:block;margin:14px auto;padding:7px 22px;background:#BA7517;color:#FAE8C4;border:none;border-radius:8px;font-size:12px;cursor:pointer;font-family:var(--font-sans)}
-    /* ── Skins des dés ── */
     /* Bois : bois noble verni, veinage profond, touches premium */
-    .sk-bois .dcf{background:
+    body:not(.des3d).sk-bois .dcf{background:
       radial-gradient(circle at 72% 30%, rgba(92,49,20,.46) 0 5%, rgba(183,126,80,.18) 6%, transparent 14%),
       radial-gradient(circle at 28% 76%, rgba(83,43,18,.36) 0 4%, transparent 11%),
       radial-gradient(circle at 24% 18%, rgba(255,238,214,.28) 0, transparent 26%),
@@ -252,355 +279,229 @@
         inset 0 -7px 8px rgba(56,24,4,.20),
         inset -6px 0 9px rgba(84,44,19,.14),
         inset 6px 0 9px rgba(255,228,198,.16)!important}
-    .sk-bois .dcf::before{background:
+    body:not(.des3d).sk-bois .dcf::before{background:
       radial-gradient(circle at 26% 20%, rgba(255,255,255,.24) 0, rgba(255,255,255,.08) 18%, transparent 46%),
       linear-gradient(160deg, rgba(255,255,255,.10) 0, rgba(255,255,255,0) 44%, rgba(0,0,0,.06) 100%)!important}
-    .sk-bois .ydot{background:radial-gradient(circle at 32% 28%, #552d15 0, #291308 72%, #140803 100%)!important;box-shadow:inset 0 1px 1px rgba(255,235,210,.08),inset 0 -1px 1px rgba(0,0,0,.58),0 0 0 1px rgba(60,25,8,.18)!important}
+    body:not(.des3d).sk-bois .ydot{background:radial-gradient(circle at 32% 28%, #552d15 0, #291308 72%, #140803 100%)!important;box-shadow:inset 0 1px 1px rgba(255,235,210,.08),inset 0 -1px 1px rgba(0,0,0,.58),0 0 0 1px rgba(60,25,8,.18)!important}
     /* Métal brossé : reflet en coin + texture horizontale subtile */
-    .sk-metal .dcf{background:
+    body:not(.des3d).sk-metal .dcf{background:
       radial-gradient(ellipse at 28% 22%,rgba(255,255,255,.7) 0%,transparent 48%),
       repeating-linear-gradient(0deg,transparent 0,transparent 1px,rgba(0,0,0,.04) 1px,rgba(0,0,0,.04) 2px),
       linear-gradient(135deg,#e4e4e4 0%,#8a8a8a 35%,#d2d2d2 55%,#767676 78%,#c8c8c8 100%)!important;
       border-color:rgba(0,0,0,.22)!important}
-    .sk-metal .ydot{background:#1a1a1a!important;box-shadow:0 1px 2px rgba(255,255,255,.3)!important}
+    body:not(.des3d).sk-metal .ydot{background:#1a1a1a!important;box-shadow:0 1px 2px rgba(255,255,255,.3)!important}
     /* Or : éclat brillant + dégradé chaud */
-    .sk-or .dcf{background:
+    body:not(.des3d).sk-or .dcf{background:
       radial-gradient(ellipse at 32% 26%,rgba(255,255,200,.8) 0%,transparent 52%),
       linear-gradient(135deg,#ffe85c 0%,#c49000 30%,#ffd700 52%,#9a6e00 74%,#f0c400 100%)!important;
       border-color:rgba(120,75,0,.42)!important}
-    .sk-or .ydot{background:#3a1e00!important;box-shadow:0 0 3px rgba(255,220,0,.4)!important}
+    body:not(.des3d).sk-or .ydot{background:#3a1e00!important;box-shadow:0 0 3px rgba(255,220,0,.4)!important}
     /* Obsidienne : verre volcanique sombre avec reflets violets */
-    .sk-obsi .dcf{background:
+    body:not(.des3d).sk-obsi .dcf{background:
       radial-gradient(ellipse at 34% 28%,rgba(180,160,255,.22) 0%,transparent 52%),
       radial-gradient(ellipse at 72% 74%,rgba(80,60,200,.16) 0%,transparent 42%),
       linear-gradient(135deg,#3c3c52 0%,#0e0e1c 52%,#26263a 100%)!important;
       border-color:rgba(110,90,220,.22)!important}
-    .sk-obsi .ydot{background:#e8c85a!important;box-shadow:0 0 5px rgba(232,200,90,.8),0 0 10px rgba(232,200,90,.3)!important}
+    body:not(.des3d).sk-obsi .ydot{background:#e8c85a!important;box-shadow:0 0 5px rgba(232,200,90,.8),0 0 10px rgba(232,200,90,.3)!important}
     /* Rubis : gemme rouge avec facette lumineuse */
-    .sk-rubis .dcf{background:
+    body:not(.des3d).sk-rubis .dcf{background:
       radial-gradient(ellipse at 34% 26%,rgba(255,160,160,.52) 0%,transparent 50%),
       radial-gradient(ellipse at 70% 78%,rgba(140,0,0,.38) 0%,transparent 42%),
       linear-gradient(135deg,#ea4444 0%,#680000 48%,#bf2020 80%,#820000 100%)!important;
       border-color:rgba(180,0,0,.38)!important}
-    .sk-rubis .ydot{background:#fff!important;box-shadow:0 0 3px rgba(255,100,100,.5),0 1px 2px rgba(0,0,0,.5)!important}
+    body:not(.des3d).sk-rubis .ydot{background:#fff!important;box-shadow:0 0 3px rgba(255,100,100,.5),0 1px 2px rgba(0,0,0,.5)!important}
     /* Néon : verre sombre avec lueur électrique */
-    .sk-neon .dcf{background:
+    body:not(.des3d).sk-neon .dcf{background:
       radial-gradient(ellipse at 38% 30%,rgba(0,255,200,.08) 0%,transparent 58%),
       linear-gradient(135deg,#0c0c1c 0%,#060610 60%,#12121e 100%)!important;
       border-color:rgba(0,255,200,.28)!important;box-shadow:inset 0 0 5px rgba(0,255,200,.08)!important}
-    .sk-neon .ydot{background:#00ffc8!important;box-shadow:0 0 6px rgba(0,255,200,.95),0 0 14px rgba(0,255,200,.45)!important}
-    .sk-neon .yw{box-shadow:0 0 10px rgba(0,255,200,.25),2px 4px 7px rgba(0,0,0,.5)!important}
-    .sk-neon .yw.ywkept{box-shadow:0 0 0 3px rgba(220,38,38,.65),0 0 10px rgba(0,255,200,.25),2px 4px 7px rgba(0,0,0,.5)!important}
+    body:not(.des3d).sk-neon .ydot{background:#00ffc8!important;box-shadow:0 0 6px rgba(0,255,200,.95),0 0 14px rgba(0,255,200,.45)!important}
+    body:not(.des3d).sk-neon .yw{box-shadow:0 0 10px rgba(0,255,200,.25),2px 4px 7px rgba(0,0,0,.5)!important}
+    body:not(.des3d).sk-neon .yw.ywkept{box-shadow:0 0 0 3px rgba(220,38,38,.65),0 0 10px rgba(0,255,200,.25),2px 4px 7px rgba(0,0,0,.5)!important}
     /* Cristal : verre avec reflets multiples */
-    .sk-cristal .dcf{background:
+    body:not(.des3d).sk-cristal .dcf{background:
       radial-gradient(ellipse at 28% 22%,rgba(255,255,255,.95) 0%,rgba(255,255,255,.2) 32%,transparent 60%),
       radial-gradient(ellipse at 74% 76%,rgba(100,170,255,.32) 0%,transparent 48%),
       linear-gradient(135deg,#daeeff 0%,#88c4f8 40%,#c0e2ff 70%,#70b4f4 100%)!important;
       border-color:rgba(50,120,255,.28)!important}
-    .sk-cristal .ydot{background:#0a3890!important;box-shadow:0 0 2px rgba(20,100,255,.5)!important}
+    body:not(.des3d).sk-cristal .ydot{background:#0a3890!important;box-shadow:0 0 2px rgba(20,100,255,.5)!important}
     /* Émeraude : gemme verte avec facette et profondeur */
-    .sk-emeraude .dcf{background:
+    body:not(.des3d).sk-emeraude .dcf{background:
       radial-gradient(ellipse at 34% 26%,rgba(80,255,140,.45) 0%,transparent 52%),
       radial-gradient(ellipse at 70% 76%,rgba(0,70,15,.36) 0%,transparent 44%),
       linear-gradient(135deg,#34d068 0%,#0a5820 48%,#24a050 78%,#073d16 100%)!important;
       border-color:rgba(0,80,25,.42)!important}
-    .sk-emeraude .ydot{background:#fff!important;box-shadow:0 0 3px rgba(60,255,120,.45),0 1px 2px rgba(0,0,0,.4)!important}
-    /* ── Table DLM12 ── */
-    .d12t{width:100%;border-collapse:collapse;font-size:9px;table-layout:fixed;border:2.5px solid #2c2c2c}
-    .d12t td,.d12t th{
-      padding:4px 1px;text-align:center;overflow:hidden;white-space:nowrap;
-      border-top:.5px solid #bbb;border-bottom:.5px solid #bbb;
-      border-left:1.5px solid #888;border-right:1.5px solid #888
-    }
-    .d12t th{
-      background:#3d5fa0;color:#fff;font-weight:700;font-size:14px;padding:4px 1px;
-      border-left:1.5px solid #2d4f90;border-right:1.5px solid #2d4f90;
-      border-top:1px solid #2d4f90;border-bottom:2px solid #2c2c2c
-    }
-    .d12t .d12c{text-align:center;padding:3px 2px;font-size:14px;font-weight:700;white-space:normal;word-break:break-word;line-height:1.2}
-    .d12t .d12bn td{background:#a8e8f4;color:#005060;font-weight:700;font-size:14px}
-    .d12t .d12sf{background:#e0f5f9;color:#85b0ba;font-size:14px;font-weight:800}
-    .d12t .d12av{background:#d0f3fb;cursor:pointer;color:#005060;font-size:14px;font-weight:800}
-    .d12t .d12av:hover{background:#BA7517;color:#FAE8C4}
-    .d12t .d12pr{color:#BA7517}
-    .d12t .dlm-barrer{cursor:pointer;color:#dc2626;background:#fff5f5;font-size:14px;text-align:center;font-weight:700}
-    .d12t .dlm-barrer:hover{background:#fee2e2}
-    .d12t .d12sep td{border-top:2px solid #2c2c2c}
-    .d12t td:nth-child(5),.d12t th:nth-child(5){border-left:2.5px solid #2c2c2c!important}
-  button:disabled { opacity: .45; cursor: default; }
-  /* ── Touch : supprime le délai 300ms ── */
-  button, [onclick], .ysr, .yw, .d12av, .d12t td { touch-action: manipulation; }
-
-  /* ── Mobile : layout vertical ── */
-  @media (max-width: 560px) {
-    body { align-items: flex-start }
-    #yg { padding: 8px 0 !important; width: 100% }
-    #ycard { overflow-x: hidden }
-    .ymbtn { width: 85vw; max-width: 300px }
-    .ypbtn { width: 68px; height: 68px; font-size: 24px }
-    .ysr { font-size: 12px; padding: 5px 9px }
-  }
+    body:not(.des3d).sk-emeraude .ydot{background:#fff!important;box-shadow:0 0 3px rgba(60,255,120,.45),0 1px 2px rgba(0,0,0,.4)!important}
   </style>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 </head>
 <body>
-<div id="yg" style="padding:.5rem 0;width:100%;max-width:520px;min-height:100vh">
+<div id="yg">
 
-  <!-- ── Écran de départ ── -->
-  <div id="ystart" style="text-align:center;padding:50px 30px">
-    <div style="font-size:22px;font-weight:500;letter-spacing:1px;color:var(--color-text-primary)">Yams Par Cedmad</div>
-    <div id="yjsok" style="font-size:10px;color:#bbb;margin-top:4px">JS...</div>
+  <!-- ── Accueil ── -->
+  <div id="ystart">
+    <div class="titre">Yams Maduli</div>
+    <div class="signe">par Cedmad</div>
 
-    <div id="ystep0">
-      <div style="font-size:13px;color:var(--color-text-secondary);margin:24px 0 18px">Mode de jeu</div>
-      <div style="display:flex;flex-direction:column;gap:12px;align-items:center">
-        <button class="ymbtn" onclick="selectMode('standard')">
-          <div>
-            <div class="ymbn">Yams Standard</div>
-            <div class="ymbs">Règles classiques</div>
-          </div>
-        </button>
-        <button class="ymbtn" onclick="selectMode('dlm')">
-          <div>
-            <div class="ymbn">Yams DLMS</div>
-            <div class="ymbs">Variante DLMS</div>
-          </div>
-        </button>
-        <button class="ymbtn" onclick="selectMode('dlm12')">
-          <div>
-            <div class="ymbn">Yams DLM12</div>
-            <div class="ymbs">Variante DLM 12</div>
-          </div>
-        </button>
+    <div id="yhome">
+      <div class="onglets" role="tablist">
+        <button role="tab" id="ytabjeu" aria-selected="true" onclick="showTab('jeu')">Jouer</button>
+        <button role="tab" id="ytabcpt" aria-selected="false" onclick="showTab('cpt')">Comptage</button>
       </div>
-      <div style="margin-top:20px">
-        <button onclick="showSpectateStep()" style="padding:7px 16px;background:transparent;color:var(--color-text-secondary);border:none;font-size:12px;cursor:pointer;font-family:var(--font-sans)">👁 Regarder une partie en cours</button>
-      </div>
-    </div>
 
-    <div id="ystep1" class="ygcard" style="display:none">
-      <div style="font-size:13px;color:var(--color-text-secondary);margin:24px 0 18px">Nombre de joueurs</div>
-      <div style="display:flex;gap:14px;justify-content:center">
-        <button class="ypbtn" onclick="selectPlayers(1)">1</button>
-        <button class="ypbtn" onclick="selectPlayers(2)">2</button>
-        <button class="ypbtn" onclick="selectPlayers(3)">3</button>
-        <button class="ypbtn" onclick="selectPlayers(4)">4</button>
+      <div id="ystep1">
+        <div class="ygcard">
+          <p class="lib">Nombre de joueurs sur ce téléphone</p>
+          <div class="nbj">
+            <button onclick="selectPlayers(1)">1</button>
+            <button onclick="selectPlayers(2)">2</button>
+            <button onclick="selectPlayers(3)">3</button>
+            <button onclick="selectPlayers(4)">4</button>
+          </div>
+        </div>
+        <div class="ygcard pile">
+          <button class="bp" onclick="showStep('ystep_net')">Jouer en ligne</button>
+          <button class="bs" onclick="showStep('ystep_spectate')">Regarder une partie</button>
+        </div>
       </div>
-      <div style="margin-top:18px;display:flex;flex-direction:column;align-items:center;gap:10px">
-        <button onclick="backToMode()" style="padding:9px 18px;background:transparent;color:var(--color-text-secondary);border:1.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:13px;cursor:pointer;font-family:var(--font-sans)">← Retour</button>
-        <div style="font-size:11px;color:var(--color-text-tertiary);margin-top:4px">— ou —</div>
-        <button onclick="showNetStep()" style="padding:9px 20px;background:transparent;color:#3b82f6;border:1.5px solid #3b82f6;border-radius:var(--border-radius-md);font-size:13px;cursor:pointer;font-family:var(--font-sans)">🌐 Jouer en ligne</button>
+
+      <div id="ystepcpt" style="display:none">
+        <div class="ygcard" id="yreprise" style="display:none">
+          <p class="lib" id="yreprisetxt"></p>
+          <button class="bp" style="width:100%" onclick="countResume()">Reprendre la feuille</button>
+        </div>
+        <div class="ygcard">
+          <p class="lib">Pour jouer avec de vrais dés : notez les points, les totaux se calculent tout seuls.</p>
+          <div id="ycptnoms" class="pile" style="gap:8px"></div>
+          <button class="bl" id="ycptadd" onclick="countAddName()">+ Ajouter un joueur</button>
+          <button class="bp" id="ycptnew" style="width:100%;margin-top:4px" onclick="countStart()">Ouvrir une nouvelle feuille</button>
+        </div>
       </div>
     </div>
 
     <div id="ystep2" class="ygcard" style="display:none">
-      <div style="font-size:13px;color:var(--color-text-secondary);margin:24px 0 16px">Noms des joueurs</div>
-      <div id="ynames" style="display:flex;flex-direction:column;gap:10px;align-items:center;margin-bottom:22px"></div>
-      <div style="display:flex;gap:10px;justify-content:center">
-        <button onclick="backStep()" style="padding:9px 18px;background:transparent;color:var(--color-text-secondary);border:1.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:13px;cursor:pointer;font-family:var(--font-sans)">← Retour</button>
-        <button onclick="startGame()" style="padding:9px 28px;background:#BA7517;color:#FAE8C4;border:none;border-radius:var(--border-radius-md);font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font-sans)">Jouer</button>
+      <p class="lib">Noms des joueurs</p>
+      <div id="ynames" class="pile"></div>
+      <div class="pile" style="margin-top:18px">
+        <button class="bp" onclick="startGame()">Commencer</button>
+        <button class="bl" onclick="backHome()">Retour</button>
       </div>
     </div>
 
-    <!-- ── Écran online ── -->
     <div id="ystep_net" class="ygcard" style="display:none">
-      <div style="font-size:13px;color:var(--color-text-secondary);margin:24px 0 16px">Multijoueur en ligne</div>
-      <div style="display:flex;flex-direction:column;gap:12px;align-items:center">
-        <input id="ynetname" class="yninput" type="text" placeholder="Votre prénom" maxlength="14" value="">
-        <button onclick="netCreate()" class="ymbtn" style="justify-content:center">
-          <div><div class="ymbn">Créer une partie</div><div class="ymbs">Obtenir un code à partager</div></div>
-        </button>
-        <div style="font-size:11px;color:var(--color-text-tertiary)">— ou rejoindre —</div>
-        <div style="display:flex;gap:8px;align-items:center">
-          <input id="ynetcode" class="yninput" type="text" placeholder="Code (ex: ROSE-42)" maxlength="8" style="width:140px;text-transform:uppercase">
-          <button onclick="netJoin()" style="padding:9px 16px;background:#BA7517;color:#FAE8C4;border:none;border-radius:var(--border-radius-md);font-size:13px;cursor:pointer;font-family:var(--font-sans)">Rejoindre</button>
-        </div>
-        <div id="ynetmsg" style="font-size:12px;color:var(--color-text-secondary);min-height:18px"></div>
-        <button onclick="backToMode()" style="padding:9px 18px;background:transparent;color:var(--color-text-secondary);border:1.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:13px;cursor:pointer;font-family:var(--font-sans)">← Retour</button>
+      <p class="lib">Jouer en ligne</p>
+      <div class="pile">
+        <input id="ynetname" class="yninput" type="text" placeholder="Votre prénom" maxlength="14">
+        <button class="bp" onclick="netCreate()">Créer une partie</button>
+        <p class="lib" style="margin:4px 0 0">ou rejoindre avec un code</p>
+        <input id="ynetcode" class="yninput" type="text" placeholder="ROSE-42" maxlength="8" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase">
+        <button class="bs" onclick="netJoin()">Rejoindre</button>
+        <div id="ynetmsg" class="netmsg"></div>
+        <button class="bl" onclick="backHome()">Retour</button>
       </div>
     </div>
 
-    <!-- ── Spectateur ── -->
     <div id="ystep_spectate" class="ygcard" style="display:none">
-      <div style="font-size:13px;color:var(--color-text-secondary);margin:24px 0 18px">👁 Regarder une partie</div>
-      <div style="display:flex;flex-direction:column;gap:12px;align-items:center">
-        <input id="yspectcode" class="yninput" type="text" placeholder="Code (ex: ROSE-42)" maxlength="8" style="text-transform:uppercase">
-        <button onclick="netSpectate()" style="padding:10px 28px;background:#BA7517;color:#FAE8C4;border:none;border-radius:var(--border-radius-md);font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font-sans)">👁 Regarder</button>
-        <div id="yspectmsg" style="font-size:12px;color:var(--color-text-secondary);min-height:18px"></div>
-        <button onclick="backToMode()" style="padding:9px 18px;background:transparent;color:var(--color-text-secondary);border:1.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:13px;cursor:pointer;font-family:var(--font-sans)">← Retour</button>
+      <p class="lib">Regarder une partie</p>
+      <div class="pile">
+        <input id="yspectcode" class="yninput" type="text" placeholder="Code, par exemple ROSE-42" maxlength="8" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase">
+        <button class="bp" onclick="netSpectate()">Regarder</button>
+        <div id="yspectmsg" class="netmsg"></div>
+        <button class="bl" onclick="backHome()">Retour</button>
       </div>
     </div>
 
-    <!-- ── Lobby ── -->
     <div id="ylobby" class="ygcard" style="display:none">
-      <div style="font-size:13px;color:var(--color-text-secondary);margin:24px 0 10px">Code de la partie</div>
-      <div id="ynrcode" style="font-size:28px;font-weight:700;letter-spacing:4px;color:#BA7517;margin-bottom:18px"></div>
-      <div style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:14px">Partagez ce code avec vos amis</div>
-      <div id="ynrlist" style="min-height:60px;margin-bottom:18px"></div>
-      <button id="ynrstart" onclick="netStartGame()" style="padding:10px 30px;background:#BA7517;color:#FAE8C4;border:none;border-radius:var(--border-radius-md);font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font-sans)">Démarrer la partie</button>
-      <div id="ynrwait" style="font-size:13px;color:var(--color-text-secondary)">En attente que l'hôte démarre…</div>
+      <p class="lib">Code de la partie à partager</p>
+      <div id="ynrcode" style="font-size:36px;font-weight:800;letter-spacing:2px;color:var(--or)"></div>
+      <div id="ynrlist" style="min-height:60px;margin:16px 0;font-size:16px;line-height:1.8"></div>
+      <button id="ynrstart" class="bp" style="width:100%" onclick="netStartGame()">Démarrer la partie</button>
+      <div id="ynrwait" class="netmsg">En attente que l'hôte démarre…</div>
     </div>
   </div>
 
-  <!-- ── Jeu ── -->
-  <div id="ygame" style="display:none">
-    <div style="text-align:center;margin-bottom:8px;position:relative">
-      <div style="font-size:16px;font-weight:500;letter-spacing:1px;color:var(--color-text-primary)">Yams Par Cedmad<span id="ygamecode" style="font-size:11px;font-weight:400;opacity:0.55;margin-left:7px;letter-spacing:0.5px"></span></div>
-      <button id="yrbtn" onclick="showRules()" style="display:none;position:absolute;right:0;top:2px;padding:4px 10px;background:transparent;border:1px solid #BA7517;border-radius:6px;font-size:10px;color:#BA7517;cursor:pointer;font-family:var(--font-sans)">? Règles</button>
+  <!-- ── Partie ── -->
+  <div id="ygame" style="display:none;position:relative">
+    <div class="tete">
+      <button id="yskinbtn" class="bi" onclick="toggleSkinPicker()" aria-label="Style des dés"></button>
+      <div><b>Yams Maduli</b> <span id="ygamecode" style="font-size:14px;color:var(--txt2)"></span><small id="yspectbadge" style="display:none">Mode spectateur</small></div>
+      <button class="bi" onclick="yNew()" aria-label="Quitter la partie">&#8635;</button>
     </div>
-    <div id="yspectbadge" style="display:none;text-align:center;font-size:11px;color:rgba(255,255,255,0.55);letter-spacing:1.5px;margin-bottom:4px">👁 MODE SPECTATEUR</div>
-    <!-- Tableau de score pleine largeur -->
-    <div id="ycard" style="border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow-x:hidden;background:var(--color-background-primary);margin-bottom:8px"></div>
-    <!-- Dés linéaires -->
-    <div style="text-align:center">
-      <div style="display:inline-flex;align-items:center;gap:8px;position:relative">
-        <div style="position:relative;flex-shrink:0">
-          <button id="yskinbtn" onclick="toggleSkinPicker()" title="Style des dés" style="width:34px;height:50px;border-radius:8px;background:var(--color-background-primary);border:1.5px solid var(--color-border-secondary);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;padding:0;flex-direction:column;gap:2px"></button>
-          <div id="yskpanel" style="display:none;position:absolute;left:0;top:calc(100% + 6px);z-index:50;background:var(--color-background-primary);border:.5px solid var(--color-border-secondary);border-radius:10px;padding:8px;flex-wrap:wrap;gap:6px;width:228px;box-shadow:0 4px 20px rgba(0,0,0,.18)"></div>
-        </div>
-        <div id="yfelt" style="width:228px;height:60px;position:relative;display:inline-block;overflow:visible"></div>
-        <button onclick="yNew()" title="Nouvelle partie" style="width:34px;height:50px;border-radius:8px;background:var(--color-background-primary);border:1.5px solid var(--color-border-secondary);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:20px;padding:0;flex-shrink:0;color:var(--color-text-secondary)">&#8635;</button>
-      </div>
-      <div id="yctr" style="font-size:11px;font-weight:500;color:#1a6b31;min-height:16px;margin-top:4px;letter-spacing:2px"></div>
-      <div style="display:flex;align-items:center;gap:12px;margin-top:6px;justify-content:center">
-        <div id="yti" style="font-size:12px;color:var(--color-text-secondary);text-align:right"></div>
-        <button id="yrb" onclick="yRoll()" style="padding:9px 24px;background:#BA7517;color:#FAE8C4;border:none;border-radius:var(--border-radius-md);font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font-sans)">Lancer</button>
-        <span id="yrlc" style="font-size:12px;color:var(--color-text-secondary)"></span>
-      </div>
-      <div id="ymsg_s" style="margin-top:8px;padding:7px 12px;border:.5px solid var(--color-border-tertiary);border-left:3px solid #BA7517;border-radius:var(--border-radius-md);font-size:12px;color:var(--color-text-primary);background:var(--color-background-secondary)"></div>
+    <div id="yskpanel"></div>
+    <div id="ycard" class="feuille"></div>
+    <div id="yfelt"><div id="yctr"></div></div>
+    <div class="cmd">
+      <div class="etat"><span id="yrlc"></span><div id="yti"></div></div>
+      <button id="yrb" class="bp" onclick="yRoll()">Lancer <span id="ypips"><i></i><i></i><i></i></span></button>
     </div>
-    <!-- Chat en ligne (statique, bas de jeu) -->
-    <div id="ychatarea" style="display:none;margin-top:10px;border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;background:var(--color-background-primary)">
-      <div style="padding:4px 12px;background:var(--color-background-secondary);border-bottom:.5px solid var(--color-border-tertiary);font-size:11px;font-weight:600;color:var(--color-text-secondary)">💬 Chat<span id="ychatbadge" style="display:none" class="ychatbadge"></span></div>
-      <div id="ychatmsgs" style="height:100px;overflow-y:auto;padding:5px 10px;display:flex;flex-direction:column;gap:2px" onclick="chatMarkSeen()"></div>
-      <div style="padding:5px 8px;border-top:.5px solid var(--color-border-tertiary);display:flex;gap:6px">
-        <input id="ychatin" class="yninput" type="text" placeholder="Message…" maxlength="100" style="flex:1;width:auto;text-align:left;padding:5px 8px;font-size:12px" onkeydown="if(event.key==='Enter')chatSend()" onfocus="chatMarkSeen()">
-        <button onclick="chatSend()" style="padding:5px 12px;background:#BA7517;color:#FAE8C4;border:none;border-radius:var(--border-radius-md);font-size:11px;cursor:pointer;font-family:var(--font-sans);white-space:nowrap">Envoyer</button>
+    <div id="ymsg" role="status"></div>
+    <div id="ychatarea" class="feuille" style="display:none">
+      <div class="chat-t">Discussion<span id="ychatbadge" style="display:none" class="ychatbadge"></span></div>
+      <div id="ychatmsgs" onclick="chatMarkSeen()"></div>
+      <div class="chat-s">
+        <input id="ychatin" type="text" placeholder="Message" maxlength="100" onkeydown="if(event.key==='Enter')chatSend()" onfocus="chatMarkSeen()">
+        <button class="bp" onclick="chatSend()">Envoyer</button>
       </div>
     </div>
   </div>
+
+  <!-- ── Tableau de comptage ── -->
+  <div id="ycount" style="display:none">
+    <div class="tete">
+      <button class="bi" onclick="countClose()" aria-label="Retour à l'accueil">&#8249;</button>
+      <div><b>Tableau de comptage</b></div>
+      <span></span>
+    </div>
+    <div id="ycountcard" class="feuille"></div>
+    <div class="pied">
+      <p id="ycountmsg"></p>
+      <button class="bs" onclick="countFinish()">Classement</button>
+    </div>
+  </div>
+  <div id="ysaisie" onclick="if(event.target===this)pickClose()"><div class="feuillet" id="ysaisiebox" role="dialog" aria-modal="true"></div></div>
 
   <!-- ── Résultats ── -->
-  <div id="yend" style="display:none;text-align:center;padding:24px 16px 32px;min-width:320px">
-    <div id="yranks"></div>
-    <button onclick="yNew()" style="padding:9px 28px;background:#BA7517;color:#FAE8C4;border:none;border-radius:var(--border-radius-md);font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font-sans);margin-top:20px">Nouvelle partie</button>
-  </div>
-
-  <!-- ── Overlay attente multijoueur ── -->
-  <div id="ynetw" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;align-items:center;justify-content:center">
-    <div style="background:#fff;padding:22px 34px;border-radius:14px;text-align:center;box-shadow:0 6px 28px rgba(0,0,0,.3)">
-      <div id="ynetwm" style="font-size:15px;font-weight:500;color:var(--color-text-primary)"></div>
+  <div id="yend" style="display:none">
+    <div class="ygcard">
+      <div id="yranks"></div>
+      <div class="pile" style="margin-top:18px">
+        <button class="bs" id="yendback" style="display:none" onclick="countResume()">Revenir à la feuille</button>
+        <button class="bp" id="yendnew" onclick="endNew()">Nouvelle partie</button>
+      </div>
     </div>
   </div>
-
-  <!-- ── Modal règles DLM12 ── -->
-  <div id="yrmod" onclick="if(event.target===this)hideRules()">
-    <div class="yrmbx">
-      <h2>JEU DE DÉS — RÈGLES COMPLÈTES</h2>
-      <div class="rs"><h4>Colonnes ↓, L et ↑</h4><ul>
-        <li>Jusqu'à 3 lancers maximum.</li>
-        <li><strong>↓</strong> : remplissage de haut en bas.</li>
-        <li><strong>↑</strong> : remplissage de bas en haut.</li>
-        <li><strong>L</strong> : remplissage libre.</li>
-      </ul></div>
-      <div class="rs"><h4>Colonnes En 1 et En 2</h4><ul>
-        <li><strong>En 1</strong> : combinaison obtenue dès le premier lancer.</li>
-        <li><strong>En 2</strong> : combinaison obtenue en 2 lancers maximum.</li>
-        <li>Le premier joueur qui inscrit un score dans une case fixe une référence.</li>
-        <li>L'autre joueur doit obtenir un score identique ou supérieur pour remplir la même case.</li>
-        <li>Un score inférieur ne permet pas de remplir la case.</li>
-      </ul></div>
-      <div class="rs"><h4>Multiplicateurs</h4><ul>
-        <li><strong>En 1</strong> : total final de la colonne × 3.</li>
-        <li><strong>En 2</strong> : total final de la colonne × 2.</li>
-      </ul></div>
-      <div class="rs"><h4>Lignes 1 à 6</h4>
-        <p>Addition des dés correspondant au chiffre de la ligne.</p>
-        <p>Bonus : +30 points si le total atteint au moins 63 points.</p>
-      </div>
-      <div class="rs"><h4>Cases − et +</h4><ul>
-        <li>Score = total des 5 dés.</li>
-        <li>Les deux cases doivent être remplies.</li>
-        <li>La case − doit être strictement inférieure à la case +.</li>
-        <li>Sinon les deux cases valent 0 point.</li>
-      </ul></div>
-      <div class="rs"><h4>Full</h4><p>20 + total des 5 dés.</p></div>
-      <div class="rs"><h4>Suite</h4><ul>
-        <li>Petite suite (4 nombres consécutifs) : 30 points.</li>
-        <li>Grande suite (5 nombres consécutifs) : 40 points.</li>
-      </ul></div>
-      <div class="rs"><h4>Carré</h4><p>40 + total des 5 dés.</p></div>
-      <div class="rs"><h4>Yams</h4>
-        <p>100 points.</p>
-        <p>Un Yams peut être utilisé comme Full ou Carré, mais jamais comme Suite.</p>
-      </div>
-      <div class="rs"><h4>Défi 8</h4><ul>
-        <li>Total exact de 8 : 60 points.</li>
-        <li>Total exact de 7 : 65 points.</li>
-        <li>Total exact de 6 : 70 points.</li>
-        <li>Exception : un Yams de 1 peut être inscrit dans cette case (compte comme un total de 6).</li>
-      </ul></div>
-      <button class="rscls" onclick="hideRules()">Fermer</button>
-    </div>
-  </div>
-
 </div>
 <script>
-/* Positions des points sur chaque face (% l, % t) */
 const DPOS={1:[[50,50]],2:[[30,30],[70,70]],3:[[30,30],[50,50],[70,70]],4:[[30,30],[70,30],[30,70],[70,70]],5:[[30,30],[70,30],[50,50],[30,70],[70,70]],6:[[30,25],[70,25],[30,50],[70,50],[30,75],[70,75]]};
 
-/*
- * Orientation 3D du cube pour montrer la face V vers le joueur.
- * Convention standard : front=1, back=6, right=2, left=5, top=3, bottom=4
- * Valeurs normalisées 0-360 pour des animations continues (pas de saut à -90°).
- */
+// ── Dés de secours (sans WebGL) : cube CSS ──
 const FACE_XY={1:[0,0],2:[0,270],3:[270,0],4:[90,0],5:[0,90],6:[0,180]};
-/* Correspondance face CSS → valeur du dé */
 const FACE_VALS={front:1,back:6,right:2,left:5,top:3,bottom:4};
-
 function faceCSS(v){const[x,y]=FACE_XY[v];return`rotateX(${x}deg) rotateY(${y}deg)`}
 
-const CATS=[
-  {id:'c1',n:'As (1)',s:'u',f:d=>d.filter(x=>x===1).reduce((a,b)=>a+b,0)},
-  {id:'c2',n:'Deux (2)',s:'u',f:d=>d.filter(x=>x===2).reduce((a,b)=>a+b,0)},
-  {id:'c3',n:'Trois (3)',s:'u',f:d=>d.filter(x=>x===3).reduce((a,b)=>a+b,0)},
-  {id:'c4',n:'Quatre (4)',s:'u',f:d=>d.filter(x=>x===4).reduce((a,b)=>a+b,0)},
-  {id:'c5',n:'Cinq (5)',s:'u',f:d=>d.filter(x=>x===5).reduce((a,b)=>a+b,0)},
-  {id:'c6',n:'Six (6)',s:'u',f:d=>d.filter(x=>x===6).reduce((a,b)=>a+b,0)},
-  {id:'brl',n:'Brelan',s:'l',f:d=>cv(d).some(c=>c>=3)?ds(d):0},
-  {id:'car',n:'Carré',s:'l',f:d=>cv(d).some(c=>c>=4)?ds(d):0},
-  {id:'ful',n:'Full House',s:'l',f:d=>isFH(d)?25:0},
-  {id:'pst',n:'Petite Suite',s:'l',f:d=>isSS(d)?30:0},
-  {id:'gst',n:'Grande Suite',s:'l',f:d=>isLS(d)?40:0},
-  {id:'yam',n:'YAMS !',s:'l',f:d=>cv(d).some(c=>c>=5)?50:0},
-  {id:'cha',n:'Chance',s:'l',f:d=>ds(d)},
-];
+const $=id=>document.getElementById(id);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const show=(id,on)=>{const e=$(id);if(e)e.style.display=on?'':'none';};
 
-// ── DLM12 ──
-const D12_ROWS=[
-  {id:'d1',n:'1',f:d=>d.filter(x=>x===1).reduce((a,b)=>a+b,0)},
-  {id:'d2',n:'2',f:d=>d.filter(x=>x===2).reduce((a,b)=>a+b,0)},
-  {id:'d3',n:'3',f:d=>d.filter(x=>x===3).reduce((a,b)=>a+b,0)},
-  {id:'d4',n:'4',f:d=>d.filter(x=>x===4).reduce((a,b)=>a+b,0)},
-  {id:'d5',n:'5',f:d=>d.filter(x=>x===5).reduce((a,b)=>a+b,0)},
-  {id:'d6',n:'6',f:d=>d.filter(x=>x===6).reduce((a,b)=>a+b,0)},
-  {id:'dm',n:'−',f:d=>ds(d)},
-  {id:'dp',n:'+',f:d=>ds(d)},
-  {id:'dfu',n:'Full',f:d=>(isFH(d)||cv(d).some(c=>c>=5))?20+ds(d):0},
-  {id:'dsu',n:'Suite',f:d=>isLS(d)?40:isSS(d)?30:0},
-  {id:'dca',n:'Carré',f:d=>cv(d).some(c=>c>=4)?40+ds(d):0},
-  {id:'dd8',n:'Défi 8',f:d=>{const t=ds(d);if(cv(d).some(c=>c>=5)&&d.every(x=>x===1))return 70;return t===6?70:t===7?65:t===8?60:0;}},
-  {id:'dya',n:'Yams',f:d=>cv(d).some(c=>c>=5)?100:0},
-];
-const D12_COLS=['d','l','u','e1','e2'];
-const D12_CN={d:'↓',l:'Libre',u:'↑',e1:'En 1',e2:'En 2'};
-const D12_MX={d:1,l:1,u:1,e1:3,e2:2};
-// D12 state est per-player (d12Sheet, d12DI, d12UI sur chaque objet joueur)
-let D12_REFS={d:{},l:{},u:{},e1:{},e2:{}};
-const D12_COMP_COLS=new Set(['d','u','e1','e2']); // colonnes compétitives : il faut battre le meilleur score adverse
+const ds=d=>d.reduce((a,b)=>a+b,0);
+const cm=d=>{const c={};d.forEach(x=>c[x]=(c[x]||0)+1);return c};
+const cv=d=>Object.values(cm(d));
+const isFH=d=>{const c=cv(d);return c.includes(3)&&c.includes(2)};
+const isSS=d=>{const u=[...new Set(d)].sort((a,b)=>a-b);return[[1,2,3,4],[2,3,4,5],[3,4,5,6]].some(s=>s.every(n=>u.includes(n)))};
+const isLS=d=>{const u=[...new Set(d)].sort((a,b)=>a-b);return u.length===5&&[[1,2,3,4,5],[2,3,4,5,6]].some(s=>s.every(n=>u.includes(n)))};
+function combo(d){
+  if(cv(d).some(c=>c>=5))return'YAMS !';
+  if(isLS(d))return'Grande Suite';
+  if(isFH(d))return'Full House';
+  if(cv(d).some(c=>c>=4))return'Carré';
+  if(isSS(d))return'Petite Suite';
+  if(cv(d).some(c=>c>=3))return'Brelan';
+  const p=cv(d).filter(c=>c>=2).length;
+  return p>=2?'Double paire':p===1?'Paire':'';
+}
 
-// ── DLM ──
+// ── Feuille Maduli ──
 const DLM_ROWS=[
   {id:'c1',n:'As',   f:d=>d.filter(x=>x===1).reduce((a,b)=>a+b,0)},
   {id:'c2',n:'Deux', f:d=>d.filter(x=>x===2).reduce((a,b)=>a+b,0)},
@@ -617,10 +518,11 @@ const DLM_ROWS=[
   {id:'cha',n:'Chance',   f:d=>ds(d)},
   {id:'yam',n:'YAMS !',   f:d=>cv(d).some(c=>c>=5)?50+ds(d):0},
 ];
+
 const DLM_COLS=['d','l','u','s'];
 const DLM_CN={d:'↓',l:'Libre',u:'↑',s:'Sec'};
-// DLM state est per-player (dlmSheet, dlmDI, dlmUI sur chaque objet joueur)
-
+const DLM_CASES=DLM_ROWS.length*DLM_COLS.length;
+const newSheet=()=>({d:{},l:{},u:{},s:{}});
 function dlmBonus(col,sh){
   sh=sh||G.dlmSheet;
   const s=DLM_ROWS.slice(0,6).reduce((a,r)=>a+(sh[col][r.id]||0),0);
@@ -646,66 +548,43 @@ function dlmCanFill(col,ri){
   return!(DLM_ROWS[ri].id in G.dlmSheet[col]);
 }
 
-function rcardDLM(){
-  const el=document.getElementById('ycard');
-  if(!G.dlmSheet){el.innerHTML='';return;}
-  // Joueur affiché : VIEW_PLAYER si actif, sinon joueur courant
-  const vp=VIEW_PLAYER>=0?VIEW_PLAYER:CURRENT_PLAYER;
-  const vPlayer=PLAYERS[vp];
-  const s=vPlayer.dlmSheet||{d:{},l:{},u:{},s:{}};
+/* Tableau commun à la partie et au comptage : seule la case change d'un écran à l'autre */
+function sheetHTML(s,cell){
+  const line=(row,ri)=>`<tr><td>${row.n}</td>${DLM_COLS.map(c=>cell(c,row,ri,c==='s'?' sec':'')).join('')}</tr>`;
+  const sum=(cls,label,f)=>`<tr class="${cls}"><td>${label}</td>${DLM_COLS.map(c=>{const v=f(c);return`<td class="${c==='s'?'sec':''}${v?' ok':''}">${v||''}</td>`;}).join('')}</tr>`;
+  return`<table class="ft"><colgroup><col class="c0"><col span="4"></colgroup>
+    <tr class="ht"><th></th>${DLM_COLS.map(c=>`<th class="${c==='s'?'sec':''}">${DLM_CN[c]}</th>`).join('')}</tr>
+    ${DLM_ROWS.slice(0,6).map(line).join('')}
+    ${sum('bn','Bonus +35',c=>dlmBonus(c,s))}
+    ${DLM_ROWS.slice(6).map((r,i)=>line(r,i+6)).join('')}
+    ${sum('tt','TOTAL',c=>dlmSub(c,s))}</table>`;
+}
+const filledCls=v=>v>0?'plein':'zero';
+
+function rcard(){
+  const el=$('ycard');
+  if(!G||!G.dlmSheet){el.innerHTML='';return;}
+  const vp=VIEW_PLAYER>=0?VIEW_PLAYER:CURRENT_PLAYER,vPlayer=PLAYERS[vp],s=vPlayer.dlmSheet||newSheet();
   const viewing=VIEW_PLAYER>=0&&VIEW_PLAYER!==CURRENT_PLAYER;
   let h='';
   if(NUM_PLAYERS>1){
-    const chips=PLAYERS.map((p,i)=>{
-      const tot=dlmPlayerTotal(p),done=dlmPlayerFilled(p)>=56;
-      const active=i===CURRENT_PLAYER,viewed=i===VIEW_PLAYER;
-      const style=viewed?'font-weight:700;color:#2563eb':active?'font-weight:600;color:#BA7517':'color:var(--color-text-tertiary)';
-      const offDot=ONLINE&&ONLINE_SLOTS[i]===false?'<span class="yoffline"></span>':'';
-      return`<span onclick="viewPlayer(${i})" style="cursor:pointer;font-size:10px;padding:2px 4px;border-radius:4px;${style}">${p.name}${offDot}${done?' ✓':''}&nbsp;${tot}</span>`;
-    }).join('<span style="color:var(--color-border-secondary);margin:0 2px">·</span>');
-    const statusTxt=ONLINE&&MY_SLOT>=0&&MY_SLOT!==CURRENT_PLAYER?'⏳ '+G.name+'…':LAST_MSG;
-    h+=`<div style="padding:5px 9px;background:var(--color-background-secondary);border-bottom:.5px solid var(--color-border-tertiary);display:flex;gap:2px;flex-wrap:wrap;align-items:center">${chips}<span id="ymsg" style="margin-left:auto;font-size:10px;color:var(--color-text-secondary);white-space:nowrap;font-style:italic">${statusTxt}</span></div>`;
+    h+=`<div class="joueurs">${PLAYERS.map((p,i)=>`<button class="${i===CURRENT_PLAYER?'actif':''}${i===VIEW_PLAYER?' vu':''}" onclick="viewPlayer(${i})">${esc(p.name)}${ONLINE&&ONLINE_SLOTS[i]===false?'<span class="yoffline"></span>':''}${dlmPlayerFilled(p)>=DLM_CASES?' ✓':''}<b>${dlmPlayerTotal(p)}</b></button>`).join('')}</div>`;
   }
-  if(viewing){
-    h+=`<div style="padding:3px 9px;background:#eff6ff;border-bottom:.5px solid #bfdbfe;font-size:10px;color:#2563eb;display:flex;justify-content:space-between;align-items:center"><span>👁 Table de ${vPlayer.name}</span><span onclick="viewPlayer(${VIEW_PLAYER})" style="cursor:pointer;font-size:14px;color:#94a3b8">×</span></div>`;
-  }
-  h+=`<table class="d12t" style="width:100%">`;
-  h+=`<tr><th class="d12c" style="width:40%">Catégorie</th>`;
-  DLM_COLS.forEach(c=>h+=`<th>${DLM_CN[c]}</th>`);
-  h+=`</tr>`;
-  for(let ri=0;ri<6;ri++){
-    const row=DLM_ROWS[ri];
-    const rowFilled=DLM_COLS.every(col=>s[col][row.id]!==undefined);
-    h+=`<tr><td class="d12c"${!rowFilled&&!viewing?' style="font-weight:700"':''}>${row.n}</td>`;
-    DLM_COLS.forEach(col=>{
-      const v=s[col][row.id];
-      if(v!==undefined){const sf=v>0?'background:#30b0ce;color:#fff':'background:#f0f0f0;color:#999;text-decoration:line-through';h+=`<td class="d12sf" style="${sf}" data-sid="${row.id}-${col}">${v>0?v:'0'}</td>`;}
-      else if(!viewing&&dlmCanFill(col,ri)){h+=`<td class="d12av d12pr" data-sid="${row.id}-${col}" onclick="yscoreDLM('${col}','${row.id}',${ri})">${row.f(G.dice)}</td>`;}
-      else if(!viewing&&col==='s'&&!G.fresh&&!(row.id in s['s'])){h+=`<td class="dlm-barrer" data-sid="${row.id}-${col}" onclick="yscoreDLM('s','${row.id}',${ri},1)">✕</td>`;}
-      else{h+=`<td></td>`;}
-    });
-    h+=`</tr>`;
-  }
-  h+=`<tr class="d12bn d12sep"><td class="d12c">Bonus +35</td>`;
-  DLM_COLS.forEach(col=>{const b=dlmBonus(col,s);h+=`<td>${b||''}</td>`;});
-  h+=`</tr>`;
-  for(let ri=6;ri<14;ri++){
-    const row=DLM_ROWS[ri];
-    const rowFilled=DLM_COLS.every(col=>s[col][row.id]!==undefined);
-    h+=`<tr${ri===6?' class="d12sep"':''}><td class="d12c"${!rowFilled&&!viewing?' style="font-weight:700"':''}>${row.n}</td>`;
-    DLM_COLS.forEach(col=>{
-      const v=s[col][row.id];
-      if(v!==undefined){const sf=v>0?'background:#30b0ce;color:#fff':'background:#f0f0f0;color:#999;text-decoration:line-through';h+=`<td class="d12sf" style="${sf}" data-sid="${row.id}-${col}">${v>0?v:'0'}</td>`;}
-      else if(!viewing&&dlmCanFill(col,ri)){h+=`<td class="d12av d12pr" data-sid="${row.id}-${col}" onclick="yscoreDLM('${col}','${row.id}',${ri})">${row.f(G.dice)}</td>`;}
-      else if(!viewing&&col==='s'&&!G.fresh&&!(row.id in s['s'])){h+=`<td class="dlm-barrer" data-sid="${row.id}-${col}" onclick="yscoreDLM('s','${row.id}',${ri},1)">✕</td>`;}
-      else{h+=`<td></td>`;}
-    });
-    h+=`</tr>`;
-  }
-  h+=`<tr class="d12bn d12sep" style="font-weight:800"><td class="d12c">TOTAL</td>`;
-  DLM_COLS.forEach(col=>{const tf=dlmSub(col,s);h+=`<td style="color:#BA7517">${tf||''}</td>`;});
-  h+=`</tr></table>`;
+  if(viewing)h+=`<div class="vuede"><span>Feuille de ${esc(vPlayer.name)}</span><button onclick="viewPlayer(${VIEW_PLAYER})">Fermer</button></div>`;
+  h+=sheetHTML(s,(col,row,ri,x)=>{
+    const v=s[col][row.id],sid=`data-sid="${row.id}-${col}"`;
+    if(v!==undefined)return`<td class="${filledCls(v)}${x}" ${sid}>${v}</td>`;
+    if(!viewing&&dlmCanFill(col,ri)){const pv=row.f(G.dice);return`<td class="dispo${pv?'':' nul'}${x}" ${sid} onclick="yscoreDLM('${col}','${row.id}',${ri})">${pv}</td>`;}
+    if(!viewing&&col==='s'&&!G.fresh)return`<td class="barrer${x}" ${sid} onclick="yscoreDLM('s','${row.id}',${ri},1)">✕</td>`;
+    return`<td class="${x}"></td>`;
+  });
   el.innerHTML=h;
+  scrollChip(el);
+}
+/* Garde le joueur actif visible quand la rangée de noms dépasse l'écran */
+function scrollChip(el){
+  const bar=el.querySelector('.joueurs'),c=bar&&(bar.querySelector('.vu')||bar.querySelector('.actif'));
+  if(c)bar.scrollLeft=c.offsetLeft-(bar.clientWidth-c.offsetWidth)/2;
 }
 
 async function yscoreDLM(col,catId,ri,barrer){
@@ -732,7 +611,7 @@ async function _commitDLM(col,catId,ri,barrer,scoreVal){
   G.busy=true;
   rcard();
   flashScoreCell(col,catId);
-  if(PLAYERS.every(p=>dlmPlayerFilled(p)>=56)){if(ONLINE)netPush('ended');endGameDLM();return;}
+  if(PLAYERS.every(p=>dlmPlayerFilled(p)>=DLM_CASES)){if(ONLINE)netPush('ended');endGameDLM();return;}
   if(NUM_PLAYERS>1){
     if(ONLINE){LAST_SCORE={col,catId,playerIdx:CURRENT_PLAYER};netPush();LAST_SCORE=null;}
     await sl(2000);
@@ -746,184 +625,91 @@ async function _commitDLM(col,catId,ri,barrer,scoreVal){
   msg((NUM_PLAYERS>1?G.name+' — ':'')+'Lancez les dés !');
 }
 
-function showEndScreen(sorted){
-  document.getElementById('ygame').style.display='none';
-  const trophySvg=`<svg viewBox="0 0 120 108" width="96" height="96" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <linearGradient id="tg" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#D4881A"/><stop offset="45%" stop-color="#FFD966"/><stop offset="100%" stop-color="#D4881A"/></linearGradient>
-      <linearGradient id="tgv" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFE066"/><stop offset="100%" stop-color="#C87010"/></linearGradient>
-    </defs>
-    <path d="M38,8 h44 l-7,48 q-5,17-15,21 q-10,-4-15,-21 Z" fill="url(#tg)"/>
-    <path d="M50,10 q5,-2 10,0 l-4,28 q-3,8-6,9 Z" fill="#FFF9C4" opacity="0.45"/>
-    <path d="M38,20 Q17,20 17,38 Q17,56 38,56" fill="none" stroke="url(#tg)" stroke-width="8" stroke-linecap="round"/>
-    <path d="M82,20 Q103,20 103,38 Q103,56 82,56" fill="none" stroke="url(#tg)" stroke-width="8" stroke-linecap="round"/>
-    <rect x="52" y="77" width="16" height="12" fill="url(#tgv)" rx="2"/>
-    <rect x="30" y="89" width="60" height="8" fill="#C87010" rx="4"/>
-    <rect x="34" y="96" width="52" height="5" fill="#A06000" rx="2.5"/>
-    <polygon points="60,20 64,31 76,31 67,38 70,49 60,43 50,49 53,38 44,31 56,31" fill="#FFF5AA" stroke="#E8C020" stroke-width="0.8"/>
-  </svg>`;
-  const winner=sorted[0];
-  const medal=['🥇','🥈','🥉'];
-  const podBg=['#8A8A8A','#BA7517','#8B5E3C']; // gauche=argent, centre=or, droite=bronze
-  const podH=[50,72,36]; // gauche=50, centre=72 (le plus haut), droite=36
-  let h=`<div style="margin-bottom:10px">${trophySvg}</div>`;
-  h+=`<div style="font-size:18px;font-weight:700;color:var(--color-text-primary);margin-bottom:2px">${winner.name}</div>`;
-  h+=`<div style="font-size:13px;color:#BA7517;font-weight:600;letter-spacing:1px;margin-bottom:18px">🏆 Vainqueur · ${winner.tot} pts</div>`;
-  if(sorted.length>=3){
-    const order=[1,0,2];
-    h+=`<div style="display:flex;justify-content:center;align-items:flex-end;gap:6px;margin:0 auto 8px;max-width:300px">`;
-    order.forEach((si,pi)=>{
-      const p=sorted[si];
-      h+=`<div style="flex:1;text-align:center;min-width:0">
-        <div style="font-size:${si===0?26:20}px;line-height:1.2">${medal[si]}</div>
-        <div style="font-size:11px;font-weight:${si===0?700:600};color:var(--color-text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 2px 0">${p.name}</div>
-        <div style="font-size:11px;color:#BA7517;font-weight:600;margin-bottom:4px">${p.tot} pts</div>
-        <div style="height:${podH[pi]}px;background:${podBg[pi]};border-radius:4px 4px 0 0;opacity:.85"></div>
-      </div>`;
-    });
-    h+=`</div><div style="height:4px;background:linear-gradient(90deg,#8A8A8A 33.3%,#BA7517 33.3% 66.6%,#8B5E3C 66.6%);opacity:.6;border-radius:0 0 4px 4px;margin:0 auto;max-width:300px"></div>`;
-  }else{
-    sorted.forEach((p,i)=>{
-      h+=`<div style="display:flex;align-items:center;gap:10px;padding:8px 16px;border-bottom:.5px solid var(--color-border-tertiary)"><span style="font-size:20px">${medal[i]||(i+1)+'.'}</span><span style="flex:1;font-size:13px;font-weight:${i===0?700:400}">${p.name}</span><span style="font-size:13px;color:#BA7517;font-weight:600">${p.tot} pts</span></div>`;
-    });
-  }
-  if(sorted.length>3){
-    h+=`<div style="margin-top:12px;border:.5px solid var(--color-border-tertiary);border-radius:8px;overflow:hidden;background:var(--color-background-primary)">`;
-    sorted.slice(3).forEach((p,i)=>{
-      h+=`<div style="display:flex;justify-content:space-between;padding:6px 14px;font-size:12px;color:var(--color-text-secondary);border-bottom:.5px solid var(--color-border-tertiary)"><span>${i+4}. ${p.name}</span><span>${p.tot} pts</span></div>`;
-    });
-    h+=`</div>`;
-  }
-  document.getElementById('yranks').innerHTML=h;
-  document.getElementById('yend').style.display='';
+function rankHTML(sorted){
+  const medal=['🥇','🥈','🥉'],w=sorted[0],tie=sorted.filter(p=>p.tot===w.tot);
+  return`<div style="font-size:52px;line-height:1">🏆</div>
+    <div style="font-size:26px;font-weight:800;margin-top:8px">${tie.map(p=>esc(p.name)).join(' et ')}</div>
+    <div class="lib" style="margin:2px 0 18px">${tie.length>1?'Égalité':sorted.length>1?'Victoire':'Partie terminée'} avec ${w.tot} points</div>
+    ${sorted.map((p,i)=>`<div class="rang"><span style="width:28px;text-align:center">${medal[i]||(i+1)+'.'}</span><span>${esc(p.name)}</span><b>${p.tot}</b></div>`).join('')}`;
 }
-
+function showEndScreen(sorted,partial){
+  show('ygame',false);show('ycount',false);
+  $('yranks').innerHTML=rankHTML(sorted);
+  show('yendback',false);
+  $('yendnew').textContent=partial?'Accueil':'Nouvelle partie';
+  $('yendnew').className=partial?'bs':'bp';
+  $('yendback').className=partial?'bp':'bs';
+  show('yend',true);
+  if(!partial)sparks(innerWidth/2,innerHeight*.28,60);
+}
 function endGameDLM(){
   showEndScreen(PLAYERS.map(p=>({name:p.name,tot:dlmPlayerTotal(p)})).sort((a,b)=>b.tot-a.tot));
 }
 
-const DSIZE=36,STRIP_PAD_X=8,STRIP_PAD_Y=10,DIE_GAP=7;
-const STRIP_W=DSIZE*5+DIE_GAP*4+STRIP_PAD_X*2; // 224px
-const STRIP_H=DSIZE+STRIP_PAD_Y*2;              // 56px
-function slotPos(i){return{x:STRIP_PAD_X+i*(DSIZE+DIE_GAP),y:STRIP_PAD_Y};}
-
-const ds=d=>d.reduce((a,b)=>a+b,0);
-const cv=d=>{const c={};d.forEach(x=>c[x]=(c[x]||0)+1);return Object.values(c)};
-const cm=d=>{const c={};d.forEach(x=>c[x]=(c[x]||0)+1);return c};
-const isFH=d=>{const c=cv(d);return c.includes(3)&&c.includes(2)};
-const isSS=d=>{const u=[...new Set(d)].sort((a,b)=>a-b);return[[1,2,3,4],[2,3,4,5],[3,4,5,6]].some(s=>s.every(n=>u.includes(n)))};
-const isLS=d=>{const u=[...new Set(d)].sort((a,b)=>a-b);return u.length===5&&[[1,2,3,4,5],[2,3,4,5,6]].some(s=>s.every(n=>u.includes(n)))};
-function combo(d){
-  if(cv(d).some(c=>c>=5))return'YAMS !';
-  if(isLS(d))return'Grande Suite';
-  if(isFH(d))return'Full House';
-  if(cv(d).some(c=>c>=4))return'Carré';
-  if(isSS(d))return'Petite Suite';
-  if(cv(d).some(c=>c>=3))return'Brelan';
-  const p=cv(d).filter(c=>c>=2).length;
-  return p>=2?'Double paire':p===1?'Paire':'';
-}
-
-// ── État multi-joueurs ──
-let NUM_PLAYERS=1,CURRENT_PLAYER=0,PLAYERS=[],G,GAME_MODE='standard',VIEW_PLAYER=-1;
+// ── État de la partie ──
+let NUM_PLAYERS=1,CURRENT_PLAYER=0,PLAYERS=[],G,VIEW_PLAYER=-1;
+const GAME_MODE='dlm'; // identifiant d'origine, conservé pour les parties en ligne déjà ouvertes
 let LAST_SCORE=null;
 let ONLINE_SLOTS={},PRESENCE_WATCHING=false;
 let CHAT_UNREAD=false;
 let LAST_MSG='';
 
 function viewPlayer(i){VIEW_PLAYER=(VIEW_PLAYER===i)?-1:i;rcard();}
-
 function mkPlayer(num){
   return{name:'Joueur '+num,dice:[1,1,1,1,1],kept:[false,false,false,false,false],
          rollsLeft:3,rollsUsed:0,scores:{},phase:'roll',fresh:true,busy:false,
-         dlmSheet:null,dlmDI:0,dlmUI:13,
-         d12Sheet:null,d12DI:0,d12UI:12};
+         dlmSheet:newSheet(),dlmDI:0,dlmUI:13};
 }
 
-function selectMode(mode){
-  GAME_MODE=mode;
-  document.getElementById('ystep0').style.display='none';
-  document.getElementById('ystep1').style.display='';
-}
-
-function backToMode(){
-  document.getElementById('ystep1').style.display='none';
-  document.getElementById('ystep_net').style.display='none';
-  document.getElementById('ystep_spectate').style.display='none';
-  document.getElementById('ystep0').style.display='';
-}
-function showSpectateStep(){
-  document.getElementById('ystep0').style.display='none';
-  document.getElementById('ystep_spectate').style.display='';
+// ── Navigation d'accueil ──
+const STEPS=['yhome','ystep2','ystep_net','ystep_spectate','ylobby'];
+function showStep(id){STEPS.forEach(s=>show(s,s===id));}
+function backHome(){showStep('yhome');}
+function showTab(t){
+  const c=t==='cpt';
+  $('ytabjeu').setAttribute('aria-selected',!c);$('ytabcpt').setAttribute('aria-selected',c);
+  show('ystep1',!c);show('ystepcpt',c);
+  if(c)countHome();
 }
 
 function selectPlayers(n){
   NUM_PLAYERS=n;
-  let h='';
-  for(let i=1;i<=n;i++){
-    h+=`<input id="yname${i}" class="yninput" type="text" value="Joueur ${i}" maxlength="14"
-      onkeydown="if(event.key==='Enter'){${i<n?`document.getElementById('yname${i+1}').select()`:'startGame()'}}"
-    >`;
-  }
-  document.getElementById('ynames').innerHTML=h;
-  document.getElementById('ystep1').style.display='none';
-  document.getElementById('ystep2').style.display='';
-  document.getElementById('yname1').select();
-}
-
-function backStep(){
-  document.getElementById('ystep2').style.display='none';
-  document.getElementById('ystep1').style.display='';
+  $('ynames').innerHTML=Array.from({length:n},(_,k)=>`<input id="yname${k+1}" class="yninput" type="text" value="Joueur ${k+1}" maxlength="14" onfocus="this.select()" onkeydown="if(event.key==='Enter'){${k+1<n?`$('yname${k+2}').focus()`:'startGame()'}}">`).join('');
+  showStep('ystep2');
 }
 
 function startGame(){
-  CURRENT_PLAYER=0;
-  PLAYERS=Array.from({length:NUM_PLAYERS},(_,i)=>{
-    const inp=document.getElementById('yname'+(i+1));
-    const name=(inp&&inp.value.trim())||'Joueur '+(i+1);
-    return{...mkPlayer(i+1),name};
-  });
+  CURRENT_PLAYER=0;VIEW_PLAYER=-1;
+  PLAYERS=Array.from({length:NUM_PLAYERS},(_,i)=>({...mkPlayer(i+1),name:$('yname'+(i+1)).value.trim()||'Joueur '+(i+1)}));
   G=PLAYERS[0];
-  if(GAME_MODE==='dlm'){
-    PLAYERS.forEach(p=>{p.dlmSheet={d:{},l:{},u:{},s:{}};p.dlmDI=0;p.dlmUI=13;});
-    document.getElementById('yrbtn').style.display='none';
-  } else if(GAME_MODE==='dlm12'){
-    PLAYERS.forEach(p=>{p.d12Sheet={d:{},l:{},u:{},e1:{},e2:{}};p.d12DI=0;p.d12UI=12;});
-    D12_REFS={d:{},l:{},u:{},e1:{},e2:{}};
-    document.getElementById('yrbtn').style.display='';
-  } else {
-    document.getElementById('yrbtn').style.display='none';
-  }
-  document.getElementById('ystart').style.display='none';
-  document.getElementById('yend').style.display='none';
-  document.getElementById('ygame').style.display='';
-  const _gc=document.getElementById('ygamecode');if(_gc)_gc.textContent='';
-  rdice();rcard();uctrl();updTi();
+  openGame();
   msg((NUM_PLAYERS>1?G.name+' — ':'')+'Lancez les dés !');
 }
-
-function playerTurn(p){return Object.keys((p||G).scores).length+1;}
-
-function playerTotal(p){
-  const us=CATS.filter(c=>c.s==='u').reduce((a,c)=>a+(p.scores[c.id]||0),0);
-  return Object.values(p.scores).reduce((a,b)=>a+b,0)+(us>=63?35:0);
+function openGame(){
+  show('ystart',false);show('yend',false);show('ygame',true);
+  $('ygame').classList.toggle('solo',NUM_PLAYERS===1);
+  $('ygamecode').textContent=ROOM_CODE?'('+ROOM_CODE+')':'';
+  rdice();rcard();uctrl();updTi();
 }
 
-function updTi(){
-  if(GAME_MODE==='dlm'){
-    const filled=dlmPlayerFilled(G);
-    document.getElementById('yti').textContent=(NUM_PLAYERS>1?G.name+' — ':'')+'Case '+(filled+1)+'/56';
-    return;
-  }
-  if(GAME_MODE==='dlm12'){
-    const filled=d12PlayerFilled(G);
-    document.getElementById('yti').textContent=(NUM_PLAYERS>1?G.name+' — ':'')+'Case '+(filled+1)+'/65';
-    return;
-  }
-  document.getElementById('yti').textContent=(NUM_PLAYERS>1?G.name+' — ':'')+'Tour '+playerTurn()+'/13';
-}
+function updTi(){$('yti').textContent=(NUM_PLAYERS>1?G.name+' — ':'')+'Case '+Math.min(DLM_CASES,dlmPlayerFilled(G)+1)+'/'+DLM_CASES;}
 
-// ── Rendu 3D ──
+// ── Dés ──
+let DICE3D=null;
+function dieSize(w){return DICE3D||w?Math.max(34,Math.min(46,Math.floor((w-36)/5))):36;}
+function slotPos(i,s){
+  const f=$('yfelt'),w=f.clientWidth,S=s||dieSize(DICE3D?w:0),gap=Math.min(18,(w-S*5)/6);
+  return{x:(w-S*5-gap*4)/2+i*(S+gap),y:(f.clientHeight-S)/2};
+}
+function start3D(createDice){
+  DICE3D=createDice($('yfelt'),{slot:slotPos,size:dieSize,lost:()=>{DICE3D.el.remove();DICE3D=null;document.body.classList.remove('des3d');redice();}});
+  document.body.classList.add('des3d');
+  DICE3D.skin((DICE_SKINS[CURRENT_SKIN]||DICE_SKINS[0]).id);
+  redice();
+}
+function redice(){if(G&&$('ygame').style.display!=='none'&&!G.busy)rdice();}
+window.addEventListener('resize',redice);
+
 function makeDots(faceEl,val){
   (DPOS[val]||DPOS[1]).forEach(([l,t])=>{
     const dot=document.createElement('div');
@@ -931,126 +717,70 @@ function makeDots(faceEl,val){
     faceEl.appendChild(dot);
   });
 }
-
+const LOCK='<svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="5.2" width="9" height="6.3" rx="1.6" fill="#2a1500"/><path d="M3.6 5.4V3.8a2.4 2.4 0 0 1 4.8 0v1.6" stroke="#2a1500" stroke-width="1.6" fill="none"/></svg>';
 function makeCube(i){
-  const v=G.dice[i],{x,y}=slotPos(i);
-
-  const wrap=document.createElement('div');
-  wrap.className='yw'+(G.kept[i]?' ywkept':'');
-  wrap.id='yw'+i;
+  const{x,y}=slotPos(i),wrap=document.createElement('div');
+  wrap.className='yw'+(G.kept[i]?' ywkept':'');wrap.id='yw'+i;
   wrap.style.left=x+'px';wrap.style.top=y+'px';
+  wrap.setAttribute('role','button');wrap.setAttribute('aria-pressed',G.kept[i]);
+  wrap.setAttribute('aria-label',`Dé ${i+1} : ${G.dice[i]}${G.kept[i]?', gardé':''}`);
   wrap.onclick=()=>tk(i);
-
-  const cube=document.createElement('div');
-  cube.className='dcu';cube.id='yd'+i;
-  cube.style.transform=faceCSS(v);
-
-  for(const[face,fv] of Object.entries(FACE_VALS)){
-    const f=document.createElement('div');
-    f.className='dcf '+face;
-    makeDots(f,fv);
-    cube.appendChild(f);
+  if(DICE3D){const S=dieSize($('yfelt').clientWidth);wrap.style.width=wrap.style.height=S+'px';}
+  else{
+    const cube=document.createElement('div');
+    cube.className='dcu';cube.id='yd'+i;cube.style.transform=faceCSS(G.dice[i]);
+    for(const[face,fv]of Object.entries(FACE_VALS)){const f=document.createElement('div');f.className='dcf '+face;makeDots(f,fv);cube.appendChild(f);}
+    wrap.appendChild(cube);
   }
-  wrap.appendChild(cube);
-  if(G.kept[i]){
-    const lck=document.createElement('div');
-    lck.className='ylck';
-    lck.innerHTML='<svg width="12" height="12" viewBox="0 0 12 12"><rect x="1.5" y="5.5" width="9" height="6.5" rx="1.8" fill="#dc2626"/><path d="M3.5 5.5V4A2.5 2.5 0 0 1 8.5 4v1.5" stroke="#b91c1c" stroke-width="2.2" stroke-linecap="round" fill="none"/><circle cx="6" cy="8.8" r="1.3" fill="white"/></svg>';
-    wrap.appendChild(lck);
-  }
+  if(G.kept[i]){const l=document.createElement('div');l.className='ylck';l.innerHTML=LOCK;wrap.appendChild(l);}
   return wrap;
 }
 
 function rdice(){
-  const felt=document.getElementById('yfelt');
+  const felt=$('yfelt');
   felt.querySelectorAll('.yw').forEach(e=>e.remove());
   felt.style.pointerEvents=G?.busy?'none':'';
-  if(G.fresh){document.getElementById('yctr').textContent='';return;}
+  if(G.fresh){$('yctr').textContent='';DICE3D?.clear();return;}
   G.dice.forEach((_,i)=>felt.appendChild(makeCube(i)));
-  document.getElementById('yctr').textContent=(G.phase!=='done')?combo(G.dice):'';
+  DICE3D?.show(G.dice);
+  $('yctr').textContent=G.phase!=='done'?combo(G.dice):'';
 }
-
-function rcard(){
-  if(GAME_MODE==='dlm'){rcardDLM();return;}
-  if(GAME_MODE==='dlm12'){rcardDLM12();return;}
-  const el=document.getElementById('ycard');
-  const vp=VIEW_PLAYER>=0?VIEW_PLAYER:CURRENT_PLAYER;
-  const vPlayer=PLAYERS[vp];
-  const viewing=VIEW_PLAYER>=0&&VIEW_PLAYER!==CURRENT_PLAYER;
-  const sc=vPlayer.scores;
-  const usc=CATS.filter(c=>c.s==='u').reduce((a,c)=>a+(sc[c.id]||0),0);
-  const bon=usc>=63?35:0,tot=Object.values(sc).reduce((a,b)=>a+b,0)+bon;
-  let h='';
-
-  if(NUM_PLAYERS>1){
-    const chips=PLAYERS.map((p,i)=>{
-      const pt=playerTotal(p),done=Object.keys(p.scores).length===13;
-      const active=i===CURRENT_PLAYER,viewed=i===VIEW_PLAYER;
-      const style=viewed?'font-weight:700;color:#2563eb':active?'font-weight:600;color:#BA7517':'color:var(--color-text-tertiary)';
-      const offDot=ONLINE&&ONLINE_SLOTS[i]===false?'<span class="yoffline"></span>':'';
-      return`<span onclick="viewPlayer(${i})" style="cursor:pointer;font-size:10px;padding:2px 4px;border-radius:4px;${style}">${p.name}${offDot}${done?' ✓':''}&nbsp;${pt}</span>`;
-    }).join('<span style="color:var(--color-border-secondary);margin:0 2px">·</span>');
-    const statusTxt=ONLINE&&MY_SLOT>=0&&MY_SLOT!==CURRENT_PLAYER?'⏳ '+G.name+'…':LAST_MSG;
-    h+=`<div style="padding:5px 9px;background:var(--color-background-secondary);border-bottom:.5px solid var(--color-border-tertiary);display:flex;gap:2px;flex-wrap:wrap;align-items:center">${chips}<span id="ymsg" style="margin-left:auto;font-size:10px;color:var(--color-text-secondary);white-space:nowrap;font-style:italic">${statusTxt}</span></div>`;
-  }
-  if(viewing){
-    h+=`<div style="padding:3px 9px;background:#eff6ff;border-bottom:.5px solid #bfdbfe;font-size:10px;color:#2563eb;display:flex;justify-content:space-between;align-items:center"><span>👁 Table de ${vPlayer.name}</span><span onclick="viewPlayer(${VIEW_PLAYER})" style="cursor:pointer;font-size:14px;color:#94a3b8">×</span></div>`;
-  }
-
-  h+=`<div style="background:var(--color-background-secondary);padding:4px 9px;font-size:10px;font-weight:500;color:var(--color-text-secondary);letter-spacing:1px;border-bottom:.5px solid var(--color-border-tertiary)">SECTION HAUTE</div>`;
-  CATS.filter(c=>c.s==='u').forEach(cat=>{
-    const fil=cat.id in sc,prev=!fil&&!viewing&&G.phase==='score'?cat.f(G.dice):null;
-    const val=fil?sc[cat.id]:(prev!==null?prev:'');
-    const cls=fil?'ysf'+(sc[cat.id]===0?' ysz':''):(prev!==null?'ysav':'');
-    h+=`<div class="ysr ${cls}" data-sid="${cat.id}" ${!viewing?`onclick="yscore('${cat.id}')"`:''}><span>${cat.n}</span><span class="ysv">${val}</span></div>`;
-  });
-  h+=`<div style="display:flex;justify-content:space-between;padding:3px 9px;font-size:10px;color:var(--color-text-secondary);border-bottom:.5px solid var(--color-border-tertiary)"><span>Bonus (≥63)</span><span style="color:${bon?'#BA7517':'var(--color-text-tertiary)'};font-weight:${bon?500:400}">${bon?'+35 ✓':usc+'/63'}</span></div>`;
-  h+=`<div style="background:var(--color-background-secondary);padding:4px 9px;font-size:10px;font-weight:500;color:var(--color-text-secondary);letter-spacing:1px;border-bottom:.5px solid var(--color-border-tertiary)">SECTION BASSE</div>`;
-  CATS.filter(c=>c.s==='l').forEach(cat=>{
-    const fil=cat.id in sc,prev=!fil&&!viewing&&G.phase==='score'?cat.f(G.dice):null;
-    const val=fil?sc[cat.id]:(prev!==null?prev:'');
-    const cls=fil?'ysf'+(sc[cat.id]===0?' ysz':''):(prev!==null?'ysav':'');
-    h+=`<div class="ysr ysr-l ${cls}" data-sid="${cat.id}" ${!viewing?`onclick="yscore('${cat.id}')"`:''}><span>${cat.n}</span><span class="ysv">${val}</span></div>`;
-  });
-  h+=`<div style="display:flex;justify-content:space-between;padding:5px 9px;font-size:12px;font-weight:500;color:var(--color-text-primary);background:var(--color-background-secondary)"><span>TOTAL</span><span style="color:#BA7517">${tot}</span></div>`;
-  el.innerHTML=h;
-}
-
 function tk(i){if(ONLINE&&MY_SLOT!==CURRENT_PLAYER)return;if(G.phase!=='roll'||G.fresh||G.rollsLeft<=0||G.busy)return;G.kept[i]=!G.kept[i];rdice()}
 
-// ── Animation 3D linéaire (droite → gauche) ──
 async function throwDice(ids){
-  let maxEnd=0;
-  const cubeAnims=[];
-  // Trier par slot décroissant : le dé le plus à droite arrive en premier
-  const sorted=[...ids].sort((a,b)=>b-a);
-  sorted.forEach((i,idx)=>{
-    const{x:fx}=slotPos(i);
-    const wrapEl=document.getElementById('yw'+i);
-    const cubeEl=document.getElementById('yd'+i);
-    const dx=STRIP_W+DSIZE+8-fx; // offset depuis slot jusqu'au bord droit
-    const dur=300+idx*55;
-    const delay=idx*65;
-
-    wrapEl.animate([
-      {transform:`translateX(${dx}px)`,opacity:0},
-      {transform:`translateX(${dx*.15}px)`,opacity:1,offset:.35},
-      {transform:`translateX(-3px)`,offset:.90},
-      {transform:`translateX(0)`,opacity:1}
-    ],{duration:dur,delay,easing:'ease-out',fill:'backwards'});
-
-    const[ex,ey]=FACE_XY[G.dice[i]];
-    const finalT=`rotateX(${ex}deg) rotateY(${ey}deg)`;
-    const anim=cubeEl.animate([
-      {transform:'rotateX(0deg) rotateY(0deg)'},
-      {transform:`rotateX(${720+ex}deg) rotateY(${720+ey}deg)`,offset:.65},
-      {transform:finalT}
-    ],{duration:dur,delay,easing:'ease-out',fill:'both'});
-    cubeAnims.push({el:cubeEl,anim,finalT});
-    maxEnd=Math.max(maxEnd,delay+dur);
+  const me=G,ctr=$('yctr');
+  ctr.classList.add('cache');
+  if(DICE3D)await DICE3D.roll(ids,[...G.dice]);
+  else await throwCSS(ids);
+  ctr.classList.remove('cache');
+  if(G===me&&!G.fresh&&cv(G.dice)[0]===5){
+    const r=$('yfelt').getBoundingClientRect();
+    if(r.width)sparks(r.left+r.width/2,r.top,46);
+  }
+}
+async function throwCSS(ids){
+  const W=$('yfelt').clientWidth,anims=[];let end=0;
+  [...ids].sort((a,b)=>b-a).forEach((i,k)=>{
+    const dx=W+44-slotPos(i).x,dur=300+k*55,delay=k*65,[ex,ey]=FACE_XY[G.dice[i]],el=$('yd'+i),fin=`rotateX(${ex}deg) rotateY(${ey}deg)`;
+    $('yw'+i).animate([{transform:`translateX(${dx}px)`,opacity:0},{transform:`translateX(${dx*.15}px)`,opacity:1,offset:.35},{transform:'translateX(0)'}],{duration:dur,delay,easing:'ease-out',fill:'backwards'});
+    anims.push([el,fin,el.animate([{transform:'rotateX(0) rotateY(0)'},{transform:`rotateX(${720+ex}deg) rotateY(${720+ey}deg)`,offset:.65},{transform:fin}],{duration:dur,delay,easing:'ease-out',fill:'both'})]);
+    end=Math.max(end,delay+dur);
   });
-  await sl(maxEnd+50);
-  cubeAnims.forEach(({el,anim,finalT})=>{el.style.transform=finalT;anim.cancel()});
+  await sl(end+50);
+  anims.forEach(([el,fin,a])=>{el.style.transform=fin;a.cancel();});
+}
+
+/* Éclats pour un Yams ou une victoire */
+function sparks(x,y,n){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const cols=['#f5b638','#ffe08a','#2b5cff','#ff3b3b','#ffffff'];
+  for(let i=0;i<n;i++){
+    const e=document.createElement('i'),a=-Math.PI/2+(Math.random()-.5)*2.4,d=90+Math.random()*190;
+    e.className='eclat';e.style.left=x+'px';e.style.top=y+'px';e.style.background=cols[i%cols.length];
+    document.body.appendChild(e);
+    const px=Math.cos(a)*d,py=Math.sin(a)*d,r=Math.random()*900-450;
+    e.animate([{transform:'translate(0,0) scale(.4)'},{transform:`translate(${px}px,${py}px) rotate(${r}deg)`,opacity:1,offset:.4,easing:'ease-in'},{transform:`translate(${px*1.3}px,${py+260}px) rotate(${r*2}deg)`,opacity:0}],{duration:1100+Math.random()*600,easing:'cubic-bezier(.1,.7,.3,1)'}).onfinish=()=>e.remove();
+  }
 }
 
 // ── Logique de jeu ──
@@ -1059,7 +789,6 @@ function setBusy(val){
   const rb=document.getElementById('yrb');if(rb)rb.disabled=val;
   const fl=document.getElementById('yfelt');if(fl)fl.style.pointerEvents=val?'none':'';
 }
-
 async function yRoll(){
   if(ONLINE&&MY_SLOT!==CURRENT_PLAYER)return;
   clearPending();
@@ -1091,7 +820,6 @@ async function yRoll(){
   if(ONLINE)netPush();
   setBusy(false);
 }
-
 function aiSug(d,sc){
   const c=cm(d),mx=Math.max(...Object.values(c)),vs=Object.keys(c).map(Number).sort((a,b)=>b-a);
   if(mx===5)return[true,true,true,true,true];
@@ -1107,192 +835,8 @@ function aiSug(d,sc){
   const k=[false,false,false,false,false];k[d.indexOf(Math.max(...d))]=true;return k;
 }
 
-// ── DLM12 helpers ──
-function d12CanFill(col,ri){
-  if(!G.d12Sheet||G.fresh)return false;
-  const ru=G.rollsUsed;
-  if(col==='e1'&&ru!==1)return false;
-  if(col==='e2'&&ru>2)return false;
-  if(col==='d'&&(ri!==G.d12DI||ri>12))return false;
-  if(col==='u'&&(ri!==G.d12UI||ri<0))return false;
-  return!(D12_ROWS[ri].id in G.d12Sheet[col]);
-}
-function d12Bonus(col,sh){
-  sh=sh||G.d12Sheet;
-  return D12_ROWS.slice(0,6).reduce((a,r)=>a+(sh[col][r.id]!==undefined?sh[col][r.id]:0),0)>=63?30:0;
-}
-function d12Sub(col,sh){
-  sh=sh||G.d12Sheet;
-  return D12_ROWS.reduce((a,r)=>a+(sh[col][r.id]!==undefined?sh[col][r.id]:0),0)+d12Bonus(col,sh);
-}
-function d12PlayerTotal(p){
-  if(!p.d12Sheet)return 0;
-  return D12_COLS.reduce((a,col)=>a+d12Sub(col,p.d12Sheet)*D12_MX[col],0);
-}
-function d12PlayerFilled(p){
-  if(!p.d12Sheet)return 0;
-  return D12_COLS.reduce((a,col)=>a+Object.keys(p.d12Sheet[col]).length,0);
-}
-
-function rcardDLM12(){
-  const el=document.getElementById('ycard');
-  if(!G.d12Sheet){el.innerHTML='';return;}
-  const vp=VIEW_PLAYER>=0?VIEW_PLAYER:CURRENT_PLAYER;
-  const vPlayer=PLAYERS[vp];
-  const s=vPlayer.d12Sheet||{d:{},l:{},u:{},s:{}};
-  const viewing=VIEW_PLAYER>=0&&VIEW_PLAYER!==CURRENT_PLAYER;
-  let h='';
-  if(NUM_PLAYERS>1){
-    const chips=PLAYERS.map((p,i)=>{
-      const tot=d12PlayerTotal(p),done=d12PlayerFilled(p)>=65;
-      const active=i===CURRENT_PLAYER,viewed=i===VIEW_PLAYER;
-      const style=viewed?'font-weight:700;color:#2563eb':active?'font-weight:600;color:#BA7517':'color:var(--color-text-tertiary)';
-      const offDot=ONLINE&&ONLINE_SLOTS[i]===false?'<span class="yoffline"></span>':'';
-      return`<span onclick="viewPlayer(${i})" style="cursor:pointer;font-size:10px;padding:2px 4px;border-radius:4px;${style}">${p.name}${offDot}${done?' ✓':''}&nbsp;${tot}</span>`;
-    }).join('<span style="color:var(--color-border-secondary);margin:0 2px">·</span>');
-    const statusTxt=ONLINE&&MY_SLOT>=0&&MY_SLOT!==CURRENT_PLAYER?'⏳ '+G.name+'…':LAST_MSG;
-    h+=`<div style="padding:5px 9px;background:var(--color-background-secondary);border-bottom:.5px solid var(--color-border-tertiary);display:flex;gap:2px;flex-wrap:wrap;align-items:center">${chips}<span id="ymsg" style="margin-left:auto;font-size:10px;color:var(--color-text-secondary);white-space:nowrap;font-style:italic">${statusTxt}</span></div>`;
-  }
-  if(viewing){
-    h+=`<div style="padding:3px 9px;background:#eff6ff;border-bottom:.5px solid #bfdbfe;font-size:10px;color:#2563eb;display:flex;justify-content:space-between;align-items:center"><span>👁 Table de ${vPlayer.name}</span><span onclick="viewPlayer(${VIEW_PLAYER})" style="cursor:pointer;font-size:14px;color:#94a3b8">×</span></div>`;
-  }
-  h+=`<table class="d12t" style="width:100%">`;
-  h+=`<tr><th class="d12c" style="width:40%">Catégorie</th>`;
-  D12_COLS.forEach(c=>h+=`<th>${D12_CN[c]}</th>`);
-  h+=`</tr>`;
-  const cellHtml=(col,row,ri)=>{
-    const v=s[col][row.id];
-    if(v!==undefined)return`<td class="d12sf" style="${v>0?'background:#30b0ce;color:#fff':''}" data-sid="${row.id}-${col}">${v}</td>`;
-    const isComp=D12_COMP_COLS.has(col)&&NUM_PLAYERS>1;
-    const ref=isComp?D12_REFS[col][row.id]:undefined;
-    if(viewing||!d12CanFill(col,ri)){
-      if(isComp&&ref!==undefined)return`<td style="color:#dc2626;font-weight:800;font-size:14px;opacity:.45" data-sid="${row.id}-${col}">${ref}</td>`;
-      return`<td></td>`;
-    }
-    const pv=row.f(G.dice);
-    if(isComp&&ref!==undefined){
-      if(pv>ref)return`<td class="d12av" style="padding:1px" data-sid="${row.id}-${col}" onclick="yscoreDLM12('${col}','${row.id}',${ri})"><div style="color:#dc2626;font-size:14px;line-height:1.2;font-weight:800">${ref}✗</div><div style="color:#005060;font-weight:800;font-size:14px">${pv}✓</div></td>`;
-      return`<td style="background:#fff5f5;color:#dc2626;font-weight:800;font-size:14px" data-sid="${row.id}-${col}">${ref}</td>`;
-    }
-    return`<td class="d12av d12pr" data-sid="${row.id}-${col}" onclick="yscoreDLM12('${col}','${row.id}',${ri})">${pv}</td>`;
-  };
-  for(let ri=0;ri<6;ri++){
-    const row=D12_ROWS[ri];
-    const rowFilled=D12_COLS.every(col=>s[col][row.id]!==undefined);
-    h+=`<tr><td class="d12c"${!rowFilled&&!viewing?' style="font-weight:700"':''}>${row.n}</td>`;
-    D12_COLS.forEach(col=>{h+=cellHtml(col,row,ri);});
-    h+=`</tr>`;
-  }
-  h+=`<tr class="d12bn d12sep"><td class="d12c">Bonus +30</td>`;
-  D12_COLS.forEach(col=>{const b=d12Bonus(col);h+=`<td>${b||''}</td>`;});
-  h+=`</tr>`;
-  for(let ri=6;ri<13;ri++){
-    const row=D12_ROWS[ri];
-    const rowFilled=D12_COLS.every(col=>s[col][row.id]!==undefined);
-    h+=`<tr${ri===6?' class="d12sep"':''}><td class="d12c"${!rowFilled&&!viewing?' style="font-weight:700"':''}>${row.n}</td>`;
-    D12_COLS.forEach(col=>{h+=cellHtml(col,row,ri);});
-    h+=`</tr>`;
-  }
-  h+=`<tr class="d12bn d12sep"><td class="d12c" style="font-weight:700">Sous-total</td>`;
-  D12_COLS.forEach(col=>{const st=d12Sub(col);h+=`<td>${st||''}</td>`;});
-  h+=`</tr>`;
-  h+=`<tr class="d12bn"><td class="d12c">Mult.</td>`;
-  D12_COLS.forEach(col=>h+=`<td>×${D12_MX[col]}</td>`);
-  h+=`</tr>`;
-  h+=`<tr class="d12bn d12sep" style="font-weight:800"><td class="d12c">TOTAL</td>`;
-  D12_COLS.forEach(col=>{const tf=d12Sub(col)*D12_MX[col];h+=`<td style="color:#BA7517">${tf||''}</td>`;});
-  h+=`</tr></table>`;
-  const gt=D12_COLS.reduce((a,col)=>a+d12Sub(col)*D12_MX[col],0);
-  h+=`<div style="padding:5px 8px;font-size:10px;font-weight:700;display:flex;justify-content:space-between;border-top:1px solid #eee"><span>GRAND TOTAL</span><span style="color:#BA7517">${gt||''}</span></div>`;
-  el.innerHTML=h;
-}
-
-async function yscoreDLM12(col,catId,ri){
-  if(ONLINE&&MY_SLOT!==CURRENT_PLAYER)return;
-  const key=catId+'-'+col;
-  if(PENDING_SCORE&&PENDING_SCORE.key===key){clearPending();return;}
-  if(!G.d12Sheet||G.fresh||G.busy)return;
-  if(!d12CanFill(col,ri))return;
-  const score=D12_ROWS[ri].f(G.dice);
-  if(NUM_PLAYERS>1&&D12_COMP_COLS.has(col)){
-    const ref=D12_REFS[col][catId];
-    if(ref!==undefined&&score<=ref){msg('Il faut battre le score adverse (>'+ref+') pour cette case.');return;}
-  }
-  setPending(key,()=>_commitDLM12(col,catId,ri,score));
-}
-async function _commitDLM12(col,catId,ri,score){
-  if(NUM_PLAYERS>1&&D12_COMP_COLS.has(col)){
-    const ref=D12_REFS[col][catId];
-    if(ref===undefined||score>ref)D12_REFS[col][catId]=score;
-  }
-  G.d12Sheet[col][catId]=score;
-  if(col==='d')G.d12DI++;
-  if(col==='u')G.d12UI--;
-  if(catId==='dm'||catId==='dp'){
-    const m=G.d12Sheet[col]['dm'],p=G.d12Sheet[col]['dp'];
-    if(m!==undefined&&p!==undefined&&m>=p){
-      G.d12Sheet[col]['dm']=0;G.d12Sheet[col]['dp']=0;
-      msg('Case − ≥ case + : les deux cases valent 0 point.');
-    }
-  }
-  G.busy=true;
-  rcard();
-  flashScoreCell(col,catId);
-  if(PLAYERS.every(p=>d12PlayerFilled(p)>=65)){if(ONLINE)netPush('ended');endGameDLM12();return;}
-  if(NUM_PLAYERS>1){
-    if(ONLINE){LAST_SCORE={col,catId,playerIdx:CURRENT_PLAYER};netPush();LAST_SCORE=null;}
-    await sl(2000);
-  }
-  CURRENT_PLAYER=(CURRENT_PLAYER+1)%NUM_PLAYERS;
-  G=PLAYERS[CURRENT_PLAYER];
-  G.dice=[1,1,1,1,1];G.kept=[false,false,false,false,false];
-  G.rollsLeft=3;G.rollsUsed=0;G.phase='roll';G.fresh=true;G.busy=false;
-  VIEW_PLAYER=-1;rdice();rcard();uctrl();updTi();
-  if(ONLINE)netPush();
-  msg((NUM_PLAYERS>1?G.name+' — ':'')+'Lancez les dés !');
-}
-
-function endGameDLM12(){
-  showEndScreen(PLAYERS.map(p=>({name:p.name,tot:d12PlayerTotal(p)})).sort((a,b)=>b.tot-a.tot));
-}
-
-function showRules(){document.getElementById('yrmod').classList.add('vis');}
-function hideRules(){document.getElementById('yrmod').classList.remove('vis');}
-
-async function yscore(id){
-  if(ONLINE&&MY_SLOT!==CURRENT_PLAYER)return;
-  if(PENDING_SCORE&&PENDING_SCORE.key===id){clearPending();return;}
-  if(G.phase!=='score'||id in G.scores)return;
-  const cat=CATS.find(c=>c.id===id);if(!cat)return;
-  const scoreVal=cat.f(G.dice);
-  setPending(id,()=>_commitStd(id,scoreVal));
-}
-async function _commitStd(id,scoreVal){
-  G.scores[id]=scoreVal;
-  G.phase='scored';
-  rcard();uctrl();
-  flashScoreCell(null,id);
-  if(PLAYERS.every(p=>Object.keys(p.scores).length===13)){if(ONLINE)netPush('ended');endGame();return;}
-  if(NUM_PLAYERS>1){
-    if(ONLINE){LAST_SCORE={col:null,catId:id,playerIdx:CURRENT_PLAYER};netPush();LAST_SCORE=null;}
-    await sl(2000);
-  }
-  CURRENT_PLAYER=(CURRENT_PLAYER+1)%NUM_PLAYERS;
-  G=PLAYERS[CURRENT_PLAYER];
-  G.dice=[1,1,1,1,1];G.kept=[false,false,false,false,false];
-  G.rollsLeft=3;G.rollsUsed=0;G.phase='roll';G.fresh=true;G.busy=false;
-  VIEW_PLAYER=-1;rdice();rcard();uctrl();updTi();
-  if(ONLINE)netPush();
-  msg((NUM_PLAYERS>1?G.name+' — ':'')+'Tour '+playerTurn()+'/13 — Lancez les dés !');
-}
-
-function endGame(){
-  showEndScreen(PLAYERS.map(p=>({name:p.name,tot:playerTotal(p)})).sort((a,b)=>b.tot-a.tot));
-}
-
 function yNew(force){
-  const inGame=document.getElementById('ygame')?.style.display!=='none';
-  if(inGame&&!force&&!confirm('Quitter la partie en cours ?'))return;
+  if($('ygame').style.display!=='none'&&!force&&!confirm('Quitter la partie en cours ?'))return;
   if(ONLINE&&FBDB&&ROOM_CODE){
     try{FBDB.ref('rooms/'+ROOM_CODE+'/state').off();}catch(e){}
     try{FBDB.ref('rooms/'+ROOM_CODE+'/chat').off();}catch(e){}
@@ -1300,25 +844,17 @@ function yNew(force){
   clearPending();
   ONLINE=false;MY_SLOT=-1;NET_SEQ=-1;ROOM_CODE=null;SPECTATING=false;
   CHAT_LISTENING=false;PRESENCE_WATCHING=false;ONLINE_SLOTS={};CHAT_UNREAD=false;
-  const ca=document.getElementById('ychatarea');if(ca)ca.style.display='none';
-  const sb=document.getElementById('yspectbadge');if(sb)sb.style.display='none';
-  document.getElementById('ynetw').style.display='none';
-  document.getElementById('ylobby').style.display='none';
-  document.getElementById('ystep_net').style.display='none';
-  document.getElementById('ystep_spectate').style.display='none';
-  document.getElementById('ygame').style.display='none';
-  document.getElementById('yend').style.display='none';
-  document.getElementById('ystep2').style.display='none';
-  document.getElementById('ystep1').style.display='none';
-  document.getElementById('ystep0').style.display='';
-  document.getElementById('ystart').style.display='';
+  ['ychatarea','yspectbadge','ygame','yend','ycount'].forEach(id=>show(id,false));
+  hideSkinPicker();
+  showStep('yhome');show('ystart',true);
 }
+function endNew(){const c=COUNT_OPEN;COUNT_OPEN=false;yNew(true);showTab(c?'cpt':'jeu');}
 
 function uctrl(){
-  const btn=document.getElementById('yrb'),rl=document.getElementById('yrlc');
-  if(SPECTATING){btn.disabled=true;rl.textContent='';return;}
-  if(G.phase==='score'||G.phase==='done'||G.phase==='scored'){btn.disabled=true;rl.textContent='Choisissez une case !'}
-  else{btn.disabled=false;rl.textContent=G.rollsLeft===1?'Dernier lancer !':G.rollsLeft+' lancers restants'}
+  const btn=$('yrb'),rl=$('yrlc'),over=G.phase!=='roll';
+  btn.disabled=SPECTATING||over;
+  rl.textContent=SPECTATING?'':over?'Choisissez une case':G.rollsLeft===1?'Dernier lancer':G.rollsLeft+' lancers restants';
+  document.querySelectorAll('#ypips i').forEach((e,i)=>e.classList.toggle('on',i<G.rollsLeft));
 }
 
 function flashScoreCell(col,catId){
@@ -1327,18 +863,117 @@ function flashScoreCell(col,catId){
   if(!el)return;
   el.classList.remove('yflash');void el.offsetWidth;el.classList.add('yflash');
 }
-function msg(t){LAST_MSG=t;const el=document.getElementById('ymsg')||document.getElementById('ymsg_s');if(el)el.textContent=t;}
+function msg(t){LAST_MSG=t;$('ymsg').textContent=t;}
 function sl(ms){return new Promise(r=>setTimeout(r,ms))}
 
-// Mise à l'échelle desktop uniquement (écrans sans touch)
-function scaleGame(){
-  const el=document.getElementById('yg');
-  if(!window.matchMedia('(pointer:fine)').matches){el.style.zoom='';return;}
-  el.style.zoom=Math.min(1,window.innerWidth/420)*0.97;
+// ─── TABLEAU DE COMPTAGE (vrais dés) ───
+const CPT_KEY='yams_comptage',CPT_NAMES='yams_comptage_noms',CPT_MAX=8;
+let COUNT=null,COUNT_OPEN=false,PICK=null,CPT_TIMER=null;
+function store(k,v){try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
+function load(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}}
+
+function countHome(){
+  const c=load(CPT_KEY);
+  show('yreprise',!!c);
+  $('ycptnew').className=c?'bs':'bp';
+  if(c)$('yreprisetxt').textContent='Feuille en cours : '+c.players.map(p=>p.name).join(', ');
+  if(!$('ycptnoms').children.length)(load(CPT_NAMES)||['','']).forEach(n=>countAddName(n));
 }
-window.addEventListener('resize',scaleGame);
-scaleGame();
-document.getElementById('yjsok').textContent='JS ✓';
+function countAddName(v){
+  const box=$('ycptnoms'),n=box.children.length;
+  if(n>=CPT_MAX)return;
+  const d=document.createElement('div');
+  d.className='ligne-nom';
+  d.innerHTML=`<input class="yninput" type="text" maxlength="14" placeholder="Prénom"><button class="bi" onclick="countDelName(this)" aria-label="Retirer ce joueur">✕</button>`;
+  d.firstChild.value=typeof v==='string'?v:'';
+  box.appendChild(d);
+  show('ycptadd',n+1<CPT_MAX);
+}
+function countDelName(b){
+  if($('ycptnoms').children.length>1)b.parentNode.remove();else b.previousSibling.value='';
+  show('ycptadd',true);
+}
+function countStart(){
+  const old=load(CPT_KEY);
+  if(old&&old.players.some(p=>dlmPlayerFilled(p)&&dlmPlayerFilled(p)<DLM_CASES)&&!confirm('Une feuille est déjà en cours. La remplacer par une nouvelle ?'))return;
+  const names=[...document.querySelectorAll('#ycptnoms input')].map((e,i)=>e.value.trim()||'Joueur '+(i+1));
+  store(CPT_NAMES,names);
+  store(CPT_KEY,{players:names.map(name=>({name,dlmSheet:newSheet()})),cur:0});
+  countResume();
+}
+function countResume(){
+  COUNT=load(CPT_KEY);if(!COUNT)return;
+  COUNT_OPEN=true;
+  show('ystart',false);show('yend',false);show('ycount',true);
+  rcount();
+}
+function countClose(){clearTimeout(CPT_TIMER);COUNT_OPEN=false;show('ycount',false);show('ystart',true);showStep('yhome');showTab('cpt');}
+function countView(i){clearTimeout(CPT_TIMER);COUNT.cur=i;store(CPT_KEY,COUNT);rcount();}
+
+/* Colonne ↓ : première case vide en partant du haut ; colonne ↑ : en partant du bas */
+function countOpen(s,col,ri){
+  if(col==='l'||col==='s')return true;
+  const order=DLM_ROWS.map((_,i)=>i);if(col==='u')order.reverse();
+  return order.find(i=>s[col][DLM_ROWS[i].id]===undefined)===ri;
+}
+function rcount(flash){
+  const p=COUNT.players[COUNT.cur],s=p.dlmSheet,el=$('ycountcard');
+  let h='';
+  if(COUNT.players.length>1)h+=`<div class="joueurs">${COUNT.players.map((q,i)=>`<button class="${i===COUNT.cur?'actif':''}" onclick="countView(${i})">${esc(q.name)}${dlmPlayerFilled(q)>=DLM_CASES?' ✓':''}<b>${dlmPlayerTotal(q)}</b></button>`).join('')}</div>`;
+  h+=sheetHTML(s,(col,row,ri,x)=>{
+    const v=s[col][row.id],a=`data-cid="${row.id}-${col}" onclick="pickOpen('${col}',${ri})"`;
+    if(v!==undefined)return`<td class="${filledCls(v)} modif${x}" ${a}>${v}</td>`;
+    if(!countOpen(s,col,ri))return`<td class="${x}"></td>`;
+    return`<td class="${col==='d'||col==='u'?'dispo':'libre'}${x}" ${a}></td>`;
+  });
+  el.innerHTML=h;scrollChip(el);
+  $('ycountmsg').textContent=`${COUNT.players.length>1?p.name+' : ':''}${dlmPlayerTotal(p)} points, ${dlmPlayerFilled(p)}/${DLM_CASES} cases`;
+  if(flash)el.querySelector(`[data-cid="${flash}"]`)?.classList.add('yflash');
+}
+
+/* Valeurs possibles pour chaque ligne : on choisit, on ne tape rien */
+function pickValues(ri){
+  const id=DLM_ROWS[ri].id,range=(a,b)=>Array.from({length:b-a+1},(_,i)=>({v:a+i}));
+  if(ri<6)return{n:3,help:'Total des dés de cette valeur',vals:[1,2,3,4,5].map(k=>({v:k*(ri+1),t:k+(k>1?' dés':' dé')}))};
+  if(id==='yam')return{n:3,help:'50 + le total des 5 dés',vals:[1,2,3,4,5,6].map(k=>({v:50+k*5,t:'Yams de '+k}))};
+  if(id==='ful')return{n:1,help:'Full réussi ou case barrée',vals:[{v:25,t:'Réussi'}]};
+  if(id==='pst')return{n:1,help:'4 dés qui se suivent',vals:[{v:30,t:'Réussie'}]};
+  if(id==='gst')return{n:1,help:'5 dés qui se suivent',vals:[{v:40,t:'Réussie'}]};
+  if(id==='car')return{n:1,help:'4 dés identiques',vals:[{v:40,t:'Réussi'}]};
+  return{n:6,help:'Total des 5 dés',vals:range(5,30)};
+}
+function pickOpen(col,ri){
+  clearTimeout(CPT_TIMER);
+  const p=COUNT.players[COUNT.cur],row=DLM_ROWS[ri],cur=p.dlmSheet[col][row.id],o=pickValues(ri);
+  PICK={col,ri};
+  const btn=(v,t,c)=>`<button class="${c||''}${v===cur?' sel':''}" onclick="pickSet(${v})">${v}${t?`<small>${t}</small>`:''}</button>`;
+  $('ysaisiebox').innerHTML=`<h2>${row.n}, colonne ${DLM_CN[col]}</h2><p>${COUNT.players.length>1?esc(p.name)+'. ':''}${o.help}</p>
+    <div class="choix" style="--n:${o.n}">${o.vals.map(x=>btn(x.v,x.t)).join('')}${row.id==='cha'?'':btn(0,o.n===6?'':'Barrer','non')}</div>
+    <div class="bas">${cur!==undefined?'<button class="eff" onclick="pickSet(null)">Effacer la case</button>':''}<button onclick="pickClose()">Annuler</button></div>`;
+  $('ysaisie').classList.add('vis');
+}
+function pickClose(){PICK=null;$('ysaisie').classList.remove('vis');}
+function pickSet(v){
+  if(!PICK)return;
+  const{col,ri}=PICK,i=COUNT.cur,sh=COUNT.players[i].dlmSheet[col],id=DLM_ROWS[ri].id,isNew=sh[id]===undefined;
+  if(v===null)delete sh[id];else sh[id]=v;
+  pickClose();
+  if(!store(CPT_KEY,COUNT))alert('Attention : ce téléphone refuse l\'enregistrement, gardez la page ouverte.');
+  rcount(v===null?null:id+'-'+col);
+  if(COUNT.players.every(p=>dlmPlayerFilled(p)>=DLM_CASES)){CPT_TIMER=setTimeout(countFinish,900);return;}
+  /* Nouvelle case remplie : au joueur suivant. Une correction reste sur la même feuille. */
+  if(v!==null&&isNew&&COUNT.players.length>1)CPT_TIMER=setTimeout(()=>{
+    let n=i;do{n=(n+1)%COUNT.players.length;}while(n!==i&&dlmPlayerFilled(COUNT.players[n])>=DLM_CASES);
+    countView(n);
+  },1100);
+}
+function countFinish(){
+  clearTimeout(CPT_TIMER);
+  const done=COUNT.players.every(p=>dlmPlayerFilled(p)>=DLM_CASES),sorted=COUNT.players.map(p=>({name:p.name,tot:dlmPlayerTotal(p)})).sort((a,b)=>b.tot-a.tot);
+  showEndScreen(sorted,!done);
+  if(!done)$('yranks').innerHTML=`<p class="lib">Classement provisoire</p>${sorted.map((p,i)=>`<div class="rang"><span style="width:28px;text-align:center">${i+1}.</span><span>${esc(p.name)}</span><b>${p.tot}</b></div>`).join('')}`;
+  show('yendback',true);
+}
 
 // ─── MULTIJOUEUR EN LIGNE ───
 let ONLINE=false,MY_SLOT=-1,NET_SEQ=-1,ROOM_CODE=null,FBDB=null,SPECTATING=false;
@@ -1358,7 +993,7 @@ function setPending(key,commitFn){
   PENDING_SCORE={key};
   const el=document.querySelector(`[data-sid="${key}"]`);
   if(el)el.classList.add('ypending');
-  msg('⏳ Recliquez pour annuler (2s)');
+  msg('Touchez encore la case pour annuler');
   PENDING_TIMER=setTimeout(()=>{
     const pe=document.querySelector(`[data-sid="${key}"]`);
     if(pe)pe.classList.remove('ypending');
@@ -1377,45 +1012,30 @@ const FB_CFG={
 };
 try{firebase.initializeApp(FB_CFG);FBDB=firebase.database();}catch(e){console.warn('Firebase',e);}
 
+
+
 const NET_WORDS=['ROSE','BLEU','LUNE','FEUX','VENT','BOIS','CHAT','POIS','DAME','TOUR'];
 function genCode(){return NET_WORDS[Math.floor(Math.random()*NET_WORDS.length)]+'-'+(10+Math.floor(Math.random()*90));}
-
-function showNetStep(){
-  document.getElementById('ystep1').style.display='none';
-  document.getElementById('ystep_net').style.display='';
-}
-function netMsg(t,err){
-  const el=document.getElementById('ynetmsg');
-  if(el){el.textContent=t;el.style.color=err?'var(--color-text-danger)':'var(--color-text-secondary)';}
-}
+const OLD_MODE='Cette partie utilise un mode qui n\'existe plus. Créez une nouvelle partie.';
+function note(id,t,err){const e=$(id);e.textContent=t;e.classList.toggle('err',!!err);}
+const netMsg=(t,err)=>note('ynetmsg',t,err),spectMsg=(t,err)=>note('yspectmsg',t,err);
 
 function normDlmSheet(sh){
   if(!sh)return{d:{},l:{},u:{},s:{}};
   return{d:sh.d||{},l:sh.l||{},u:sh.u||{},s:sh.s||{}};
 }
-function normD12Sheet(sh){
-  if(!sh)return{d:{},l:{},u:{},e1:{},e2:{}};
-  return{d:sh.d||{},l:sh.l||{},u:sh.u||{},e1:sh.e1||{},e2:sh.e2||{}};
-}
-function normD12Refs(r){
-  if(!r)return{d:{},l:{},u:{},e1:{},e2:{}};
-  return{d:r.d||{},l:r.l||{},u:r.u||{},e1:r.e1||{},e2:r.e2||{}};
-}
 
 function netSerialize(phase){
   return{
     seq:NET_SEQ,phase:phase||'playing',mode:GAME_MODE,cp:CURRENT_PLAYER,lastScore:LAST_SCORE||null,
-    d12Refs:D12_REFS,
     players:PLAYERS.map(p=>({
       name:p.name,dice:p.dice,kept:p.kept,
       rollsLeft:p.rollsLeft,rollsUsed:p.rollsUsed||0,
       phase:p.phase,fresh:p.fresh,scores:p.scores||{},
-      dlmSheet:p.dlmSheet||null,dlmDI:p.dlmDI||0,dlmUI:p.dlmUI!==undefined?p.dlmUI:13,
-      d12Sheet:p.d12Sheet||null,d12DI:p.d12DI||0,d12UI:p.d12UI!==undefined?p.d12UI:12
+      dlmSheet:p.dlmSheet||null,dlmDI:p.dlmDI||0,dlmUI:p.dlmUI!==undefined?p.dlmUI:13
     }))
   };
 }
-
 function netPush(phase){
   if(!FBDB||!ROOM_CODE)return;
   NET_SEQ++;
@@ -1425,57 +1045,36 @@ function netPush(phase){
 function applyNetState(data){
   if(!data)return;
   if(data.seq!==undefined&&data.seq<=NET_SEQ)return;
-  // Snapshot état avant mise à jour pour détecter un lancer distant
-  const prevCP=CURRENT_PLAYER;
-  const prevRollsLeft=G?G.rollsLeft:3;
-  const prevFresh=G?G.fresh:true;
+  // État avant mise à jour, pour détecter un lancer distant
+  const prevCP=CURRENT_PLAYER,prevRollsLeft=G?G.rollsLeft:3,prevFresh=G?G.fresh:true;
   const wasMyTurn=MY_SLOT>=0&&MY_SLOT===prevCP;
   NET_SEQ=data.seq!==undefined?data.seq:NET_SEQ;
-  GAME_MODE=data.mode||GAME_MODE;
   PLAYERS=data.players.map((pd,i)=>{
     const p=mkPlayer(i+1);
     p.name=pd.name;p.dice=pd.dice||[1,1,1,1,1];p.kept=pd.kept||[false,false,false,false,false];
     p.rollsLeft=pd.rollsLeft!==undefined?pd.rollsLeft:3;p.rollsUsed=pd.rollsUsed||0;
     p.phase=pd.phase||'roll';p.fresh=pd.fresh!==undefined?pd.fresh:true;
     p.scores=pd.scores||{};
-    p.dlmSheet=GAME_MODE==='dlm'?normDlmSheet(pd.dlmSheet):null;
+    p.dlmSheet=normDlmSheet(pd.dlmSheet);
     p.dlmDI=pd.dlmDI||0;p.dlmUI=pd.dlmUI!==undefined?pd.dlmUI:13;
-    p.d12Sheet=GAME_MODE==='dlm12'?normD12Sheet(pd.d12Sheet):null;
-    p.d12DI=pd.d12DI||0;p.d12UI=pd.d12UI!==undefined?pd.d12UI:12;
     return p;
   });
   NUM_PLAYERS=PLAYERS.length;CURRENT_PLAYER=data.cp||0;G=PLAYERS[CURRENT_PLAYER];
-  if(data.d12Refs)D12_REFS=normD12Refs(data.d12Refs);
-  document.getElementById('ylobby').style.display='none';
-  document.getElementById('ystart').style.display='none';
-  if(GAME_MODE==='dlm'){document.getElementById('yrbtn').style.display='none';}
-  else if(GAME_MODE==='dlm12'){document.getElementById('yrbtn').style.display='';}
-  else{document.getElementById('yrbtn').style.display='none';}
-  document.getElementById('ygame').style.display='';
-  const _gc2=document.getElementById('ygamecode');if(_gc2)_gc2.textContent=ROOM_CODE?'('+ROOM_CODE+')':'';
+  openGame();
   chatListen();
-  rdice();rcard();uctrl();updTi();
-  // Flash sur la case scorée par un autre joueur
-  if(data.lastScore&&MY_SLOT!==data.lastScore.playerIdx){
-    setTimeout(()=>flashScoreCell(data.lastScore.col,data.lastScore.catId),40);
-  }
-  // Animer le lancer d'un autre joueur
-  const samePlayer=CURRENT_PLAYER===prevCP;
-  const rollHappened=samePlayer&&!wasMyTurn&&((prevFresh&&!G.fresh)||(G.rollsLeft<prevRollsLeft));
-  if(rollHappened){
-    const rolledIds=G.kept.map((k,i)=>k?-1:i).filter(i=>i>=0);
-    if(rolledIds.length)throwDice(rolledIds);
+  // Case remplie par un autre joueur
+  if(data.lastScore&&MY_SLOT!==data.lastScore.playerIdx)setTimeout(()=>flashScoreCell(data.lastScore.col,data.lastScore.catId),40);
+  // Lancer d'un autre joueur
+  if(CURRENT_PLAYER===prevCP&&!wasMyTurn&&((prevFresh&&!G.fresh)||G.rollsLeft<prevRollsLeft)){
+    const ids=G.kept.map((k,i)=>k?-1:i).filter(i=>i>=0);
+    if(ids.length)throwDice(ids);
   }
   if(data.phase==='ended')return;
-  const myTurn=!SPECTATING&&(MY_SLOT<0||MY_SLOT===CURRENT_PLAYER);
-  if(!myTurn){
-    document.getElementById('yrb').disabled=true;
+  if(SPECTATING||(MY_SLOT>=0&&MY_SLOT!==CURRENT_PLAYER)){
+    $('yrb').disabled=true;$('yrlc').textContent='Tour de '+G.name;
     msg('');
-  }else{
-    msg((NUM_PLAYERS>1?G.name+' — ':'')+(G.fresh?'Lancez les dés !':G.phase==='score'?'Choisissez une case !':'Relancez ou choisissez !'));
-  }
+  }else msg((NUM_PLAYERS>1?G.name+' — ':'')+(G.fresh?'Lancez les dés !':G.phase==='score'?'Choisissez une case !':'Relancez ou choisissez !'));
 }
-
 function netWatchState(ref){
   ref.on('value',snap=>{if(snap.val())applyNetState(snap.val());});
 }
@@ -1491,7 +1090,6 @@ async function netCreate(){
   showLobby(code,true);
   ref.child('slots').on('value',s=>updateLobbyList(s.val()));
 }
-
 async function netJoin(){
   if(!FBDB){netMsg('Connexion Firebase indisponible.',true);return;}
   const name=(document.getElementById('ynetname').value.trim()||'Joueur').slice(0,14);
@@ -1501,8 +1099,8 @@ async function netJoin(){
   const ref=FBDB.ref('rooms/'+code);
   const snap=await ref.once('value');
   if(!snap.val()){netMsg('Code introuvable : '+code,true);return;}
-  if(snap.val().status!=='lobby'){showReconnect(code,snap.val().slots||{},snap.val().mode);return;}
-  GAME_MODE=snap.val().mode;
+  if(snap.val().mode!==GAME_MODE){netMsg(OLD_MODE,true);return;}
+  if(snap.val().status!=='lobby'){showReconnect(code,snap.val().slots||{});return;}
   const slots=snap.val().slots||{};
   const myIdx=Object.keys(slots).length;
   if(myIdx>=10){netMsg('La partie est complète (10 joueurs max).',true);return;}
@@ -1517,7 +1115,6 @@ async function netJoin(){
     }
   });
 }
-
 async function netSpectate(){
   if(!FBDB){spectMsg('Firebase indisponible.',true);return;}
   const code=(document.getElementById('yspectcode').value.trim().toUpperCase());
@@ -1527,7 +1124,7 @@ async function netSpectate(){
   const snap=await ref.once('value');
   const data=snap.val();
   if(!data){spectMsg('Code introuvable : '+code,true);return;}
-  GAME_MODE=data.mode||'standard';
+  if(data.mode!==GAME_MODE){spectMsg(OLD_MODE,true);return;}
   ROOM_CODE=code;ONLINE=true;SPECTATING=true;MY_SLOT=-1;
   document.getElementById('ystep_spectate').style.display='none';
   document.getElementById('yspectbadge').style.display='';
@@ -1554,22 +1151,12 @@ async function netSpectate(){
     document.getElementById('yspectbadge').style.display='none';
   }
 }
-function spectMsg(t,err){
-  const el=document.getElementById('yspectmsg');
-  if(el){el.textContent=t;el.style.color=err?'var(--color-text-danger)':'var(--color-text-secondary)';}
-}
 
-function showReconnect(code,slots,mode){
-  GAME_MODE=mode||GAME_MODE;
+function showReconnect(code,slots){
   const names=Object.keys(slots).sort().map(k=>({idx:parseInt(k),name:slots[k].name}));
-  const el=document.getElementById('ystep_net');
-  el.style.display='';
-  el.innerHTML=`<div style="text-align:center;padding:24px 16px">
-    <div style="font-size:15px;font-weight:600;margin-bottom:6px;color:var(--color-text-primary)">Rejoindre la partie</div>
-    <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:18px">Code : <strong>${code}</strong> — Qui êtes-vous ?</div>
-    ${names.map(p=>`<button onclick="netReconnect('${code}',${p.idx})" style="display:block;width:100%;margin:6px 0;padding:10px 16px;background:var(--color-background-secondary);border:.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:14px;font-weight:500;cursor:pointer;font-family:var(--font-sans);color:var(--color-text-primary);text-align:left">${p.name}</button>`).join('')}
-    <button onclick="location.reload()" style="margin-top:14px;padding:6px 18px;background:transparent;color:var(--color-text-secondary);border:.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:12px;cursor:pointer;font-family:var(--font-sans)">← Annuler</button>
-  </div>`;
+  $('ystep_net').innerHTML=`<p class="lib">Partie ${esc(code)} : qui êtes-vous ?</p><div class="pile">
+    ${names.map(p=>`<button class="bs" onclick="netReconnect('${esc(code)}',${p.idx})">${esc(p.name)}</button>`).join('')}
+    <button class="bl" onclick="location.reload()">Annuler</button></div>`;
 }
 async function netReconnect(code,slotIdx){
   if(!FBDB)return;
@@ -1580,52 +1167,30 @@ async function netReconnect(code,slotIdx){
   chatListen();
 }
 function showLobby(code,isHost){
-  document.getElementById('ystep_net').style.display='none';
-  document.getElementById('ylobby').style.display='';
-  document.getElementById('ynrcode').textContent=code;
-  document.getElementById('ynrstart').style.display=isHost?'':'none';
-  document.getElementById('ynrwait').style.display=isHost?'none':'';
+  showStep('ylobby');
+  $('ynrcode').textContent=code;
+  show('ynrstart',isHost);show('ynrwait',!isHost);
   netMsg('');
 }
 function updateLobbyList(slots){
   if(!slots)return;
-  const names=Object.keys(slots).sort().map(k=>slots[k].name);
-  document.getElementById('ynrlist').innerHTML=names.map((n,i)=>`<div style="padding:6px 0;font-size:13px;color:var(--color-text-primary)">${n}${i===0?' 👑':''}</div>`).join('');
+  $('ynrlist').innerHTML=Object.keys(slots).sort().map((k,i)=>`<div>${esc(slots[k].name)}${i===0?' 👑':''}</div>`).join('');
 }
-
 async function netStartGame(){
   if(!FBDB||!ROOM_CODE)return;
-  const slotsSnap=await FBDB.ref('rooms/'+ROOM_CODE+'/slots').once('value');
-  const slots=slotsSnap.val()||{};
-  const names=Object.keys(slots).sort().map(k=>slots[k].name);
-  NUM_PLAYERS=names.length;
-  PLAYERS=names.map((n,i)=>({...mkPlayer(i+1),name:n}));
-  if(GAME_MODE==='dlm'){PLAYERS.forEach(p=>{p.dlmSheet={d:{},l:{},u:{},s:{}};p.dlmDI=0;p.dlmUI=13;});}
-  else if(GAME_MODE==='dlm12'){PLAYERS.forEach(p=>{p.d12Sheet={d:{},l:{},u:{},e1:{},e2:{}};p.d12DI=0;p.d12UI=12;});D12_REFS={d:{},l:{},u:{},e1:{},e2:{}};}
-  CURRENT_PLAYER=0;G=PLAYERS[0];NET_SEQ=0;
-  const init=netSerialize('playing');
-  await FBDB.ref('rooms/'+ROOM_CODE).update({status:'playing'});
-  FBDB.ref('rooms/'+ROOM_CODE+'/slots').off();
-  await FBDB.ref('rooms/'+ROOM_CODE+'/state').set(init);
-  netWatchState(FBDB.ref('rooms/'+ROOM_CODE+'/state'));
-  netShowGame();
-}
-
-function netShowGame(){
-  document.getElementById('ylobby').style.display='none';
-  document.getElementById('ystart').style.display='none';
-  if(GAME_MODE==='dlm'){document.getElementById('yrbtn').style.display='none';}
-  else if(GAME_MODE==='dlm12'){document.getElementById('yrbtn').style.display='';}
-  else{document.getElementById('yrbtn').style.display='none';}
-  document.getElementById('ygame').style.display='';
-  document.getElementById('ynetw').style.display='none';
-  rdice();rcard();uctrl();updTi();
+  const room=FBDB.ref('rooms/'+ROOM_CODE),slots=(await room.child('slots').once('value')).val()||{};
+  PLAYERS=Object.keys(slots).sort().map((k,i)=>({...mkPlayer(i+1),name:slots[k].name}));
+  NUM_PLAYERS=PLAYERS.length;CURRENT_PLAYER=0;G=PLAYERS[0];NET_SEQ=0;
+  await room.update({status:'playing'});
+  room.child('slots').off();
+  await room.child('state').set(netSerialize('playing'));
+  netWatchState(room.child('state'));
+  openGame();
   msg((NUM_PLAYERS>1?G.name+' — ':'')+'Lancez les dés !');
   chatListen();
 }
 
-// ── Chat en ligne ──
-// ── Skins des dés ──
+// ── Styles des dés ──
 const DICE_SKINS=[
   {id:'',        n:'Classique',  face:'#ffffff',                                         dot:'#1c1c1c'},
   {id:'bois',    n:'Bois',       face:'linear-gradient(145deg,#d4a06a,#9a6535,#c48a50)', dot:'#3d1f0a'},
@@ -1637,73 +1202,39 @@ const DICE_SKINS=[
   {id:'cristal', n:'Cristal',    face:'linear-gradient(145deg,#e8f4ff,#b0d4f8,#d8ecff)', dot:'#1a5ab8'},
   {id:'emeraude',n:'Émeraude',   face:'linear-gradient(145deg,#27ae60,#0d5c32,#1e8449)', dot:'#ffffff'},
 ];
+
 let CURRENT_SKIN=parseInt(localStorage.getItem('yams_dice_skin')||'0',10);
-if(CURRENT_SKIN>=DICE_SKINS.length)CURRENT_SKIN=0;
+if(!(CURRENT_SKIN>=0&&CURRENT_SKIN<DICE_SKINS.length))CURRENT_SKIN=0;
+const mini=sk=>`<span class="mini" style="background:${sk.face}"><i style="background:${sk.dot}"></i></span>`;
 
 function applySkin(idx){
   DICE_SKINS.forEach(sk=>{if(sk.id)document.body.classList.remove('sk-'+sk.id);});
   CURRENT_SKIN=idx;
   const sk=DICE_SKINS[idx]||DICE_SKINS[0];
   if(sk.id)document.body.classList.add('sk-'+sk.id);
-  localStorage.setItem('yams_dice_skin',String(idx));
-  updSkinBtn();
+  store('yams_dice_skin',idx);
+  $('yskinbtn').innerHTML=mini(sk);
   hideSkinPicker();
-  if(document.getElementById('ygame')?.style.display!=='none')rdice();
+  DICE3D?.skin(sk.id);
 }
-
-function updSkinBtn(){
-  const btn=document.getElementById('yskinbtn');
-  if(!btn)return;
-  const sk=DICE_SKINS[CURRENT_SKIN]||DICE_SKINS[0];
-  // Show a mini-die preview on the button: face bg + a center dot
-  btn.innerHTML=`<div style="width:24px;height:24px;border-radius:4px;background:${sk.face};border:1.5px solid rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;flex-shrink:0"><div style="width:7px;height:7px;border-radius:50%;background:${sk.dot};${sk.id==='neon'?'box-shadow:0 0 5px rgba(0,255,200,.9)':''}${sk.id==='obsi'?'box-shadow:0 0 4px rgba(232,200,90,.7)':''}"></div></div>`;
-}
-
-function openSkinPicker(){
-  const panel=document.getElementById('yskpanel');
-  if(!panel)return;
-  let h='';
-  DICE_SKINS.forEach((sk,i)=>{
-    const sel=i===CURRENT_SKIN;
-    h+=`<div onclick="applySkin(${i})" style="cursor:pointer;border-radius:8px;padding:4px 4px 2px;${sel?'outline:2px solid #BA7517;background:#fef3cd':''}">
-      <div style="width:36px;height:36px;border-radius:6px;background:${sk.face};border:1.5px solid rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;margin-bottom:2px">
-        <div style="width:8px;height:8px;border-radius:50%;background:${sk.dot};${sk.id==='neon'?'box-shadow:0 0 5px rgba(0,255,200,.9)':''}${sk.id==='obsi'?'box-shadow:0 0 4px rgba(232,200,90,.7)':''}"></div>
-      </div>
-      <div style="font-size:7px;text-align:center;color:var(--color-text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:44px">${sk.n}</div>
-    </div>`;
-  });
-  panel.innerHTML=h;
-  panel.style.display='flex';
-}
-
-function hideSkinPicker(){
-  const panel=document.getElementById('yskpanel');
-  if(panel)panel.style.display='none';
-}
-
+function hideSkinPicker(){$('yskpanel').style.display='none';}
 function toggleSkinPicker(){
-  const panel=document.getElementById('yskpanel');
-  if(!panel)return;
-  if(panel.style.display==='none')openSkinPicker();
-  else hideSkinPicker();
+  const p=$('yskpanel');
+  if(p.style.display==='grid'){hideSkinPicker();return;}
+  p.innerHTML=DICE_SKINS.map((sk,i)=>`<button aria-pressed="${i===CURRENT_SKIN}" onclick="applySkin(${i})">${mini(sk)}${sk.n}</button>`).join('');
+  p.style.display='grid';
 }
+document.addEventListener('click',e=>{if(!e.target.closest('#yskinbtn')&&!e.target.closest('#yskpanel'))hideSkinPicker();});
+applySkin(CURRENT_SKIN);
 
 window.addEventListener('beforeunload',e=>{
-  if(document.getElementById('ygame')?.style.display!=='none'){
-    e.preventDefault();e.returnValue='';
-  }
+  if($('ygame').style.display!=='none'){e.preventDefault();e.returnValue='';}
 });
 document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});
-document.addEventListener('click',e=>{
-  if(!e.target.closest('#yskinbtn')&&!e.target.closest('#yskpanel'))hideSkinPicker();
-});
 
-// Apply saved skin on load
-applySkin(CURRENT_SKIN);
-
+// ── Discussion en ligne ──
 let CHAT_LISTENING=false;
-
 function chatSend(){
   if(!FBDB||!ROOM_CODE)return;
   const inp=document.getElementById('ychatin');
@@ -1713,7 +1244,6 @@ function chatSend(){
   const name=SPECTATING?'👁 Spectateur':(MY_SLOT>=0&&PLAYERS[MY_SLOT])?PLAYERS[MY_SLOT].name:'?';
   FBDB.ref('rooms/'+ROOM_CODE+'/chat').push({n:name,t:text,ts:Date.now()});
 }
-
 function updChatBadge(){
   const b=document.getElementById('ychatbadge');
   if(b)b.style.display=CHAT_UNREAD?'':'none';
@@ -1721,7 +1251,6 @@ function updChatBadge(){
 function chatMarkSeen(){
   CHAT_UNREAD=false;updChatBadge();
 }
-
 function setupPresence(){
   if(!FBDB||!ROOM_CODE||MY_SLOT<0||PRESENCE_WATCHING)return;
   PRESENCE_WATCHING=true;
@@ -1746,7 +1275,6 @@ function setupPresence(){
     rcard();
   });
 }
-
 function chatListen(){
   if(!FBDB||!ROOM_CODE||CHAT_LISTENING)return;
   CHAT_LISTENING=true;
@@ -1764,8 +1292,7 @@ function chatListen(){
     sorted.forEach(m=>{
       const div=document.createElement('div');
       const isMe=m.n===myName;
-      div.style.cssText='font-size:11px;line-height:1.5;word-break:break-word;padding:1px 0';
-      div.innerHTML=`<span style="font-weight:700;color:${isMe?'#BA7517':'#2563eb'}">${m.n} </span><span style="color:var(--color-text-primary)">${m.t}</span>`;
+            div.innerHTML=`<span style="font-weight:700;color:${isMe?'#8a5200':'#1f4fd8'}">${esc(m.n)} </span>${esc(m.t)}`;
       ml.appendChild(div);
     });
     ml.scrollTop=ml.scrollHeight;
@@ -1793,7 +1320,13 @@ function chatListen(){
     if(typeof el.onclick==='function')el.onclick.call(el,e);
   },{passive:false});
 })();
-</script>
 
+</script>
+<script type="module">
+  try {
+    const { createDice } = await import('./des3d.js');
+    start3D(createDice);
+  } catch (e) { console.warn('Dés 3D indisponibles, dés simples utilisés', e); }
+</script>
 </body>
 </html>
