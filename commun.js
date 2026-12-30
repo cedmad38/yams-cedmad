@@ -131,7 +131,7 @@ const FB_CFG={
 };
 try{firebase.initializeApp(FB_CFG);FBDB=Famille.base(firebase.database());}catch(e){console.warn('Firebase',e);}
 const NET_WORDS=['ROSE','BLEU','LUNE','FEUX','VENT','BOIS','CHAT','POIS','DAME','TOUR'];
-const GENRES={mm:['Mastermind','mastermind.html'],p4:['Puissance 4','puissance4.html'],tc:['Touché-coulé','touche-coule.html'],dm:['Dames','dames.html'],dd:['Dessine et devine','dessine.html'],pb:['Petit bac','petitbac.html'],pc:['Petits chevaux','chevaux.html'],co:['Coinche','coinche.html'],pk:['Poker','poker.html'],ra:['Rami','rami.html'],dlm:['Yams','yams.html']};
+const GENRES={mm:['Mastermind','mastermind.html'],p4:['Puissance 4','puissance4.html'],tc:['Touché-coulé','touche-coule.html'],dm:['Dames','dames.html'],dd:['Dessine et devine','dessine.html'],pb:['Petit bac','petitbac.html'],pc:['Petits chevaux','chevaux.html'],co:['Coinche','coinche.html'],pk:['Poker','poker.html'],ra:['Rami','rami.html'],ta:['Tarot','tarot.html'],dlm:['Yams','yams.html']};
 
 /* ───────── Salon : une partie en ligne ─────────
    Salon.d contient les données de la partie, tenues à jour toutes seules.

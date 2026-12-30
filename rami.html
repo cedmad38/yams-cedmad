@@ -118,7 +118,7 @@
 <script src="vocal.js?v=1"></script>
 <script src="fete.js?v=1"></script>
 <script src="rami.js?v=1"></script>
-<script src="commun.js?v=14"></script>
+<script src="commun.js?v=15"></script>
 <script>
 const K=Rami;
 let SOLO=null,VU={cle:'',c:''},ANIM=0,TORDI=0,ENVOI=false,PRIS=new Set(),ETALE=[],TRI=0,NEUF=[];
@@ -242,7 +242,7 @@ function trie(l){
 function dessine(){
   const e=scene();if(!e)return;
   if(VU.cle!==e.cle||!e.c.startsWith(VU.c)||e.c.length-VU.c.length>90){
-    if(VU.cle!==e.cle)stopAnim();else{clearTimeout(ANIM);ANIM=0;lache();}
+    if(VU.cle!==e.cle)stopAnim();else{clearTimeout(ANIM);clearTimeout(TORDI);ANIM=TORDI=0;lache();}
     if(VU.cle!==e.cle&&!e.c)sonCarte(.1,'donne');
     VU={cle:e.cle,c:e.c};
   }
