@@ -228,6 +228,7 @@ const Salon={
     });
   },
   quitter(garder){
+    Fete.stop();
     if(!garder)try{sessionStorage.removeItem('salon_'+this.jeu);}catch(e){}
     if(!this.code)return;
     Vocal.salle(null);
@@ -374,7 +375,7 @@ const ECRANS=`    <div id="e_ligne" class="ygcard" style="display:none">
       <div id="sallemsg" class="netmsg" style="margin-top:8px" role="status"></div>
       <button class="bl" onclick="quitter()">Quitter</button>
     </div>`;
-function ecran(id){['e_menu','e_ligne','e_salle'].forEach(e=>show(e,e===id));show('accueil',true);show('partie',false);if(id==='e_menu')menu();}
+function ecran(id){Fete.stop();['e_menu','e_ligne','e_salle'].forEach(e=>show(e,e===id));show('accueil',true);show('partie',false);if(id==='e_menu')menu();}
 function jouer(){show('accueil',false);show('partie',true);scrollTo(0,0);}
 const pl=(n,m)=>n+' '+m+(n>1?'s':'');
 const regle=()=>({...REGLE,...Salon.d.regle});

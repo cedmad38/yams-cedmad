@@ -105,7 +105,8 @@
 </div>
 
 <script src="vocal.js?v=1"></script>
-<script src="commun.js?v=5"></script>
+<script src="fete.js?v=1"></script>
+<script src="commun.js?v=6"></script>
 <script>
 const NIVEAUX={
   facile:{n:'Facile',t:'Il tire un peu au hasard'},
@@ -170,7 +171,7 @@ Salon.jeu='tc';
 const REGLE={rejoue:true};
 function nouvelle(){return{rejoue:regle().rejoue};}
 function oublie(){SOLO=null;ETAPE='';VU={cle:'',t:''};FLOTTE=null;stopAnim();clearTimeout(TORDI);}
-function stopAnim(){clearTimeout(ANIM);ANIM=0;$('obus')?.remove();VISEE=PRISE=null;}
+function stopAnim(){Fete.stop();clearTimeout(ANIM);ANIM=0;$('obus')?.remove();VISEE=PRISE=null;}
 function reglages(moi,r){
   const t='<p class="netmsg" style="margin:10px 0 0">À trois ou plus, le gagnant reste et les autres passent chacun leur tour.</p>';
   return moi?`<p class="lib" style="margin:0 0 8px">Quand on touche un bateau</p>
@@ -251,7 +252,12 @@ function avance(){
     if(r>1&&cible===e.moi){const z=document.querySelector('.petite');z?.classList.add('secoue');}
     ANIM=setTimeout(()=>{
       ANIM=0;
-      if(n.fin){peint();if(n.gagne===e.moi||e.moi<0){sonVictoire();sparks(innerWidth/2,innerHeight*.35,60);}else sonPerdu();return;}
+      if(n.fin){
+        peint();
+        if(e.m||n.gagne===e.moi)Fete.victoire({titre:n.gagne===e.moi?'VICTOIRE !':'BRAVO !',nom:e.m?nomJ(e,n.gagne):'Niveau '+NIVEAUX[SOLO.niv].n,perdu:e.moi>=0&&n.gagne!==e.moi,dans:700});
+        else sonPerdu();
+        return;
+      }
       if(VU.t!==scene()?.t)avance();else peint();
     },n.fin?900:r===3?600:380);
   },420);

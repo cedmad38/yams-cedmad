@@ -77,7 +77,8 @@
 </div>
 
 <script src="vocal.js?v=1"></script>
-<script src="commun.js?v=5"></script>
+<script src="fete.js?v=1"></script>
+<script src="commun.js?v=6"></script>
 <script>
 const NIVEAUX={
   facile:{n:'Facile',t:'Il se trompe souvent'},
@@ -235,7 +236,7 @@ function dessine(){
   /* Suite de la même partie : seuls les nouveaux jetons tombent. Sinon on repose tout. */
   const suite=VU.cle===e.cle&&c.startsWith(VU.c),de=suite?VU.c.length:0;
   let attente=0;
-  if(!suite)$('jetons').innerHTML='';
+  if(!suite){Fete.stop();$('jetons').innerHTML='';}
   s.cases.slice(de).forEach((p,k)=>{const el=jeton(p,(de+k)%2);if(suite)attente=chute(el,p);});
   const js=[...$('jetons').querySelectorAll('.jeton:not(#tenu)')];
   js.forEach((el,i)=>{el.classList.toggle('dernier',i===js.length-1&&!s.fin);});
@@ -250,7 +251,8 @@ function dessine(){
     dessine.t=setTimeout(()=>{
       finit();
       if(s.gagne===null)return;
-      if(s.gagne===e.moi||e.moi<0){sonVictoire();sparks(innerWidth/2,innerHeight*.35,60);}else sonPerdu();
+      if(e.m||s.gagne===e.moi)Fete.victoire({titre:s.gagne===e.moi?'VICTOIRE !':'BRAVO !',nom:e.m?Salon.nomDe(e.m.j[s.gagne]):'Niveau '+NIVEAUX[SOLO.niv].n,perdu:e.moi>=0&&s.gagne!==e.moi,dans:1300});
+      else sonPerdu();
     },attente);
   }
   tient();

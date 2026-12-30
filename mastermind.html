@@ -112,7 +112,8 @@
 </div>
 
 <script src="vocal.js?v=1"></script>
-<script src="commun.js?v=5"></script>
+<script src="fete.js?v=1"></script>
+<script src="commun.js?v=6"></script>
 <script>
 const NIVEAUX={
   facile:{n:'Facile',t:'4 couleurs toutes différentes',p:4,c:6,max:10,diff:true},
@@ -154,7 +155,7 @@ function menu(){
 }
 
 // ── Solo ──
-function soloNouveau(niv){SOLO={niv,secret:hasard(niv),g:[],fin:null};soloGarde();vide();OUVERT=false;jouer();dessine();}
+function soloNouveau(niv){Fete.stop();SOLO={niv,secret:hasard(niv),g:[],fin:null};soloGarde();vide();OUVERT=false;jouer();dessine();}
 function soloReprendre(){SOLO=load('mm_solo');vide();jouer();dessine();}
 function soloGarde(){store('mm_solo',SOLO);}
 function soloFin(){
@@ -316,7 +317,9 @@ function valider(){
   const sc=compare(s.secret,g),liste=[...s.g,g],fin=sc[0]===N.p?'ok':liste.length>=N.max?'non':null;
   vide();NEUF=true;clearTimeout(TMSG);TMSG=0;
   if(sonPret()&&!fin)for(let i=0;i<sc[0]+sc[1];i++)sonJoue('pose',AC.currentTime+.05+i*.09,.35,i<sc[0]?1.7:1.2);
-  if(fin==='ok'){sonVictoire();sparks(innerWidth/2,innerHeight*.3,60);}else if(fin)sonPerdu();
+  if(fin==='ok'&&s.m){sonAir([[0,0,.2],[4,.1,.2],[7,.2,.5]],.24);sparks(innerWidth/2,innerHeight*.3,40);}
+  else if(fin==='ok')Fete.victoire({titre:'TROUVÉ !',nom:'en '+pl(liste.length,'essai'),dans:1100});
+  else if(fin)sonPerdu();
   if(!s.m){SOLO.g=liste;SOLO.fin=fin;if(fin)soloFin();soloGarde();dessine();}
   else Salon.ref(`essais/${s.m.n}/${Salon.slot}`).set({g:liste,fin,ms:Math.max(0,Salon.maintenant()-s.m.ts)});
 }
@@ -337,10 +340,14 @@ Salon.change=n=>{
   if(!m){if(D().slots&&D().presence!==undefined)salle();return;}
   if(!D().slots)return;
   const neuve=!ETAPE.startsWith(Salon.code+'/'+m.n+'/'),fin=finie(m),etape=Salon.code+'/'+m.n+'/'+fin;
-  if(neuve){VUE=null;vide();OUVERT=false;VUS=null;}
+  if(neuve){Fete.stop();VUE=null;vide();OUVERT=false;VUS=null;}
   /* Annonce de ceux qui trouvent ; rien pour ce qui était déjà joué en arrivant */
   const finis=parts(m).filter(i=>essais(m.n,i).fin);
   if(VUS&&n==='essais'&&!fin)finis.filter(i=>!VUS.includes(i)&&i!==Salon.slot).forEach(i=>annonce(Salon.nomDe(i)+(essais(m.n,i).fin==='ok'?' a trouvé en '+pl(essais(m.n,i).g.length,'essai')+' !':' n\'a pas trouvé')));
+  if(VUS&&fin&&ETAPE===Salon.code+'/'+m.n+'/false'){
+    const g=gagnant(m);
+    if(g>=0)Fete.victoire({titre:g===Salon.slot?'VICTOIRE !':'BRAVO !',nom:Salon.nomDe(g),perdu:Salon.slot>=0&&g!==Salon.slot,dans:1300});
+  }
   if(n==='essais'||VUS||D().essais!==undefined)VUS=finis;
   if($('partie').style.display==='none')jouer();
   dessine();
