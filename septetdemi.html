@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07060f">
+<meta name="robots" content="noindex">
+<title>Sept et demi</title>
+<link rel="stylesheet" href="commun.css?v=2">
+<style>
+  .choix{margin-bottom:12px}
+  .choix .lib{margin-bottom:6px}
+  .choix .rang{display:flex;flex-wrap:wrap;gap:8px}
+  .choix .rang button{flex:1 1 28%;padding:0 6px}
+  .choix .rang [aria-pressed=true]{background:var(--or);color:#2a1500;border-color:var(--or)}
+  .regles{font-size:14px;line-height:1.45;color:var(--txt2);text-align:left;margin:0;padding-left:18px}
+  .regles b{color:#fff}
+
+  /* ── Table ── */
+  #table{display:flex;flex-direction:column;height:clamp(340px,calc(100svh - 214px),520px);margin:0 6px;padding:7px 5px 6px;border-radius:20px;background:radial-gradient(ellipse at 50% 45%,#9a2338,#6c1226 68%,#450a18);border:3px solid #6b4220;box-shadow:inset 0 0 26px rgba(0,0,0,.5),0 8px 24px rgba(0,0,0,.55);overflow:hidden;-webkit-user-select:none;user-select:none}
+  #table.petit{height:290px}
+  #table.petit.gd{height:336px}
+  #sieges{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--co),minmax(0,1fr));gap:4px;align-items:center}
+  .siege{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:3px 2px;border-radius:12px}
+  .siege.tour{background:rgba(245,182,56,.22);box-shadow:0 0 0 2px var(--or)}
+  .siege .nom{display:flex;align-items:center;max-width:100%;font-size:12.5px;font-weight:700;color:#fff;white-space:nowrap}
+  .siege .nom span:first-child{overflow:hidden;text-overflow:ellipsis}
+  .siege .mise,.siege .bq{flex:none}
+  .serre .siege{font-size:11px}.serre .nom{font-size:11px}.serre .mise,.serre .bq{margin-left:2px;padding:0 4px;font-size:10px;line-height:15px}.serre .siege .res{font-size:11.5px}
+  .mise,.bq{display:inline-block;margin-left:4px;padding:0 6px;border-radius:9px;font-size:11.5px;line-height:17px;font-weight:800;background:#ffd45e;color:#2a1500}
+  .bq{background:#fff;color:#7a1430}
+  .siege .cs{display:flex}
+  .siege .ci{width:var(--k)}
+  .siege .ci+.ci{margin-left:calc(var(--k)*var(--m))}
+  .siege .res,#tot .res{height:18px;font-size:13px;line-height:18px;font-weight:800;color:#ffd45e;white-space:nowrap}
+  .res.ko{color:#ffb3a8}.res i{font-style:normal;color:#8df0a8}.res i.m{color:#ffb3a8}
+  .saute .cs,#main.saute{filter:grayscale(.75) brightness(.75)}
+  #moi{display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:6px;border-top:1.5px solid rgba(255,255,255,.2)}
+  #main{display:flex;justify-content:center;height:101px;padding-top:3px}
+  #main{--k:62px}
+  #main .ci{width:62px}
+  /* Ici les figures valent ½ et le roi de deniers la valeur qu'on veut */
+  .demi::before{content:'½';position:absolute;left:2%;top:1.5%;width:32%;height:18%;display:grid;place-items:center;border-radius:4px;background:#fffdf5;color:#15151d;font:900 calc(var(--k)*.27)/1 var(--font)}
+  .matta::before{content:'★';background:#ffd45e;color:#7a1430}
+  #main .ci+.ci{margin-left:var(--m)}
+  #tot{display:flex;align-items:center;justify-content:center;gap:10px;height:28px;font-size:14px;font-weight:700}
+  #tot b{font-size:23px;font-weight:900;color:#fff}
+  #actes{display:flex;gap:7px;margin:0 6px;min-height:54px}
+  #actes button{flex:1;min-width:0;padding:0 4px;min-height:54px;font-size:18px}
+  #actes .jeton{position:relative;border:0;border-radius:50%;flex:0 0 54px;height:54px;font:900 17px var(--font);color:#fff;cursor:pointer;background:radial-gradient(circle,var(--j) 55%,transparent 56%),repeating-conic-gradient(#fff 0 12deg,var(--j) 12deg 45deg);box-shadow:0 3px 7px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(0,0,0,.35)}
+  #actes .jeton:disabled{opacity:.25}
+  #actes.mises{justify-content:space-evenly}
+  #cri{position:fixed;left:0;right:0;top:32svh;z-index:40;display:grid;place-items:center;pointer-events:none;text-align:center;font-size:46px;line-height:1.05;font-weight:900;color:#ffd45e;-webkit-text-stroke:1.5px #7a1020;text-shadow:0 4px 0 #7a1020,0 8px 26px #000;animation:cri 1.9s ease-out forwards}
+  #cri small{display:block;font-size:22px;-webkit-text-stroke:0;color:#fff;text-shadow:0 1px 8px #000,0 0 3px #000}
+  @keyframes cri{0%{transform:scale(.3) rotate(-10deg);opacity:0}15%{transform:scale(1.12) rotate(-4deg);opacity:1}82%{transform:scale(1) rotate(-4deg);opacity:1}to{opacity:0}}
+
+  .fin table{width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:15px}
+  .fin td{padding:5px 6px;border-top:1px solid rgba(255,255,255,.16);text-align:left}
+  .fin td:last-child{text-align:right;font-weight:800;color:var(--or)}
+  #msg{padding-top:3px}
+  #suite{padding:0 6px}
+  #suite button{width:100%;margin-top:6px}
+  .joueurs button{padding:0 8px}
+</style>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+</head>
+<body>
+<script src="famille.js?v=1"></script>
+<div id="page">
+  <div id="accueil">
+    <a class="bi coin g" href="index.html" aria-label="Tous les jeux" style="text-decoration:none">&#8249;</a>
+    <button class="bi btson coin d" onclick="sonBascule()"></button>
+    <div class="titre">Sept et demi</div>
+    <div class="signe">par Cedmad</div>
+    <div id="e_menu">
+      <div class="ygcard pile">
+        <button class="bp" onclick="ecran('e_ligne')">Jouer en famille</button>
+        <button class="bs" id="reprise" style="display:none" onclick="soloReprendre()">Reprendre ma partie en solo</button>
+      </div>
+      <div class="ygcard" id="solo"></div>
+      <div class="ygcard"><p class="lib">Comment jouer</p><ul class="regles">
+        <li>Approchez-vous de <b>sept et demi</b> sans dépasser</li>
+        <li>Les cartes de 1 à 7 valent leur chiffre, les <b>figures ½</b></li>
+        <li>Le <b>roi de deniers</b> (★) prend la valeur qui vous arrange</li>
+        <li>Vous voyez votre première carte, vous misez, puis vous tirez autant de cartes que vous voulez</li>
+        <li>Chacun tient la <b>banque</b> à son tour. À égalité, la banque gagne</li>
+        <li>Sept et demi en <b>deux cartes</b> rapporte le double</li>
+        <li>Le plus riche à la fin gagne ; en cas d'égalité, une donne de plus. Les jetons sont pour rire</li></ul></div>
+    </div>
+  </div>
+
+  <div id="partie" style="display:none">
+    <div class="tete">
+      <button class="bi" onclick="quitter()" aria-label="Quitter">&#8249;</button>
+      <div id="titre"><b>Sept et demi</b> <span id="soustitre"></span></div>
+      <button class="bi btson" onclick="sonBascule()"></button>
+    </div>
+    <div class="joueurs" id="joueurs"></div>
+    <div id="table"><div id="sieges"></div><div id="moi"><div id="main"></div><div id="tot"></div></div></div>
+    <div id="msg" role="status"></div>
+    <div id="actes"></div>
+    <div id="suite"></div>
+    <div id="chat" class="feuille" style="display:none"></div>
+  </div>
+</div>
+
+<script src="vocal.js?v=1"></script>
+<script src="fete.js?v=1"></script>
+<script src="italiennes.js?v=1"></script>
+<script src="septetdemi.js?v=1"></script>
+<script src="commun.js?v=18"></script>
+<script>
+const K=Sept,carte=(c,cl='',st='')=>Ital.carte(c,cl+(c===K.MATTA?' demi matta':c%10>6?' demi':''),st);
+let SOLO=null,VU={cle:'',c:''},ANIM=0,TORDI=0,ENVOI=false;
+Salon.jeu='sm';
+const REGLE={t:2,rob:0},MAX=8,DEP=200;
+/* On compte en demis : 15 devient « 7½ » */
+const nb=t=>(t>1?t>>1:'')+(t%2?'½':'');
+function stopAnim(){clearTimeout(ANIM);ANIM=0;clearTimeout(TORDI);TORDI=0;ENVOI=false;$('cri')?.remove();Fete.stop();}
+function oublie(){SOLO=null;VU={cle:'',c:''};stopAnim();}
+
+// ── Réglages ──
+const rang=(t,k,l,moi,r,f)=>`<div class="choix"><p class="lib">${t}</p><div class="rang">${l.map(([v,n])=>`<button class="bs" ${moi?'':'disabled'} aria-pressed="${r[k]===v}" onclick="${f}({${k}:${v}})">${n}</button>`).join('')}</div></div>`;
+const choixRegles=(moi,r,f)=>rang('Chacun tient la banque','t',[[1,'1 fois'],[2,'2 fois'],[3,'3 fois']],moi,r,f);
+const presents=()=>Salon.joueurs().filter(j=>Salon.present(j.i));
+function reglages(moi,r){
+  const n=presents().length,l=[0,1,2,3].filter(x=>n+x<=MAX);
+  return choixRegles(moi,r,'regler')+(l.length>1?rang('Robots en plus','rob',l.map(x=>[x,x]),moi,r,'regler'):'');
+}
+const regSolo=()=>({...REGLE,...load('sm_reg')});
+function reglerSolo(r){store('sm_reg',{...regSolo(),...r});menu();}
+function menu(){
+  const s=load('sm_solo');
+  show('reprise',!!s&&!!s.c&&K.lit(s.c,s).phase!=='fin');
+  $('solo').innerHTML=choixRegles(true,regSolo(),'reglerSolo')+'<p class="lib" style="margin-bottom:6px">Contre combien de robots ?</p><div style="display:flex;gap:6px">'+[1,2,3,4,5].map(n=>`<button class="bp" style="flex:1;padding:0 4px" onclick="soloNouveau(${n+1})">${n}</button>`).join('')+'</div>';
+}
+const graine=()=>[...crypto.getRandomValues(new Uint32Array(2))].map(x=>x.toString(36)).join('');
+
+// ── Solo ──
+function soloNouveau(n){stopAnim();SOLO={t:regSolo().t,dep:DEP,n,g:graine(),don:Math.floor(Math.random()*n),c:'',id:Date.now()};store('sm_solo',SOLO);jouer();dessine();}
+function soloReprendre(){SOLO=load('sm_solo');jouer();dessine();}
+
+// ── En famille ── manches/n = {j: les 2 à 8 places (-1 = robot), g, don, t} ; essais/n = {c: la partie écrite, b: places confiées au téléphone}
+const D=()=>Salon.d;
+const ecrit=n=>D().essais?.[n]?.c||'';
+const regles=m=>({g:m.g,n:m.j.length,don:m.don,t:m.t,dep:DEP});
+const resultat=(n,m)=>{const s=K.lit(ecrit(n),regles(m));return{fin:s.phase==='fin',gagne:s.gagne};};
+async function mancheSuivante(){
+  const la=Salon.joueurs().map(j=>j.i).filter(i=>Salon.present(i)),m=manche(),n=(m?.n||0)+1;
+  if(m&&!resultat(m.n,m).fin)return;
+  if(la.length<2){annonce('Il faut être au moins deux');return;}
+  const der={};ents(D().manches).forEach(([k,x])=>x.j.forEach(i=>der[i]=+k));
+  const q=[...la].sort((a,b)=>(der[a]||0)-(der[b]||0)||a-b).slice(0,MAX).sort((a,b)=>a-b),r=regle();
+  const j=[...q];for(let k=0;k<r.rob&&j.length<MAX;k++)j.push(-1);
+  await Salon.ref('manches/'+n).transaction(v=>v?undefined:{j,g:graine(),don:Math.floor(Math.random()*j.length),t:r.t,ts:firebase.database.ServerValue.TIMESTAMP});
+  Salon.ref('status').set('playing');
+}
+function scene(){
+  if(!Salon.enLigne())return SOLO&&{cle:'solo'+SOLO.id,c:SOLO.c,r:SOLO,moi:0};
+  const m=manche();if(!m)return null;
+  return{cle:Salon.code+m.n,c:ecrit(m.n),r:regles(m),m,moi:Salon.slot<0?-1:m.j.indexOf(Salon.slot)};
+}
+const vue=e=>Math.max(0,e.moi);
+
+function nomJ(e,j){
+  if(!e.m)return j?'Robot'+(e.r.n>2?' '+j:''):'Vous';
+  if(e.m.j[j]>=0)return Salon.nomDe(e.m.j[j]);
+  const l=e.m.j.map((_,k)=>k).filter(k=>e.m.j[k]<0);return'Robot'+(l.length>1?' '+(l.indexOf(j)+1):'');
+}
+/* Place jouée par un téléphone : robot, ou joueur parti qu'on a remplacé */
+const auto=(e,j)=>e.m?e.m.j[j]<0||(!Salon.present(e.m.j[j])&&!!D().essais?.[e.m.n]?.b?.[j]):j>0;
+/* Un seul téléphone fait jouer les robots : celui du premier joueur présent */
+const conduit=e=>!e.m||e.m.j.filter(i=>i>=0&&Salon.present(i)).sort((a,b)=>a-b)[0]===Salon.slot;
+const pret=e=>!!e&&!ANIM&&!ENVOI&&VU.c===e.c;
+/* Tout le monde mise en même temps : une mise passe même si une autre vient d'arriver ; les cartes, chacun son tour */
+function ajoute(x){
+  const e=scene();if(!e)return;
+  const mise=K.lit(e.c,e.r).phase==='mise';if(!mise&&VU.c!==e.c)return;
+  if(!e.m){SOLO.c+=x;store('sm_solo',SOLO);dessine();return;}
+  ENVOI=true;
+  Salon.ref(`essais/${e.m.n}/c`).transaction(c=>{c=c||'';return(mise?K.possible(K.lit(c,e.r),x,e.r):c===e.c)?c+x:undefined;}).catch(()=>annonce('Coup non envoyé, vérifiez internet')).then(()=>{ENVOI=false;dessine();});
+}
+function dis(x){
+  const e=scene();if(!e||e.moi<0||ENVOI)return;
+  const s=K.lit(e.c,e.r);
+  if(s.phase!=='mise'&&!pret(e)||s.phase==='jeu'&&s.tour!==e.moi)return;
+  if(K.possible(s,x,e.r)){sonClic(.4);ajoute(x);}
+}
+const mise=i=>dis(scene().moi.toString(36)+i);
+/* Celui qu'on attend : à la mise, le premier absent qui n'a pas misé ; ensuite, celui dont c'est le tour */
+const manquent=s=>s.phase==='mise'?s.mise.map((v,j)=>j).filter(j=>j!==s.don&&!s.mise[j]):s.tour>=0?[s.tour]:[];
+const parti=(e,s)=>e.m&&D().presence?manquent(s).find(j=>e.m.j[j]>=0&&!Salon.present(e.m.j[j])&&!auto(e,j)):undefined;
+function remplace(j){const e=scene();if(e?.m&&e.moi>=0&&!Salon.present(e.m.j[j]))Salon.ref(`essais/${e.m.n}/b/${j}`).set(true);}
+function assieds(j){const e=scene();if(e?.m&&e.moi<0&&Salon.slot>=0)Salon.ref(`manches/${e.m.n}/j/${j}`).transaction(x=>x===-1?Salon.slot:undefined);}
+
+// ── Déroulé ──
+const calme=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function dessine(){
+  const e=scene();if(!e)return;
+  if(VU.cle!==e.cle||!e.c.startsWith(VU.c)||e.c.length-VU.c.length>20){
+    if(VU.cle!==e.cle)stopAnim();else{clearTimeout(ANIM);clearTimeout(TORDI);ANIM=TORDI=0;}
+    if(VU.cle!==e.cle&&!e.c)sonCarte(.1,'donne');
+    VU={cle:e.cle,c:e.c};
+  }
+  if(!ANIM)peint();
+  if(VU.c!==e.c&&!ANIM)avance();
+}
+const vous=(e,j)=>!e.m&&j===0;
+function avance(){
+  const e=scene();if(!e||VU.c===e.c){ANIM=0;return;}
+  clearTimeout(TORDI);TORDI=0;
+  VU.c=e.c.slice(0,VU.c.length+2);
+  const s=K.lit(VU.c,e.r),v=s.ev,j=v.j,apres=(f,t)=>{ANIM=setTimeout(f,t);},nom=j===undefined?'':nomJ(e,j);
+  const fin=()=>{ANIM=0;dessine();const n=scene();if(n&&!ANIM&&VU.c===n.c&&s.phase==='fin')arrivee(n,s);};
+  ANIM=1;
+  if(v.x==='G-'){sonCarte(0,'donne');peint();apres(fin,450);return;}
+  if(v.mise){sonClic(.3);peint();if(s.phase==='jeu')base('Les jeux sont faits');apres(fin,s.phase==='jeu'?800:120);return;}
+  /* Le coup d'abord, puis le règlement si c'était le dernier de la donne */
+  const compte=s.bilan,montre={...s,phase:'jeu',tour:compte?-1:v.fin?-1:s.tour,bilan:null,jetons:compte?s.jetons.map((q,k)=>q-compte.g[k]):s.jetons,fige:true};
+  peint(montre);
+  let t=v.fin==='reste'?450:750;
+  if(v.x==='c-'){
+    sonCarte(0,'pioche');
+    const el=(e.moi===j||e.moi<0&&j===vue(e)?$('main'):$('sieges').querySelector(`[data-s="${j}"] .cs`))?.lastElementChild;
+    if(el&&!calme())el.animate([{transform:'translateY(-130px) rotate(-14deg)',opacity:0},{transform:'none',opacity:1}],{duration:300,easing:'cubic-bezier(.2,.7,.3,1)'});
+    if(v.fin==='saute'){t=1300;setTimeout(()=>{base((vous(e,j)?'Vous dépassez : ':nom+' dépasse : ')+nb(K.total(s.mains[j])));sonAir([[0,0,.16],[-4,.14,.16],[-7,.28,.4]],.2);},320);}
+    else if(v.fin==='plein'){t=1900;base('');setTimeout(()=>{crie('Sept et demi !',(vous(e,j)?'Bravo':nom)+(K.royal(s.mains[j])?', en deux cartes !':' !'));sonAir([[0,0,.12],[4,.1,.12],[7,.2,.12],[12,.3,.5]],.24);},320);}
+    else base(vous(e,j)?'Vous avez '+nb(K.total(s.mains[j])):nom+' prend une carte');
+  }else base(vous(e,j)?'Vous restez à '+nb(K.total(s.mains[j])):nom+' reste');
+  if(!compte){apres(fin,t);return;}
+  apres(()=>{peint({...montre,ouvert:true});sonCarte(0,'pioche');base('On compare les cartes');apres(()=>{sonClic(.4);fin();},1300);},t);
+}
+function crie(t,q){$('cri')?.remove();document.body.insertAdjacentHTML('beforeend',`<div id="cri"><div>${t}<small>${esc(q)}</small></div></div>`);const c=$('cri');setTimeout(()=>c.remove(),1900);}
+function arrivee(e,s){
+  const g=s.gagne===e.moi;
+  if(!e.m){
+    const st=load('sm_stats')||{j:0,g:0};st.j++;if(g)st.g++;store('sm_stats',st);peint();
+    if(g)Fete.victoire({titre:'VICTOIRE !',nom:'',dans:1400});else sonPerdu();return;
+  }
+  Fete.victoire({titre:g?'VICTOIRE !':'BRAVO !',nom:nomJ(e,s.gagne),perdu:e.moi>=0&&!g,dans:1400});
+}
+
+// ── Dessin ──
+/* La première carte se montre quand on dépasse, à sept et demi, quand la banque joue, et à la fin de la donne */
+const montree=(s,j)=>!!s.bilan||s.ouvert||s.etat[j]==='saute'||s.etat[j]==='plein'||(j===s.don&&s.phase==='jeu'&&(s.tour===j||!!s.etat[j]));
+function resume(s,j,vu){
+  const t=K.total(s.mains[j]),g=s.bilan?.g[j],e=s.etat[j];
+  return`<div class="res ${e==='saute'?'ko':''}">${vu?(e==='saute'?($('sieges').className?'✕ ':'Dépassé, '):'')+nb(t):e==='reste'?'Reste':s.mains[j].length>1?'? + '+nb(K.total(s.mains[j].slice(1))):''}${g?` <i class="${g<0?'m':''}">${g>0?'+':'−'}${Math.abs(g)}</i>`:''}</div>`;
+}
+const marque=(s,j)=>j===s.don?'<span class="bq">Banque</span>':s.mise[j]?`<span class="mise">${s.mise[j]}</span>`:'';
+function peint(force){
+  const e=scene();if(!e)return;
+  const s=force||K.lit(VU.c,e.r),enl=!!e.m,libre=!ANIM&&VU.c===e.c,fini=s.phase==='fin',n=e.r.n,moi=e.moi,v=vue(e);
+  $('soustitre').textContent=(enl?'('+Salon.code+') ':'')+(s.donne<K.donnes(e.r)?(enl?'':'donne ')+(s.donne+1)+'/'+K.donnes(e.r):enl?'+1':'départage');
+  const autres=enl?Salon.joueurs().map(j=>j.i).filter(i=>!e.m.j.includes(i)&&Salon.present(i)):[],x0=$('joueurs').scrollLeft;
+  $('joueurs').innerHTML=(enl?'<span class="vxbar"></span>':'')+s.jetons.map((q,j)=>`<button disabled ${enl&&e.m.j[j]>=0?`data-j="${e.m.j[j]}"`:''} class="${j===s.tour||fini&&j===s.gagne?'actif':''}">${esc(nomJ(e,j))}${enl&&e.m.j[j]>=0&&!Salon.present(e.m.j[j])?'<span class="absent"></span>':''}<b>${q}</b></button>`).join('')+autres.map(i=>`<button disabled data-j="${i}">${esc(Salon.nomDe(i))}</button>`).join('')+(enl?'<span class="vxgens"></span>':'');
+  $('joueurs').scrollLeft=x0;
+  if(enl)Vocal.peint();
+  /* Les autres, dans l'ordre du jeu */
+  const S=$('sieges'),q=n-1,co=fini?Math.min(4,q):q<3?q:q<5?2:q<7?3:4,k=fini?q<5?42:28:q<3?66:q<5?50:q<7?38:34;
+  S.style.setProperty('--co',co);S.className=co>3?'serre':'';S.style.setProperty('--k',k+'px');
+  S.innerHTML=Array.from({length:q},(_,i)=>(v+1+i)%n).map(j=>{
+    const vu=montree(s,j),m=s.mains[j],L=(S.clientWidth||340)/co-14,d=m.length>1?Math.min(.06,((L-k)/(m.length-1)-k)/k):0;
+    return`<div class="siege ${j===s.tour?'tour':''} ${s.etat[j]==='saute'?'saute':''}" data-s="${j}" style="--m:${Math.max(-.82,Math.min(d,m.length>1?-.35:0))}"><div class="nom"><span>${esc(nomJ(e,j))}</span>${marque(s,j)}</div><div class="cs">${m.map((c,i)=>carte(i||vu?c:-1)).join('')}</div>${resume(s,j,vu)}</div>`;
+  }).join('');
+  const m=s.mains[v],w=62,L=($('table').clientWidth||340)-16,cache=moi<0&&!montree(s,v);
+  $('main').style.setProperty('--m',(m.length>1?Math.min(7,(L-w)/(m.length-1)-w):0)+'px');
+  $('main').className=s.etat[v]==='saute'?'saute':'';
+  $('main').innerHTML=m.map((c,i)=>carte(i||!cache?c:-1)).join('');
+  $('tot').innerHTML=(moi<0||enl?`<span>${esc(nomJ(e,v))}</span>`:'')+(cache?resume(s,v,false):`<b>${nb(K.total(m))}</b>`)+marque(s,v)+(s.bilan&&s.bilan.g[v]?`<span class="res"><i class="${s.bilan.g[v]<0?'m':''}">${s.bilan.g[v]>0?'+':'−'}${Math.abs(s.bilan.g[v])}</i></span>`:'');
+
+  /* Boutons : les jetons à la mise, puis carte ou reste */
+  const A=$('actes'),mis=s.phase==='mise'&&moi>=0&&moi!==s.don&&!s.mise[moi]&&!s.fige,joue=libre&&s.phase==='jeu'&&s.tour===moi;
+  A.className=mis?'mises':'';show('actes',!fini);$('table').className=fini?'petit'+(n>5?' gd':''):'';
+  const F=['#4a6fd0','#c8202f','#1f8a45','#7a35b8','#222630'],ok=mis?K.mises(s.jetons[moi]).map(([,i])=>i):[];
+  let h=mis?K.MISES.map((x,i)=>`<button class="jeton" style="--j:${F[i]}" ${ok.includes(i)?'':'disabled'} onclick="mise(${i})" aria-label="Miser ${x}">${x}</button>`).join(''):joue?'<button class="bp" onclick="dis(\'c-\')">Carte !</button><button class="bs" onclick="dis(\'s-\')">Je reste</button>':s.phase==='bilan'&&libre&&moi>=0?'<button class="bp" onclick="dis(\'G-\')">Donne suivante</button>':'';
+  if(A.innerHTML!==h)A.innerHTML=h;
+
+  const pa=libre?parti(e,s):undefined;h='';
+  if(pa!==undefined&&moi>=0)h=`<button class="bs" onclick="remplace(${pa})">Le téléphone joue pour ${esc(nomJ(e,pa))}</button>`;
+  if(enl&&moi<0&&Salon.slot>=0&&!fini)h+=e.m.j.map((i,j)=>i<0?`<button class="bs" onclick="assieds(${j})">Prendre la place de ${nomJ(e,j)}</button>`:'').join('');
+  if(fini&&libre){
+    const st=load('sm_stats')||{g:0,j:1},l=s.jetons.map((_,j)=>j).sort((a,b)=>s.jetons[b]-s.jetons[a]||(b===s.gagne)-(a===s.gagne));
+    h=`<div class="bilan fin"><strong>🏆 ${!enl&&s.gagne===0?'Vous avez gagné !':esc(nomJ(e,s.gagne))+' gagne'}</strong><table>${l.map(j=>`<tr><td>${esc(nomJ(e,j))}</td><td>${s.jetons[j]} jetons</td></tr>`).join('')}</table>${enl?(Salon.spectateur()?'':'<button class="bp" onclick="mancheSuivante()">Nouvelle partie</button>'):`<p>${pl(st.g,'partie')} gagnée${st.g>1?'s':''} sur ${st.j}</p><button class="bp" onclick="soloNouveau(${n})">Rejouer</button>`}${enl&&Salon.slot===hote()?'<div style="margin-top:14px">'+reglages(true,regle())+'</div>':''}</div>`;
+  }
+  if($('suite').innerHTML!==h)$('suite').innerHTML=h;
+  if(libre){
+    const at=manquent(s).filter(j=>j!==moi);
+    base(pa!==undefined?nomJ(e,pa)+' a quitté la partie':fini?'':s.bilan?dit(e,s):enl&&Salon.spectateur()?'Vous regardez la partie':enl&&moi<0?'Vous jouerez la prochaine partie':mis?(s.donne<K.donnes(e.r)?'':'Égalité en tête, une donne de plus ! ')+'Votre mise ?'+(s.jetons[moi]<5?' Vous jouez à crédit':''):joue?(moi===s.don?'À la banque de jouer : c\'est vous':'Carte, ou vous restez ?'):s.phase==='mise'?(moi===s.don?'Vous tenez la banque. ':'')+(at.length>2?'Les autres misent…':'On attend '+at.map(j=>nomJ(e,j)).join(' et ')):'C\'est à '+nomJ(e,s.tour)+(s.tour===s.don?', qui tient la banque':''));
+  }
+  if(libre)automate(e,s);
+}
+function dit(e,s){
+  const b=s.bilan,q=vous(e,s.don)?'Votre banque':'La banque';
+  return b.bs?q+' dépasse : elle paie les autres':s.etat.every((x,j)=>j===s.don||x==='saute')?'Tout le monde a dépassé : la banque ramasse':q+' fait '+nb(b.tb)+(b.br?' en deux cartes':'');
+}
+
+// ── Robots ──
+function automate(e,s){
+  if(TORDI||s.bilan||!conduit(e))return;
+  const j=manquent(s).find(k=>auto(e,k));if(j===undefined)return;
+  TORDI=setTimeout(()=>{TORDI=0;const n=scene();if(pret(n)&&n.c===e.c&&n.cle===e.cle&&auto(n,j))ajoute(K.ordi(s,e.r,j));},s.phase==='mise'?350:900);
+}
+
+// ── Suivi de la partie en ligne ──
+Salon.change=n=>{
+  const m=manche();
+  if(!m){if(D().slots&&D().presence!==undefined)salle();return;}
+  if(!D().slots||D().essais===undefined||n==='status'||n==='host'||n==='mode'||n==='spectators')return;
+  if($('partie').style.display==='none')jouer();
+  dessine();
+};
+addEventListener('resize',()=>{if(!ANIM&&$('partie').style.display!=='none')peint();});
+
+// ── Démarrage ──
+cartesCharge();
+demarre();
+</script>
+</body>
+</html>
