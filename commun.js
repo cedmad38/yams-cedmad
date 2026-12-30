@@ -125,7 +125,7 @@ const FB_CFG={
 };
 try{firebase.initializeApp(FB_CFG);FBDB=Famille.base(firebase.database());}catch(e){console.warn('Firebase',e);}
 const NET_WORDS=['ROSE','BLEU','LUNE','FEUX','VENT','BOIS','CHAT','POIS','DAME','TOUR'];
-const GENRES={mm:['Mastermind','mastermind.html'],dlm:['Yams','yams.html']};
+const GENRES={mm:['Mastermind','mastermind.html'],p4:['Puissance 4','puissance4.html'],dlm:['Yams','yams.html']};
 
 /* ───────── Salon : une partie en ligne ─────────
    Salon.d contient les données de la partie, tenues à jour toutes seules.
@@ -255,9 +255,6 @@ const Salon={
   }
 };
 
-/* Message de passage : la page du jeu dit où l'afficher */
-let annonce=()=>{};
-
 /* ───────── Discussion, halo et spectateurs ───────── */
 const Chat={
   nouveau:null,sonne:false,tSonne:0,ecrit:{},vu:null,frappe:null,frappeTs:0,tFrappe:0,
@@ -350,3 +347,89 @@ const Chat={
     else if(parti)annonce(a[parti].n+' ne regarde plus la partie');
   }
 };
+
+/* ───────── Accueil, salle d'attente et messages, communs aux jeux ─────────
+   La page du jeu fournit : REGLE (réglages de départ), menu(), reglages(moi,r), mancheSuivante(),
+   manche(), oublie(), puis appelle demarre(). */
+const ECRANS=`    <div id="e_ligne" class="ygcard" style="display:none">
+      <p class="lib">Jouer en famille</p>
+      <div class="pile">
+        <input id="nom" class="yninput" type="text" placeholder="Votre prénom" maxlength="14" autocomplete="off">
+        <button class="bp" id="bcreer" onclick="creer()">Créer une partie</button>
+        <p class="lib" id="oucode" style="margin:4px 0 0">ou entrer avec un code</p>
+        <input id="code" class="yninput" type="text" placeholder="ROSE-42" maxlength="8" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase">
+        <div class="deux"><button class="bs" id="bjoin" onclick="rejoindre()">Rejoindre</button><button class="bs" onclick="rejoindre(true)">Regarder</button></div>
+        <div id="netmsg" class="netmsg" role="status"></div>
+        <button class="bl" onclick="ecran('e_menu')">Retour</button>
+      </div>
+    </div>
+
+    <div id="e_salle" class="ygcard" style="display:none">
+      <p class="lib" style="margin-bottom:6px">Code de la partie</p>
+      <div id="sallecode"></div>
+      <div class="ligne"><button class="bs" onclick="Salon.partager()">Envoyer le lien</button><div class="vxbar" data-tous></div></div>
+      <div id="salleliste"></div>
+      <div id="sallereglage"></div>
+      <button class="bp" id="bdemarrer" style="width:100%;margin-top:14px" onclick="mancheSuivante()">Démarrer</button>
+      <div id="sallemsg" class="netmsg" style="margin-top:8px" role="status"></div>
+      <button class="bl" onclick="quitter()">Quitter</button>
+    </div>`;
+function ecran(id){['e_menu','e_ligne','e_salle'].forEach(e=>show(e,e===id));show('accueil',true);show('partie',false);if(id==='e_menu')menu();}
+function jouer(){show('accueil',false);show('partie',true);scrollTo(0,0);}
+const pl=(n,m)=>n+' '+m+(n>1?'s':'');
+const regle=()=>({...REGLE,...Salon.d.regle});
+function manche(){const l=ents(Salon.d.manches);if(!l.length)return null;const[n,m]=l[l.length-1];return{n:+n,...m};}
+const hote=()=>Salon.joueurs().map(j=>j.i).filter(i=>Salon.present(i))[0];
+async function creer(){
+  const nom=prenom();if(!nom)return;
+  note('Création…');
+  try{await Salon.creer(nom,{regle:REGLE});note('');}catch(e){note('Connexion impossible. Vérifiez internet.',1);}
+}
+async function rejoindre(regarder){
+  const nom=prenom();if(!nom)return;
+  const code=$('code').value.trim().toUpperCase();
+  if(!code){note('Entrez le code de la partie.',1);return;}
+  note('Connexion…');
+  let err;
+  try{err=await Salon[regarder?'regarder':'rejoindre'](code,nom);}catch(e){err='Connexion impossible. Vérifiez internet.';}
+  note(err||'',!!err);
+}
+function prenom(){
+  if(!FBDB){note('Connexion impossible. Vérifiez internet.',1);return'';}
+  const n=$('nom').value.trim();
+  if(!n){note('Entrez votre prénom.',1);$('nom').focus();}
+  return n;
+}
+function note(t,err){$('netmsg').textContent=t;$('netmsg').classList.toggle('err',!!err);}
+function quitter(){
+  if(Salon.enLigne()&&!Salon.spectateur()&&manche()&&!confirm('Quitter la partie ?'))return;
+  Salon.quitter();oublie();ecran('e_menu');
+}
+function regler(r){if(Salon.slot===hote())Salon.ref('regle').set({...regle(),...r});}
+
+function salle(){
+  ecran('e_salle');
+  const r=regle(),h=hote(),moi=Salon.slot>=0&&Salon.slot===h,la=Salon.joueurs().filter(j=>Salon.present(j.i));
+  $('sallecode').textContent=Salon.code;
+  const spec=ents(D().spectators).map(([,s])=>s.n);
+  $('salleliste').innerHTML=la.map(j=>`<div>${esc(j.nom)}${j.i===h?' 👑':''}</div>`).join('')+(spec.length?`<div class="netmsg">👁 ${esc(spec.join(', '))}</div>`:'');
+  $('sallereglage').innerHTML=reglages(moi,r);
+  show('bdemarrer',moi);$('bdemarrer').disabled=la.length<2;
+  $('sallemsg').textContent=moi?(la.length<2?'En attente d\'un deuxième joueur…':''):'En attente que '+(h===undefined?'quelqu\'un':Salon.nomDe(h))+' démarre…';
+}
+let BASE='',TMSG=0;
+function base(t){BASE=t;if(!TMSG)$('msg').textContent=t;}
+const annonce=t=>{clearTimeout(TMSG);$('msg').textContent=t;$('sallemsg').textContent=t;TMSG=setTimeout(()=>{TMSG=0;$('msg').textContent=BASE;if(Salon.enLigne()&&!manche())salle();},3000);};
+async function demarre(){
+  $('accueil').insertAdjacentHTML('beforeend',ECRANS);
+  Chat.monter();menu();
+  $('nom').value=load('yams_prenom')||'';
+  const lien=new URLSearchParams(location.search).get('code');
+  if(lien)history.replaceState(null,'',location.pathname);
+  if(await Salon.reprendre().catch(()=>false))return;
+  if(lien){
+    $('code').value=lien.toUpperCase().slice(0,8);
+    ecran('e_ligne');show('bcreer',false);show('oucode',false);$('bjoin').className='bp';
+    if(!$('nom').value)$('nom').focus();
+  }
+}
