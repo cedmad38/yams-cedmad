@@ -163,7 +163,7 @@ const Salon={
     if(d.mode!==this.jeu){
       const g=GENRES[d.mode];
       if(!g)return{err:'Cette partie est trop ancienne.'};
-      location.href=g[1]+'?code='+encodeURIComponent(code);
+      (window.allerA||(u=>location.href=u))(g[1]+'?code='+encodeURIComponent(code));
       return{err:'C\'est une partie de '+g[0]+', on y va…'};
     }
     return{d};
