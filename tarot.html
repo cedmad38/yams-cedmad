@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#07060f">
 <meta name="robots" content="noindex">
 <title>Tarot</title>
-<link rel="stylesheet" href="commun.css?v=2">
+<link rel="stylesheet" href="commun.css?v=3">
 <style>
   .choix{margin-bottom:12px}
   .choix .lib{margin-bottom:6px}
@@ -123,7 +123,7 @@
 <script src="vocal.js?v=1"></script>
 <script src="fete.js?v=1"></script>
 <script src="tarot.js?v=1"></script>
-<script src="commun.js?v=19"></script>
+<script src="commun.js?v=20"></script>
 <script>
 const K=Tarot;
 let SOLO=null,VU={cle:'',c:''},ANIM=0,TORDI=0,ENVOI=false,LEVE=-1,ECART=new Set(),DER=false,TDER=0;
@@ -267,7 +267,7 @@ function avance(){
   peint({...s0,mains:s.mains,tour:-1,connu:s.phase==='jeu'?s.connu:s0.connu||!!v.roi,pli:[...s0.pli,{j:v.j,c}]});
   const el=$('pli').lastElementChild,[px,py]=place(e,v.j);sonCarte();
   let dep=loin(e,v.j);
-  if(mien&&e.moi===v.j){const b=$('table').getBoundingClientRect();dep=[mien.left+mien.width/2-b.left-b.width/2,mien.top+mien.height/2-b.top-b.height/2];}
+  if(mien&&e.moi===v.j){const b=$('table').getBoundingClientRect(),z=b.width/$('table').offsetWidth;dep=[(mien.left+mien.width/2-b.left-b.width/2)/z,(mien.top+mien.height/2-b.top-b.height/2)/z];}
   if(!calme())el.animate([{transform:`translate(${dep[0]}px,${dep[1]}px) rotate(${(v.j%3-1)*8}deg)`},{transform:`translate(${px}px,${py}px)`}],{duration:240,easing:'cubic-bezier(.2,.7,.3,1)'});
   if(v.roi){base(v.j===s.pren.j?qui+' avait appelé sa propre carte !':solo?'Vous êtes le partenaire de '+nomJ(e,s.pren.j):qui+' est le partenaire de '+(s.pren.j===e.moi&&!e.m?'votre équipe':nomJ(e,s.pren.j)));sonAir([[0,.1,.15],[4,.2,.15],[7,.3,.3]],.18);}
   if(v.pli===undefined){apres(fin,v.roi?1500:300);return;}

@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#07060f">
 <meta name="robots" content="noindex">
 <title>Petit bac</title>
-<link rel="stylesheet" href="commun.css?v=2">
+<link rel="stylesheet" href="commun.css?v=3">
 <style>
   /* ── La lettre et le temps, toujours visibles ── */
   #bandeau{position:sticky;top:0;z-index:4;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin:0 6px 8px;padding:6px 8px;border-radius:16px;background:rgba(12,14,34,.92);border:1px solid var(--verre-bord)}
@@ -52,7 +52,7 @@
   .cats button{border:1.500px solid var(--verre-bord);border-radius:99px;min-height:38px;padding:0 13px;font-size:14px;font-weight:600;color:#fff;background:rgba(255,255,255,.08);cursor:pointer}
   .cats [aria-pressed=true]{background:var(--or);color:#2a1500;border-color:var(--or)}
   details summary{cursor:pointer;min-height:44px;display:grid;place-items:center;font-weight:700}
-  .jeu #chat{display:none!important}
+  @media (max-width:639px),(max-height:519px){.jeu #chat{display:none!important}}
   @media (prefers-reduced-motion:reduce){#tirage .sort{animation:none}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -97,7 +97,7 @@
 
 <script src="vocal.js?v=1"></script>
 <script src="fete.js?v=1"></script>
-<script src="commun.js?v=19"></script>
+<script src="commun.js?v=20"></script>
 <script src="mots.js?v=1"></script>
 <script src="bac.js?v=1"></script>
 <script>

@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#07060f">
 <meta name="robots" content="noindex">
 <title>Scopa</title>
-<link rel="stylesheet" href="commun.css?v=2">
+<link rel="stylesheet" href="commun.css?v=3">
 <style>
   .choix{margin-bottom:12px}
   .choix .lib{margin-bottom:6px}
@@ -102,7 +102,7 @@
 <script src="fete.js?v=1"></script>
 <script src="italiennes.js?v=1"></script>
 <script src="scopa.js?v=1"></script>
-<script src="commun.js?v=19"></script>
+<script src="commun.js?v=20"></script>
 <script>
 const K=Scopa,carte=Ital.carte;
 let SOLO=null,VU={cle:'',c:''},ANIM=0,TORDI=0,ENVOI=false,LEVE=-1;
@@ -204,7 +204,7 @@ function dessine(){
   if(!ANIM)peint();
   if(VU.c!==e.c&&!ANIM)avance();
 }
-const centre=el=>{const a=el.getBoundingClientRect(),b=$('table').getBoundingClientRect();return[a.left+a.width/2-b.left-3,a.top+a.height/2-b.top-3];};
+const centre=el=>{const a=el.getBoundingClientRect(),b=$('table').getBoundingClientRect(),z=b.width/$('table').offsetWidth;return[(a.left+a.width/2-b.left)/z-3,(a.top+a.height/2-b.top)/z-3];};
 /* D'où part une carte, et où vont les cartes prises : la main, le siège d'un autre, ou le bas de la table pour nous */
 const chez=(e,j)=>{const x=rel(e,j)&&$('sieges').querySelector(`[data-s="${j}"]`);return x?centre(x):[$('table').clientWidth/2,$('table').clientHeight+60];};
 /* Un coup à la fois : la carte part, montre ce qu'elle prend, puis tout s'en va chez le gagnant */

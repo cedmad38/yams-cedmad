@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#07060f">
 <meta name="robots" content="noindex">
 <title>Rummi</title>
-<link rel="stylesheet" href="commun.css?v=2">
+<link rel="stylesheet" href="commun.css?v=3">
 <style>
   .choix{margin-bottom:12px}
   .choix .lib{margin-bottom:6px}
@@ -107,7 +107,7 @@
 <script src="vocal.js?v=1"></script>
 <script src="fete.js?v=1"></script>
 <script src="rummi.js?v=1"></script>
-<script src="commun.js?v=19"></script>
+<script src="commun.js?v=20"></script>
 <script>
 const K=Rummi;
 let SOLO=null,VU={cle:'',c:''},ANIM=0,TORDI=0,ENVOI=false;
@@ -355,11 +355,11 @@ function peint(force){
   const A=$('table'),B=$('chevalet');
   A.className=(bil?'petit ':moi<0?'haut ':'')+(joue?'':'fixe');B.className=joue?'':'fixe';
   show('chevalet',moi>=0&&!bil);show('actes',moi>=0&&!bil);
-  A.style.setProperty('--w',taille(T.map(g=>g.length),A.clientWidth-15,A.clientHeight-14,38,20,4,6,10)+'px');
+  A.style.setProperty('--w',taille(T.map(g=>g.length),A.clientWidth-15,A.clientHeight-14,innerWidth>=640&&innerHeight>=600?54:38,20,4,6,10)+'px');
   A.innerHTML=T.map((g,i)=>{const k=K.combi(g);return`<div class="gr ${k?'':'faux'}" data-g="${i}">${(k?k.c:g).map((c,q)=>tuile(c,(neuf.has(c)?'neuf ':'')+(sel.includes(c)?'sel':''),k?k.v[q]:0)).join('')}</div>`;}).join('')||`<div id="vide">${joue?'Touchez vos tuiles, puis touchez la table pour les poser':'La table est vide'}</div>`;
   const R=main.filter(c=>!pose.has(c)).sort(TRI[tri()]);
   if(moi>=0&&!bil){
-    B.style.setProperty('--w',taille(R.map(()=>1),B.clientWidth-11,B.clientHeight-10,44,20,0,3,3)+'px');
+    B.style.setProperty('--w',taille(R.map(()=>1),B.clientWidth-11,B.clientHeight-10,innerWidth>=640&&innerHeight>=600?56:44,20,0,3,3)+'px');
     B.innerHTML=R.map(c=>tuile(c,(c===s.vient[moi]?'neuf ':'')+(sel.includes(c)?'sel':''))).join('');
   }
   if(avant.size)document.querySelectorAll('#partie [data-t]').forEach(x=>{

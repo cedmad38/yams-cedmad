@@ -277,12 +277,12 @@ const Chat={
     i.onkeydown=e=>{if(e.key==='Enter')this.envoyer();};
     addEventListener('scroll',()=>{if(this.nouveau&&!this.sonne&&this.visible())this.lu();},{passive:true});
   },
-  ouvrir(){this.vu=null;$('chatmsgs').innerHTML='';show('chat',true);},
+  ouvrir(){this.vu=null;$('chatmsgs').innerHTML='';show('chat',true);document.body.classList.add('causette');},
   fermer(){
     this.pause();
     Object.values(this.ecrit).forEach(t=>clearTimeout(t.fin));clearTimeout(this.tSonne);
     this.ecrit={};this.nouveau=null;this.sonne=false;$('chatin').value='';
-    this.alerte();show('chat',false);show('regard',false);show('chatspec',false);
+    this.alerte();show('chat',false);document.body.classList.remove('causette');show('regard',false);show('chatspec',false);
   },
   monNom(){return(Salon.slot<0?'👁 ':'')+Salon.nom;},
   envoyer(){
@@ -428,6 +428,7 @@ let BASE='',TMSG=0;
 function base(t){BASE=t;if(!TMSG)$('msg').textContent=t;}
 const annonce=t=>{clearTimeout(TMSG);$('msg').textContent=t;$('sallemsg').textContent=t;TMSG=setTimeout(()=>{TMSG=0;$('msg').textContent=BASE;if(Salon.enLigne()&&!manche())salle();},3000);};
 async function demarre(){
+  document.documentElement.dataset.jeu=Salon.jeu;
   $('accueil').insertAdjacentHTML('beforeend',ECRANS);
   Chat.monter();menu();
   $('nom').value=load('yams_prenom')||'';
