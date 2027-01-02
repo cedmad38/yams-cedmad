@@ -391,16 +391,14 @@
     /* Écran large : la feuille à gauche sur toute la hauteur, les dés et la discussion à droite */
     @media (min-width:900px) and (min-height:520px) and (min-aspect-ratio:1/1){
       #yg{max-width:none}
-      #ygame,#ygame.seul,#ygame:has(.vuede){--rh:clamp(19px,calc((100svh - 122px)/17),52px);display:grid;grid-template:"tete tete" auto "carte des" auto "carte cmd" auto "carte msg" auto "carte chat" minmax(0,1fr)/minmax(0,1fr) clamp(360px,36vw,560px);column-gap:14px;height:100svh;min-height:0;padding:0 14px 12px}
-      #ygame.seul{grid-template:"tete tete" auto "carte des" 1fr "carte cmd" auto "carte msg" 1fr/minmax(0,1fr) clamp(360px,36vw,560px)}
+      #ygame,#ygame.seul,#ygame:has(.vuede){--rh:clamp(19px,calc((100svh - 122px)/17),52px);display:grid;grid-template:"tete tete" auto "carte chat" minmax(0,1fr) "carte des" auto "carte cmd" auto "carte msg" auto/minmax(0,1fr) clamp(360px,36vw,560px);column-gap:14px;height:100svh;min-height:0;padding:0 14px 12px}
       #ygame .tete{grid-area:tete;padding:4px 0}
       #ycard{grid-area:carte;margin:0;align-self:start}
       #ycard:has(.vuede){--rh:clamp(19px,calc((100svh - 156px)/17),52px)}
-      #yfelt{grid-area:des;margin:0}
-      #ygame.seul #yfelt{align-self:end}
+      #yfelt{grid-area:des;margin:12px 0 0}
       .cmd{grid-area:cmd;padding:20px 2px 0}
-      #ymsg{grid-area:msg}
-      #ychatarea{grid-area:chat;min-height:0;margin:2px 0 0}
+      #ymsg{grid-area:msg;margin-bottom:0}
+      #ychatarea{grid-area:chat;min-height:0;margin:0}
       #ycount{max-width:980px;margin:0 auto}
       #ystart{padding-top:max(5svh,24px)}
     }
@@ -1749,7 +1747,7 @@ function chatListen(){
 </script>
 <script type="module">
   try {
-    const { createDice } = await import('./des3d.js?v=2');
+    const { createDice } = await import('./des3d.js?v=3');
     start3D(createDice);
   } catch (e) { console.warn('Dés 3D indisponibles, dés simples utilisés', e); }
 </script>

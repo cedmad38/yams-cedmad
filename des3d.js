@@ -257,7 +257,8 @@ UPRIGHT[6] = yawQ.map(y => y.clone().multiply(new T.Quaternion().setFromAxisAngl
 const nearest = (v, q) => UPRIGHT[v].reduce((a, b) => (Math.abs(a.dot(q)) >= Math.abs(b.dot(q)) ? a : b));
 
 export function createDice(tray, opts = {}) {
-  const ABOVE = opts.above ?? 190, BELOW = 14, TILT = .24, D = 20;
+  let ABOVE = opts.above ?? 190;
+  const ABOVE0 = ABOVE, BELOW = 14, TILT = .24, D = 20;
   const renderer = new T.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
@@ -297,6 +298,8 @@ export function createDice(tray, opts = {}) {
     const box = tray.getBoundingClientRect(), bleed = Math.max(0, Math.min(140, Math.floor(Math.min(box.left, innerWidth - box.right)) + tray.clientLeft));
     const v = w + bleed * 2;
     if (w === W && v === V && h === trayH && s === S) return true;
+    /* Gros dés (tablette, ordinateur) : plus de hauteur au-dessus du tapis, sans dépasser le haut de l'écran */
+    ABOVE = s > 46 ? Math.max(ABOVE0, Math.min(Math.round(ABOVE0 * s / 46), Math.floor(box.top))) : ABOVE0;
     W = w; V = v; trayH = h; S = s; H = trayH + ABOVE + BELOW;
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2.5));
     renderer.setSize(V, H, false);
