@@ -13,7 +13,8 @@
   let appli=false;
   try{if(new URLSearchParams(location.search).has('appli'))sessionStorage.setItem('appli','1');appli=sessionStorage.getItem('appli')==='1';}catch(e){}
   const petit=Math.min(screen.width,screen.height)<500;
-  if(!va||haut.fullscreenEnabled===false||appli||petit)return;
+  installer();
+  if(!va||haut.fullscreenEnabled===false||(appli&&/Android/.test(navigator.userAgent))||petit)return;
   const veut=v=>{try{if(v===undefined)return sessionStorage.getItem('plein')==='1';sessionStorage.setItem('plein',v?'1':'0');}catch(e){return false;}};
   const entre=()=>{try{const p=va.call(R,{navigationUI:'hide'});if(p&&p.catch)p.catch(()=>{});}catch(e){}};
   const trace={non:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',oui:'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5'};
@@ -64,4 +65,40 @@
     (son?son.parentNode:ici.getElementById('accueil'))?.append(b);
     peint();
   });
+
+  /* ── Bouton « Installer » de l'accueil : pose l'icône des jeux sur la tablette ou l'ordinateur ── */
+  function installer(){
+    const ua=navigator.userAgent,android=/Android/.test(ua),ipad=/iPad/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1);
+    if(!interne)addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__installe=e;});
+    if(appli||Math.min(screen.width,screen.height)<500)return;
+    ici.addEventListener('DOMContentLoaded',()=>{
+      const ac=ici.getElementById('accueil');
+      if(!ac||ici.querySelector('.btson.coin'))return;
+      const b=ici.createElement('button');b.type='button';b.className='bi';b.id='installer';
+      b.style.cssText='position:fixed;z-index:5;left:8px;top:calc(8px + env(safe-area-inset-top));width:auto;padding:0 14px;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700';
+      b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Installer';
+      b.onclick=async()=>{
+        const p=socle.__installe;
+        if(p){socle.__installe=null;try{await p.prompt();const c=await p.userChoice;if(c.outcome==='accepted')b.remove();return;}catch(e){}}
+        if(dedans())try{await sort.call(haut);}catch(e){}
+        aide();
+      };
+      ac.append(b);
+    });
+    function aide(){
+      const safari=/Safari/.test(ua)&&!/Chrome|Chromium|CriOS|Edg|OPR|Firefox|FxiOS/.test(ua),firefox=/Firefox|FxiOS/.test(ua),samsung=/SamsungBrowser/.test(ua),chrome=/Chrome/.test(ua)&&!/Edg|OPR|SamsungBrowser|; wv\)|GSA/.test(ua);
+      const l=ipad?['Touchez le bouton Partager (un carré avec une flèche vers le haut).','Choisissez « Sur l\'écran d\'accueil », puis « Ajouter ».']
+        :android?(chrome?['Touchez les trois points ⋮ en haut à droite de Chrome.','Choisissez « Ajouter à l\'écran d\'accueil » ou « Installer l\'application ».','Validez avec « Installer » ou « Ajouter ».']
+          :samsung?['Touchez les trois traits en bas à droite.','Choisissez « Ajouter la page à », puis « Écran d\'accueil ».']
+          :['Ouvrez cette page avec l\'application Chrome.','Touchez à nouveau le bouton « Installer ».'])
+        :safari?['Dans la barre de menus, tout en haut, ouvrez « Fichier ».','Choisissez « Ajouter au Dock », puis « Ajouter ».']
+        :firefox?['Firefox ne sait pas installer un site.','Ouvrez cette page avec Chrome ou Safari, puis touchez « Installer ».']
+        :['Ouvrez le menu ⋮ en haut à droite de Chrome.','Choisissez « Caster, enregistrer et partager », puis « Installer la page en tant qu\'application ».'];
+      const d=ici.createElement('div');d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
+      d.style.cssText='position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:16px;background:rgba(4,5,16,.72)';
+      d.innerHTML='<div style="max-width:440px;background:#fff;color:#14204a;border-radius:20px;padding:20px 22px;text-align:left;font-size:17px;line-height:1.45"><b style="font-size:20px">Installer les jeux</b><ol style="margin:10px 0 16px;padding-left:22px">'+l.map(x=>'<li style="margin:6px 0">'+x+'</li>').join('')+'</ol><button class="bp" type="button" style="width:100%">J\'ai compris</button></div>';
+      d.onclick=e=>{if(e.target===d||e.target.tagName==='BUTTON')d.remove();};
+      ici.body.append(d);d.querySelector('button').focus();
+    }
+  }
 })();
