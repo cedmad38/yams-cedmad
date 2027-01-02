@@ -299,7 +299,7 @@ export function createDice(tray, opts = {}) {
     const v = w + bleed * 2;
     if (w === W && v === V && h === trayH && s === S) return true;
     /* Gros dés (tablette, ordinateur) : plus de hauteur au-dessus du tapis, sans dépasser le haut de l'écran */
-    ABOVE = s > 46 ? Math.max(ABOVE0, Math.min(Math.round(ABOVE0 * s / 46), Math.floor(box.top))) : ABOVE0;
+    ABOVE = s > 46 ? Math.max(ABOVE0, Math.min(Math.round(ABOVE0 * s / 46 * 1.3), Math.floor(box.top))) : ABOVE0;
     W = w; V = v; trayH = h; S = s; H = trayH + ABOVE + BELOW;
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2.5));
     renderer.setSize(V, H, false);
@@ -343,7 +343,7 @@ export function createDice(tray, opts = {}) {
     roll(ids, values, wait = 0) {
       if (!layout() || !ids.length) return Promise.resolve();
       const me = ++token; rolling = true;
-      const halfW = W / 2 / S, box = { x0: -halfW + .1, x1: halfW - .1, y0: -trayH / 2 / S + .05, y1: (trayH / 2 + ABOVE * .62) / S };
+      const halfW = W / 2 / S, box = { x0: -halfW + .1, x1: halfW - .1, y0: -trayH / 2 / S + .05, y1: (trayH / 2 + (S > 46 ? Math.min(ABOVE / 1.3, ABOVE0 * S / 46) : ABOVE) * .62) / S };
       const statics = [];
       values.forEach((v, i) => { rest(i, v); if (!ids.includes(i)) statics.push(slot(i)); });
       const rnd = (a, b) => a + Math.random() * (b - a);
