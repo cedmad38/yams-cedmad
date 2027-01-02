@@ -176,6 +176,15 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px so
 @media (min-width:1400px) and (min-height:1000px) and (min-aspect-ratio:1/1){#partie{--z:1.6}}
 @media (min-width:740px) and (min-height:360px) and (max-height:719px) and (min-aspect-ratio:1/1){#partie{--z:1;--rlo:404px}#partie>#table#table{min-height:150px}}
 
+/* Petite tablette en plein écran (850 x 530 environ) */
+@media (min-width:740px) and (min-height:360px) and (max-height:599px) and (min-aspect-ratio:1/1){
+  #partie>#table#table{flex-basis:100px}
+  [data-jeu=lo] #partie,[data-jeu=un] #partie{--z:.82}
+  [data-jeu=un] #main,[data-jeu=ra] #main{min-height:74px;margin-top:8px}
+  [data-jeu=rk] #chevalet{height:112px}
+  [data-jeu=lo] #partie>#cartons{width:calc(100% - 12px);grid-template-columns:repeat(auto-fit,minmax(270px,1fr));align-items:start}
+  [data-jeu=lo] #partie .carton>*{height:36px}
+}
 /* Petite tablette à l'horizontale (850 x 400 environ) : tout est resserré, l'en-tête passe à droite du plateau */
 @media (min-width:740px) and (min-height:360px) and (max-height:519px) and (min-aspect-ratio:1/1){
   #page #partie{--z:.78;--cote:clamp(262px,32vw,420px)}

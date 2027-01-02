@@ -4,9 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07060f">
+<link rel="manifest" href="jeux.webmanifest">
+<link rel="apple-touch-icon" href="icone-192.png">
 <meta name="robots" content="noindex">
 <title>Touché-coulé</title>
-<link rel="stylesheet" href="commun.css?v=4">
+<link rel="stylesheet" href="commun.css?v=5">
 <style>
   /* ── Une mer : 10 × 10 cases de côté --u ── */
   #zone{--c:min(calc((100vw - 32px)/10),calc((100svh - var(--reste))/10),48px);position:relative;width:calc(var(--c)*10 + 16px);margin:0 auto;padding:14px 0 0 16px}
@@ -70,6 +72,7 @@
 </head>
 <body>
 <script src="famille.js?v=1"></script>
+<script src="plein.js?v=1"></script>
 <div id="page">
   <div id="accueil">
     <a class="bi coin g" href="index.html" aria-label="Tous les jeux" style="text-decoration:none">&#8249;</a>
