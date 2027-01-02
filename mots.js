@@ -1,0 +1,25 @@
+/* Les mots de Dessine et devine. Après une modification, augmenter le ?v= dans dessine.html. */
+const MOTS={
+facile:'chat,chien,lapin,poisson,oiseau,tortue,escargot,papillon,abeille,araignée,serpent,souris,vache,cochon,mouton,cheval,poule,canard,éléphant,girafe,lion,singe,crocodile,ours,grenouille,hérisson,coccinelle,dauphin,baleine,crabe,pieuvre,pingouin,dinosaure,dragon,licorne,fantôme,sorcière,princesse,pirate,robot,clown,maison,château,tente,igloo,porte,fenêtre,lit,chaise,table,lampe,arbre,fleur,feuille,champignon,cactus,soleil,lune,étoile,nuage,pluie,arc-en-ciel,neige,montagne,île,feu,voiture,camion,bus,train,avion,bateau,vélo,fusée,tracteur,hélicoptère,ballon,cerf-volant,balançoire,toboggan,poupée,nounours,cadeau,bougie,gâteau,glace,bonbon,sucette,pizza,frites,œuf,fromage,pain,pomme,banane,fraise,cerise,carotte,citron,raisin,ananas,pastèque,tomate,bras,main,pied,œil,nez,bouche,oreille,dent,chapeau,lunettes,chaussure,chaussette,pantalon,robe,gant,écharpe,parapluie,sac,clé,crayon,livre,ciseaux,horloge,téléphone,télévision,cœur,couronne,épée,trésor,sapin,père Noël,bonhomme de neige,tambour,guitare,pelle,échelle,marteau',
+moyen:'accordéon,aimant,allumette,ambulance,ampoule,ancre,antenne,aquarium,arrosoir,ascenseur,aspirateur,astronaute,autoroute,baguette,baignoire,balai,barbecue,berceau,bibliothèque,bouée,boulanger,bowling,boxe,brosse à dents,brouette,cabane,camping,canapé,caravane,carnaval,cascade,casque,castor,catapulte,centaure,chameau,chaudron,cheminée,chef d’orchestre,cigogne,coffre-fort,concert,confiture,coquillage,corbeau,cow-boy,cuisinier,cyclope,dentiste,désert,détective,douche,échecs,éclair,écureuil,église,embouteillage,enveloppe,épouvantail,escalier,escalade,facteur,feu d’artifice,flamant rose,football,fourchette,fourmi,gorille,grotte,hamac,hamburger,haltère,hibou,homard,hôpital,iceberg,jongleur,jumelles,kangourou,karaté,koala,labyrinthe,lasso,lave-linge,loupe,manège,mariage,masque,médaille,méduse,menottes,micro,microscope,miroir,momie,moto,moulin,moustache,moustique,natation,ninja,oreiller,palmier,panda,panier,parachute,passeport,patinage,peigne,peinture,perroquet,phare,photographe,piscine,plongeur,policier,pompier,pont,pyramide,radeau,radiateur,raquette,réfrigérateur,réveil,rhinocéros,roi,sablier,sandwich,scie,sirène,ski,sous-marin,spaghetti,squelette,surf,tatouage,taxi,tennis,thermomètre,tigre,toilettes,tondeuse,tornade,tour Eiffel,trampoline,trottinette,vampire,vétérinaire,violon,volcan,zèbre,zombie',
+dur:'alphabet,anniversaire,apiculteur,arbitre,archéologue,atterrissage,avalanche,avocat,bagarre,bricolage,brouillard,cambrioleur,canicule,cauchemar,célébrité,champion,chatouilles,chirurgien,code secret,colère,coup de foudre,coup de soleil,courant d’air,cupidon,déguisement,déménagement,douane,dynamite,écho,éclipse,électricité,embrassade,empreinte,équilibre,espion,évasion,extraterrestre,famille,fièvre,funambule,galaxie,gourmandise,gravité,grève,grimace,hypnose,inondation,insomnie,jalousie,jardinage,justice,karaoké,légende,lune de miel,magicien,maladresse,marathon,marée basse,météo,mille-pattes,mirage,moisson,naufrage,nostalgie,nuit blanche,paparazzi,paresse,parfum,pique-nique,plombier,poisson d’avril,pourboire,préhistoire,prison,promesse,puzzle,randonnée,rançon,rendez-vous,résolution,retard,retraite,ronflement,saut à l’élastique,secret,sieste,sommet,somnambule,souvenir,statue de la Liberté,superstition,surprise,télécommande,télépathie,tempête,timidité,tremblement de terre,tricheur,tricot,trou noir,vengeance,vertige,victoire,vide-grenier,voisin,voyage dans le temps,yoga'
+};
+for(const k in MOTS)MOTS[k]=[...new Set(MOTS[k].split(','))];
+/* Sans accent, sans article, sans espace : « L’Éléphant » → « elephant » */
+const lisse=t=>String(t||'').toLowerCase().replace(/œ/g,'oe').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,' ').trim().replace(/^(les?|la|l|une?|des|du|de la)\s+/,'').replace(/[^a-z0-9]/g,'');
+/* Comme ça se prononce : « elefan » et « éléphants » donnent la même chose */
+const oreille=t=>lisse(t).replace(/ph/g,'f').replace(/e?au/g,'o').replace(/ch/g,'S').replace(/h/g,'').replace(/qu|ck|c(?![eiy])/g,'k').replace(/c/g,'s').replace(/g(?=[eiy])/g,'j').replace(/y/g,'i').replace(/z/g,'s').replace(/(.)\1+/g,'$1').replace(/(a|e)i(?=n)/g,'i').replace(/(a|e)i/g,'e').replace(/[ae][nm](?![aeiou])/g,'A').replace(/i[nm](?![aeiou])/g,'I').replace(/(er|et|ez)$/,'e').replace(/[estdxp]+$/,'');
+/* Un autre mot de la liste, bien écrit, n'est jamais pris pour une faute (oreille, oreiller) */
+const CONNUS=new Set(Object.values(MOTS).flat().map(lisse));
+function juste(t,mot){
+  const a=lisse(t),b=lisse(mot);if(!a)return false;
+  return a===b||a.replace(/[sx]$/,'')===b.replace(/[sx]$/,'')||(b.length>3&&!CONNUS.has(a)&&oreille(t).length>1&&oreille(t)===oreille(mot));
+}
+/* À une faute près */
+function presque(t,mot){
+  const a=lisse(t),b=lisse(mot);
+  if(b.length<4||Math.abs(a.length-b.length)>1||a.length<3)return false;
+  let i=0;while(i<a.length&&a[i]===b[i])i++;
+  const x=a.slice(i),y=b.slice(i);
+  return x.slice(1)===y.slice(1)||x===y.slice(1)||x.slice(1)===y;
+}

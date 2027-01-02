@@ -1,0 +1,10 @@
+{
+  "rules": {
+    "f": {
+      "$cle": {
+        ".read": "root.child('cles').child($cle).val() === true",
+        ".write": "root.child('cles').child($cle).val() === true"
+      }
+    }
+  }
+}

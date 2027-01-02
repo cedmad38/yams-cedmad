@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07060f">
+<link rel="manifest" href="jeux.webmanifest">
+<link rel="apple-touch-icon" href="icone-192.png">
+<meta name="robots" content="noindex">
+<title>Rummi</title>
+<link rel="stylesheet" href="commun.css?v=5">
+<style>
+  .choix{margin-bottom:12px}
+  .choix .lib{margin-bottom:6px}
+  .choix .rang{display:flex;flex-wrap:wrap;gap:8px}
+  .choix .rang button{flex:1 1 28%;padding:0 6px}
+  .choix .rang [aria-pressed=true]{background:var(--or);color:#2a1500;border-color:var(--or)}
+  .regles{font-size:14px;line-height:1.45;color:var(--txt2);text-align:left;margin:0;padding-left:18px}
+  .regles b{color:#fff}
+
+  /* ── Table ── */
+  #table{display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;height:clamp(230px,calc(100svh - 326px),560px);margin:0 6px;padding:7px;border-radius:18px;background:radial-gradient(ellipse at 50% 45%,#2c7a63,#175043 68%,#0d342c);border:3px solid #6b4220;box-shadow:inset 0 0 26px rgba(0,0,0,.45),0 8px 24px rgba(0,0,0,.55);overflow:hidden auto}
+  #table.haut{height:clamp(230px,calc(100svh - 190px),640px)}
+  #table.petit{height:250px}
+  #table,#chevalet{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .gr{display:flex;flex-wrap:wrap;padding:2px;border-radius:6px;background:rgba(0,0,0,.2);height:max-content}
+  .gr.faux{background:rgba(255,70,60,.5);box-shadow:0 0 0 1.5px #ff8d80}
+  .gr.cible,#table.cible{box-shadow:0 0 0 3px #ffd45e}
+  .tu{position:relative;box-sizing:border-box;width:var(--w);height:calc(var(--w)*1.34);display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #b9ab8d;border-bottom-width:2px;border-radius:calc(var(--w)*.14);background:linear-gradient(#fffdf6,#f3ead6);font-family:var(--font);color:#17171e;cursor:pointer;touch-action:none}
+  .tu b{font-size:calc(var(--w)*.62);line-height:1;font-weight:900;letter-spacing:-.04em}
+  .tu i{font-style:normal;font-size:calc(var(--w)*.3);line-height:1.05}
+  .c1{color:#d0182a}.c2{color:#1457cc}.c3{color:#d96a00}.c4{color:#7a2fb5}
+  .c4 b{font-size:calc(var(--w)*.72)}
+  .tu.neuf{background:linear-gradient(#fff2b8,#ffdc78);border-color:#c98d10}
+  .tu.sel{outline:3px solid #ff3fa4;outline-offset:-1px;z-index:2;transform:translateY(-3px)}
+  .tu.part{opacity:.25}
+  .fixe .tu{cursor:default;touch-action:auto}
+  #vide{margin:auto;padding:0 20px;text-align:center;font-size:15px;color:rgba(255,255,255,.75)}
+  #ligne{display:flex;align-items:center;justify-content:center;gap:8px;min-height:28px;padding:0 8px}
+  #temps{flex:none;min-width:40px;padding:0 7px;border-radius:9px;background:#fff;color:#1b1b22;font-size:14px;line-height:21px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
+  #temps:empty{display:none}
+  #temps.vite{background:#d0182a;color:#fff}
+  #chevalet{display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:3px;height:120px;margin:0 6px;padding:5px;border-radius:12px;background:linear-gradient(#b67a45,#8a5428 48%,#a56b3a 52%,#6f401c);border:2px solid #5a3214}
+  #chevalet.cible{box-shadow:0 0 0 3px #ffd45e}
+  #fantome{position:fixed;left:0;top:0;z-index:50;display:flex;pointer-events:none;--w:40px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.6))}
+  #actes{display:flex;gap:7px;margin:7px 6px 0;min-height:52px}
+  #actes button{flex:1;min-width:0;padding:0 4px;min-height:52px;font-size:16px}
+  #actes .bp{flex:1.5;font-size:18px}
+  #actes button:disabled{opacity:.45}
+  #cri{position:fixed;left:0;right:0;top:32svh;z-index:40;display:grid;place-items:center;pointer-events:none;text-align:center;font-size:60px;line-height:1.05;font-weight:900;color:#ffd45e;-webkit-text-stroke:1.5px #7a1020;text-shadow:0 4px 0 #7a1020,0 8px 26px #000;animation:cri 1.9s ease-out forwards}
+  #cri small{display:block;font-size:22px;-webkit-text-stroke:0;color:#fff;text-shadow:0 1px 8px #000,0 0 3px #000}
+  @keyframes cri{0%{transform:scale(.3) rotate(-10deg);opacity:0}15%{transform:scale(1.12) rotate(-4deg);opacity:1}82%{transform:scale(1) rotate(-4deg);opacity:1}to{opacity:0}}
+
+  .fin th{padding:3px 6px;font-size:13px;color:var(--txt2);text-align:right}.fin th:first-child{text-align:left}
+  .fin table{width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:15px}
+  .fin td{padding:5px 6px;border-top:1px solid rgba(255,255,255,.16);text-align:right;font-variant-numeric:tabular-nums}
+  .fin td:first-child{text-align:left}
+  .fin td:last-child{font-weight:800;color:var(--or)}
+  #msg{padding:0;min-width:0}
+  #suite{padding:0 6px}
+  #suite button{width:100%;margin-top:6px}
+  .joueurs button{padding:0 8px}
+</style>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+</head>
+<body>
+<script src="famille.js?v=1"></script>
+<script src="plein.js?v=3"></script>
+<div id="page">
+  <div id="accueil">
+    <a class="bi coin g" href="index.html" aria-label="Tous les jeux" style="text-decoration:none">&#8249;</a>
+    <button class="bi btson coin d" onclick="sonBascule()"></button>
+    <div class="titre">Rummi</div>
+    <div class="signe">par Cedmad</div>
+    <div id="e_menu">
+      <div class="ygcard pile">
+        <button class="bp" onclick="ecran('e_ligne')">Jouer en famille</button>
+        <button class="bs" id="reprise" style="display:none" onclick="soloReprendre()">Reprendre ma partie en solo</button>
+      </div>
+      <div class="ygcard" id="solo"></div>
+      <div class="ygcard"><p class="lib">Comment jouer</p><ul class="regles">
+        <li>Videz votre <b>chevalet</b> avant les autres</li>
+        <li>On pose des <b>suites</b> d'une même couleur (4-5-6) ou le <b>même chiffre</b> en 3 ou 4 couleurs</li>
+        <li>Première pose : <b>30 points</b> ou plus, avec vos tuiles seulement</li>
+        <li>Ensuite vous pouvez <b>déplacer toutes les tuiles</b> de la table, si tout est bon à la fin de votre tour</li>
+        <li>L'<b>étoile</b> remplace n'importe quelle tuile</li>
+        <li>Rien à poser ? Vous piochez une tuile et c'est au suivant</li>
+        <li>Pour jouer : touchez vos tuiles, puis l'endroit où les mettre. Ou faites-les glisser</li>
+        <li>Le gagnant marque les points qui restent aux autres (30 pour une étoile)</li></ul></div>
+    </div>
+  </div>
+
+  <div id="partie" style="display:none">
+    <div class="tete">
+      <button class="bi" onclick="quitter()" aria-label="Quitter">&#8249;</button>
+      <div id="titre"><b>Rummi</b> <span id="soustitre"></span></div>
+      <button class="bi btson" onclick="sonBascule()"></button>
+    </div>
+    <div class="joueurs" id="joueurs"></div>
+    <div id="table"></div>
+    <div id="ligne"><span id="temps"></span><div id="msg" role="status"></div></div>
+    <div id="chevalet"></div>
+    <div id="actes"></div>
+    <div id="suite"></div>
+    <div id="chat" class="feuille" style="display:none"></div>
+  </div>
+</div>
+
+<script src="vocal.js?v=1"></script>
+<script src="fete.js?v=1"></script>
+<script src="rummi.js?v=1"></script>
+<script src="commun.js?v=21"></script>
+<script>
+const K=Rummi;
+let SOLO=null,VU={cle:'',c:''},ANIM=0,TORDI=0,ENVOI=false;
+/* W = mon brouillon : la table telle que je l'arrange avant de valider. DRAG = tuiles au bout du doigt. */
+let W=null,DRAG=null,ATTEND=false,GLISSE=0,CHRONO=null;
+Salon.jeu='rk';
+const REGLE={niv:2,sec:0,man:1,rob:0},MAX=4;
+function stopAnim(){clearTimeout(ANIM);ANIM=0;clearTimeout(TORDI);TORDI=0;ENVOI=false;W=null;CHRONO=null;lache();$('cri')?.remove();Fete.stop();}
+function oublie(){SOLO=null;VU={cle:'',c:''};stopAnim();}
+
+// ── Réglages ──
+const rang=(t,k,l,moi,r,f)=>`<div class="choix"><p class="lib">${t}</p><div class="rang">${l.map(([v,n])=>`<button class="bs" ${moi?'':'disabled'} aria-pressed="${r[k]===v}" onclick="${f}({${k}:${v}})">${n}</button>`).join('')}</div></div>`;
+const choixRegles=(moi,r,f,rob=true)=>(rob?rang('Niveau des robots','niv',[[1,'Facile'],[2,'Moyen'],[3,'Fort']],moi,r,f):'')+rang('Temps par tour','sec',[[0,'Libre'],[60,'1 min'],[120,'2 min']],moi,r,f)+rang('Manches','man',[[1,'1'],[2,'2'],[3,'3']],moi,r,f);
+const presents=()=>Salon.joueurs().filter(j=>Salon.present(j.i));
+function reglages(moi,r){
+  const n=presents().length,l=[0,1,2].filter(x=>n+x<=MAX);
+  return choixRegles(moi,r,'regler',r.rob>0)+(l.length>1?rang('Robots en plus','rob',l.map(x=>[x,x]),moi,r,'regler'):'');
+}
+const regSolo=()=>({...REGLE,...load('rk_reg')});
+function reglerSolo(r){store('rk_reg',{...regSolo(),...r});menu();}
+function menu(){
+  const s=load('rk_solo');
+  show('reprise',!!s&&!!s.c&&K.lit(s.c,s).phase!=='fin');
+  $('solo').innerHTML=choixRegles(true,regSolo(),'reglerSolo')+'<p class="lib" style="margin-bottom:6px">Contre combien de robots ?</p><div style="display:flex;gap:6px">'+[1,2,3].map(n=>`<button class="bp" style="flex:1;padding:0 4px" onclick="soloNouveau(${n+1})">${n}</button>`).join('')+'</div>';
+}
+const graine=()=>[...crypto.getRandomValues(new Uint32Array(2))].map(x=>x.toString(36)).join('');
+
+// ── Solo ──
+function soloNouveau(n){stopAnim();SOLO={...regSolo(),n,g:graine(),don:Math.floor(Math.random()*n),c:'',id:Date.now()};store('rk_solo',SOLO);jouer();dessine();}
+function soloReprendre(){SOLO=load('rk_solo');jouer();dessine();}
+
+// ── En famille ── manches/n = {j: les 2 à 4 places (-1 = robot), g, don, niv, sec, man} ; essais/n = {c: la partie écrite, b: places confiées au téléphone}
+const D=()=>Salon.d;
+const ecrit=n=>D().essais?.[n]?.c||'';
+const regles=m=>({g:m.g,n:m.j.length,don:m.don,niv:m.niv,sec:m.sec,man:m.man});
+const resultat=(n,m)=>{const s=K.lit(ecrit(n),regles(m));return{fin:s.phase==='fin',gagne:s.gagne};};
+async function mancheSuivante(){
+  const la=Salon.joueurs().map(j=>j.i).filter(i=>Salon.present(i)),m=manche(),n=(m?.n||0)+1;
+  if(m&&!resultat(m.n,m).fin)return;
+  if(la.length<2){annonce('Il faut être au moins deux');return;}
+  const der={};ents(D().manches).forEach(([k,x])=>x.j.forEach(i=>der[i]=+k));
+  const q=[...la].sort((a,b)=>(der[a]||0)-(der[b]||0)||a-b).slice(0,MAX).sort((a,b)=>a-b),r=regle();
+  const j=[...q];for(let k=0;k<r.rob&&j.length<MAX;k++)j.push(-1);
+  await Salon.ref('manches/'+n).transaction(v=>v?undefined:{j,g:graine(),don:Math.floor(Math.random()*j.length),niv:r.niv,sec:r.sec,man:r.man,ts:firebase.database.ServerValue.TIMESTAMP});
+  Salon.ref('status').set('playing');
+}
+function scene(){
+  if(!Salon.enLigne())return SOLO&&{cle:'solo'+SOLO.id,c:SOLO.c,r:SOLO,moi:0};
+  const m=manche();if(!m)return null;
+  return{cle:Salon.code+m.n,c:ecrit(m.n),r:regles(m),m,moi:Salon.slot<0?-1:m.j.indexOf(Salon.slot)};
+}
+const vue=e=>Math.max(0,e.moi);
+
+function nomJ(e,j){
+  if(!e.m)return j?'Robot'+(e.r.n>2?' '+j:''):'Vous';
+  if(e.m.j[j]>=0)return Salon.nomDe(e.m.j[j]);
+  const l=e.m.j.map((_,k)=>k).filter(k=>e.m.j[k]<0);return'Robot'+(l.length>1?' '+(l.indexOf(j)+1):'');
+}
+/* Place jouée par un téléphone : robot, ou joueur parti qu'on a remplacé */
+const auto=(e,j)=>e.m?e.m.j[j]<0||(!Salon.present(e.m.j[j])&&!!D().essais?.[e.m.n]?.b?.[j]):j>0;
+/* Un seul téléphone fait jouer les robots : celui du premier joueur présent */
+const conduit=e=>!e.m||e.m.j.filter(i=>i>=0&&Salon.present(i)).sort((a,b)=>a-b)[0]===Salon.slot;
+const pret=e=>!!e&&!ANIM&&!ENVOI&&VU.c===e.c;
+function ajoute(x){
+  const e=scene();if(!e||VU.c!==e.c)return;
+  if(!e.m){SOLO.c+=x;store('rk_solo',SOLO);dessine();return;}
+  ENVOI=true;
+  Salon.ref(`essais/${e.m.n}/c`).transaction(c=>{c=c||'';return c===e.c?c+x:undefined;}).catch(()=>annonce('Coup non envoyé, vérifiez internet')).then(()=>{ENVOI=false;dessine();});
+}
+const etat=e=>K.lit(VU.c,e.r);
+const monTour=e=>{if(!pret(e)||e.moi<0)return false;const s=etat(e);return s.phase==='jeu'&&s.tour===e.moi;};
+function dis(x){
+  const e=scene();if(!e||e.moi<0||!pret(e))return;
+  const s=etat(e);if(s.phase==='jeu'&&s.tour!==e.moi)return;
+  if(K.possible(s,x,e.r))ajoute(x+'.');
+}
+const parti=(e,s)=>e.m&&D().presence&&s.tour>=0&&e.m.j[s.tour]>=0&&!Salon.present(e.m.j[s.tour])&&!auto(e,s.tour)?s.tour:undefined;
+function remplace(j){const e=scene();if(e?.m&&e.moi>=0&&!Salon.present(e.m.j[j]))Salon.ref(`essais/${e.m.n}/b/${j}`).set(true);}
+function assieds(j){const e=scene();if(e?.m&&e.moi<0&&Salon.slot>=0)Salon.ref(`manches/${e.m.n}/j/${j}`).transaction(x=>x===-1?Salon.slot:undefined);}
+
+// ── Mon brouillon ──
+const NOMC=['noir','rouge','bleu','orange'],SIGNE=['●','■','▲','◆'];
+const TRI={s:(a,b)=>K.estJ(a)-K.estJ(b)||a%52-b%52,g:(a,b)=>K.estJ(a)-K.estJ(b)||K.val(a)-K.val(b)||K.coul(a)-K.coul(b)};
+const tri=()=>load('rk_tri')==='g'?'g':'s';
+function trie(){store('rk_tri',tri()==='g'?'s':'g');sonClic(.3);peint();}
+/* Une pile rangée : le groupe dans l'ordre, coupée en deux si ça suffit à la rendre bonne, sinon telle quelle */
+function range(g){const k=K.combi(g);if(k)return[k.c];const p=K.partage(g);return p?p.map(x=>K.combi(x).c):[[...g].sort(TRI.s)];}
+const touche=()=>W&&W.H.length>0;
+function deplace(l,but){
+  const e=scene();if(!monTour(e)||!l.length)return;
+  const s=etat(e),main=s.mains[e.moi],T=W.T.map(g=>g.filter(c=>!l.includes(c)));
+  if(but==='main'){if(!l.every(c=>main.includes(c))){annonce('Les tuiles de la table doivent y rester');return;}}
+  else if(but==='neuf')T.push([...l]);
+  else{
+    if(!s.ouvert[e.moi]&&W.T[but].some(c=>!main.includes(c))){annonce('D\'abord votre première pose : 30 points avec vos tuiles');return;}
+    if(l.every(c=>W.T[but].includes(c))){W.sel=[];peint();return;}
+    T[but].push(...l);
+  }
+  W.H.push(W.T);W.T=T.filter(g=>g.length).flatMap(range);W.sel=[];
+  /* Tout est revenu comme au début du tour : rien à annuler */
+  const cle=L=>L.map(g=>[...g].sort().join()).sort().join('/');if(cle(W.T)===cle(s.table)){W.T=s.table.map(g=>[...g]);W.H=[];}
+  sonDe();peint();
+}
+function annule(){if(!touche())return;W.T=W.H.pop();W.sel=[];sonClic(.4);peint();}
+function reprend(){const e=scene();if(e&&W)deplace([...W.sel],'main');}
+function valide(){if(monTour(scene())&&touche())dis(K.ecris(W.T));}
+/* Piocher remet la table comme au début du tour ; possible tant qu'aucune de mes tuiles n'est posée */
+function pioche(){if(monTour(scene())){W=null;sonClic(.4);dis('p');}}
+
+/* Toucher : on choisit des tuiles, puis l'endroit où elles vont */
+function tape(ev){
+  if(Date.now()-GLISSE<350)return;
+  const e=scene();if(!monTour(e)||!W)return;
+  const s=etat(e),main=s.mains[e.moi],t=ev.target.closest('[data-t]'),g=ev.target.closest('[data-g]')?.dataset.g,table=!!ev.target.closest('#table'),sel=W.sel;
+  const la=g!==undefined&&W.T[g].some(c=>sel.includes(c));
+  if(t){
+    const c=+t.dataset.t;
+    if(sel.includes(c))W.sel=sel.filter(x=>x!==c);
+    else if(g!==undefined&&sel.length&&!la){deplace(sel,+g);return;}
+    else if(g!==undefined&&!s.ouvert[e.moi]&&!main.includes(c)){annonce('D\'abord votre première pose : 30 points avec vos tuiles');return;}
+    else W.sel=[...sel,c];
+    sonClic(.25);peint();return;
+  }
+  if(!sel.length)return;
+  if(g!==undefined&&!la)deplace(sel,+g);
+  else if(table)deplace(sel,'neuf');
+  else if(sel.every(c=>main.includes(c))&&W.T.some(k=>k.some(c=>sel.includes(c))))deplace(sel,'main');
+  else{W.sel=[];peint();}
+}
+/* Glisser : les tuiles suivent le doigt, un peu au-dessus pour qu'on les voie */
+function vise(x,y){
+  const el=document.elementFromPoint(x,y);if(!el)return null;
+  if(el.closest('#chevalet'))return'main';
+  const g=el.closest('[data-g]');if(g)return+g.dataset.g;
+  if(!el.closest('#table'))return null;
+  let m=null,d=9;$('table').querySelectorAll('[data-g]').forEach(k=>{const r=k.getBoundingClientRect(),q=Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom));if(q<d){d=q;m=+k.dataset.g;}});
+  return m??'neuf';
+}
+function lache(){if(!DRAG)return;DRAG=null;$('fantome')?.remove();document.querySelectorAll('.cible').forEach(x=>x.classList.remove('cible'));}
+function prend(ev){
+  if(DRAG||ev.button)return;
+  const t=ev.target.closest('[data-t]'),e=scene();if(!t||!monTour(e)||!W)return;
+  const c=+t.dataset.t,s=etat(e);
+  if(!s.ouvert[e.moi]&&!s.mains[e.moi].includes(c))return;
+  DRAG={id:ev.pointerId,x:ev.clientX,y:ev.clientY,c,on:false,haut:ev.pointerType==='mouse'?0:38};
+}
+function bouge(ev){
+  if(!DRAG||ev.pointerId!==DRAG.id)return;
+  if(!DRAG.on){
+    if(Math.hypot(ev.clientX-DRAG.x,ev.clientY-DRAG.y)<8)return;
+    DRAG.on=true;DRAG.l=W.sel.includes(DRAG.c)?[...W.sel]:[DRAG.c];
+    document.body.insertAdjacentHTML('beforeend',`<div id="fantome">${DRAG.l.map(c=>tuile(c)).join('')}</div>`);
+    DRAG.l.forEach(c=>document.querySelector(`#partie [data-t="${c}"]`)?.classList.add('part'));
+  }
+  const x=ev.clientX,y=ev.clientY-DRAG.haut,f=$('fantome');
+  f.style.transform=`translate(${Math.max(2,Math.min(innerWidth-f.offsetWidth-2,x-f.offsetWidth/2))}px,${y-f.offsetHeight/2}px)`;
+  DRAG.but=vise(x,y);
+  document.querySelectorAll('.cible').forEach(k=>k.classList.remove('cible'));
+  (DRAG.but===null?null:DRAG.but==='main'?$('chevalet'):DRAG.but==='neuf'?$('table'):$('table').querySelector(`[data-g="${DRAG.but}"]`))?.classList.add('cible');
+}
+function pose(ev){
+  if(!DRAG||ev.pointerId!==DRAG.id)return;
+  const d=DRAG;lache();if(!d.on)return;
+  GLISSE=Date.now();
+  const e=scene(),ok=ev.type==='pointerup'&&d.but!==null&&d.but!==undefined&&monTour(e)&&W?.c===VU.c;
+  if(ok&&!(d.but==='main'&&!W.T.some(g=>g.some(c=>d.l.includes(c)))))deplace(d.l,d.but);
+  if(ATTEND){ATTEND=false;dessine();}else peint();
+}
+['table','chevalet'].forEach(i=>{$(i).addEventListener('pointerdown',prend);$(i).addEventListener('click',tape);});
+addEventListener('pointermove',bouge);addEventListener('pointerup',pose);addEventListener('pointercancel',pose);
+
+// ── Déroulé ──
+const calme=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function dessine(){
+  const e=scene();if(!e)return;
+  if(DRAG?.on){ATTEND=true;return;}
+  if(VU.cle!==e.cle||!e.c.startsWith(VU.c)||e.c.slice(VU.c.length).split('.').length>7){
+    if(VU.cle!==e.cle)stopAnim();else{clearTimeout(ANIM);clearTimeout(TORDI);ANIM=TORDI=0;}
+    if(VU.cle!==e.cle&&!e.c)melee();
+    VU={cle:e.cle,c:e.c};
+  }
+  if(!ANIM)peint();
+  if(VU.c!==e.c&&!ANIM)avance();
+}
+const vous=(e,j)=>!e.m&&j===0,claque=n=>{for(let i=0;i<n;i++)setTimeout(sonDe,i*110);},melee=()=>claque(5);
+function avance(){
+  const e=scene();if(!e||VU.c===e.c){ANIM=0;return;}
+  clearTimeout(TORDI);TORDI=0;
+  VU.c=e.c.slice(0,e.c.indexOf('.',VU.c.length)+1);
+  const s=etat(e),v=s.ev,j=v.j,moi=j===e.moi,apres=(f,t)=>{ANIM=setTimeout(f,t);},nom=j===undefined?'':vous(e,j)?'Vous':nomJ(e,j);
+  const fin=()=>{ANIM=0;dessine();const n=scene();if(n&&!ANIM&&VU.c===n.c&&s.phase==='fin')arrivee(n,s);};
+  ANIM=1;
+  if(v.x==='n'){melee();peint();base('Manche '+(s.k+1));apres(fin,900);return;}
+  const bout=s.bilan;
+  peint(bout?{...s,phase:'jeu',bilan:null}:null);
+  if(v.x==='p'){
+    if(!v.vide)sonDe();
+    const c=s.vient[j];
+    base(v.vide?(vous(e,j)?'Vous passez':nom+' passe'):moi&&c>=0?'Vous piochez : '+(K.estJ(c)?'une étoile !':'le '+K.val(c)+' '+NOMC[K.coul(c)]):nom+' pioche');
+    apres(bout?()=>{crie('Bloqué','Plus personne ne peut jouer');apres(fin,1900);}:fin,moi?1100:750);return;
+  }
+  if(!moi)claque(Math.min(4,v.pose.length));else sonDe();
+  base((moi&&!e.m?'Vous posez ':nom+' pose ')+pl(v.pose.length,'tuile')+(v.ouvre?' : '+v.pts+' points':v.bouge?' en réarrangeant la table':''));
+  if(bout){apres(()=>{crie('Rummi !',vous(e,j)?'Vous avez tout posé':nom+' a tout posé');sonAir([[0,0,.12],[4,.1,.12],[7,.2,.12],[12,.3,.5]],.24);apres(fin,1900);},moi?500:1400);return;}
+  apres(fin,moi?600:1700);
+}
+function crie(t,q){$('cri')?.remove();document.body.insertAdjacentHTML('beforeend',`<div id="cri"><div>${t}<small>${esc(q)}</small></div></div>`);const c=$('cri');setTimeout(()=>c.remove(),1900);}
+function arrivee(e,s){
+  const g=s.gagne===e.moi;
+  if(!e.m){
+    const st=load('rk_stats')||{j:0,g:0};st.j++;if(g)st.g++;store('rk_stats',st);peint();
+    if(g)Fete.victoire({titre:'VICTOIRE !',nom:'',dans:300});else sonPerdu();return;
+  }
+  Fete.victoire({titre:g?'VICTOIRE !':'BRAVO !',nom:nomJ(e,s.gagne),perdu:e.moi>=0&&!g,dans:300});
+}
+
+// ── Dessin ──
+function tuile(c,cl='',v=0){
+  const k=K.estJ(c)?4:K.coul(c);
+  return`<div class="tu c${k} ${cl}" data-t="${c}" aria-label="${k>3?'étoile'+(v?' pour '+v:''):K.val(c)+' '+NOMC[k]}"><b>${k>3?'★':K.val(c)}</b><i>${k>3?v||'':SIGNE[k]}</i></div>`;
+}
+/* La plus grande taille de tuile qui tient : l = longueur des groupes */
+function taille(l,L,H,max,min,pad,gap,rang){
+  for(let w=max;w>min;w--){
+    let y=1,x=0;
+    for(const n of l){const q=n*w+pad;if(q>L){y=99;break;}if(x&&x+gap+q>L){y++;x=0;}x+=(x?gap:0)+q;}
+    if(y*(w*1.34+rang)-gap<=H)return w;
+  }
+  return min;
+}
+function peint(force){
+  const e=scene();if(!e)return;
+  if(DRAG?.on){ATTEND=true;return;}
+  const s=force||etat(e),enl=!!e.m,libre=!ANIM&&VU.c===e.c,fini=s.phase==='fin',bil=!!s.bilan,moi=e.moi,joue=libre&&!ENVOI&&s.phase==='jeu'&&s.tour===moi&&moi>=0;
+  if(!joue)W=null;else if(!W||W.cle!==e.cle||W.c!==VU.c)W={cle:e.cle,c:VU.c,T:s.table.map(g=>[...g]),sel:[],H:[]};
+  $('soustitre').textContent=(enl?'('+Salon.code+') ':'')+(e.r.man>1?(enl?'':'manche ')+(s.k+1)+'/'+e.r.man:'');
+  const autres=enl?Salon.joueurs().map(j=>j.i).filter(i=>!e.m.j.includes(i)&&Salon.present(i)):[],x0=$('joueurs').scrollLeft;
+  $('joueurs').innerHTML=(enl?'<span class="vxbar"></span>':'')+s.mains.map((m,j)=>`<button disabled ${enl&&e.m.j[j]>=0?`data-j="${e.m.j[j]}"`:''} class="${j===s.tour||fini&&j===s.gagne?'actif':''}">${esc(nomJ(e,j))}${enl&&e.m.j[j]>=0&&!Salon.present(e.m.j[j])?'<span class="absent"></span>':''}<b>${m.length-(j===moi&&W?W.T.flat().filter(c=>m.includes(c)).length:0)}</b></button>`).join('')+autres.map(i=>`<button disabled data-j="${i}">${esc(Salon.nomDe(i))}</button>`).join('')+(enl?'<span class="vxgens"></span>':'');
+  $('joueurs').scrollLeft=x0;
+  if(enl)Vocal.peint();
+
+  /* Positions d'avant, pour que les tuiles glissent jusqu'à leur nouvelle place */
+  const avant=new Map();if(!calme())document.querySelectorAll('#partie [data-t]').forEach(x=>avant.set(x.dataset.t,x.getBoundingClientRect()));
+  const T=W?W.T:s.table,main=moi>=0?s.mains[moi]:[],pose=new Set(W?T.flat().filter(c=>main.includes(c)):[]),neuf=new Set([...pose,...(s.ev?.x==='t'&&!touche()?s.ev.pose:[])]),sel=W?W.sel:[];
+  const A=$('table'),B=$('chevalet');
+  A.className=(bil?'petit ':moi<0?'haut ':'')+(joue?'':'fixe');B.className=joue?'':'fixe';
+  show('chevalet',moi>=0&&!bil);show('actes',moi>=0&&!bil);
+  A.style.setProperty('--w',taille(T.map(g=>g.length),A.clientWidth-15,A.clientHeight-14,innerWidth>=640&&innerHeight>=600?54:38,20,4,6,10)+'px');
+  A.innerHTML=T.map((g,i)=>{const k=K.combi(g);return`<div class="gr ${k?'':'faux'}" data-g="${i}">${(k?k.c:g).map((c,q)=>tuile(c,(neuf.has(c)?'neuf ':'')+(sel.includes(c)?'sel':''),k?k.v[q]:0)).join('')}</div>`;}).join('')||`<div id="vide">${joue?'Touchez vos tuiles, puis touchez la table pour les poser':'La table est vide'}</div>`;
+  const R=main.filter(c=>!pose.has(c)).sort(TRI[tri()]);
+  if(moi>=0&&!bil){
+    B.style.setProperty('--w',taille(R.map(()=>1),B.clientWidth-11,B.clientHeight-10,innerWidth>=640&&innerHeight>=600?56:44,20,0,3,3)+'px');
+    B.innerHTML=R.map(c=>tuile(c,(c===s.vient[moi]?'neuf ':'')+(sel.includes(c)?'sel':''))).join('');
+  }
+  if(avant.size)document.querySelectorAll('#partie [data-t]').forEach(x=>{
+    const a=avant.get(x.dataset.t),b=x.getBoundingClientRect();if(!b.width)return;
+    const dx=a?a.left-b.left:0,dy=a?a.top-b.top:x.closest('#table')?-150:-60;
+    if(Math.abs(dx)+Math.abs(dy)>3)x.animate([{transform:`translate(${dx}px,${dy}px)`,opacity:a?1:0,zIndex:3},{transform:'none',opacity:1,zIndex:3}],{duration:a?260:360,easing:'cubic-bezier(.2,.7,.3,1)'});
+  });
+
+  /* Boutons */
+  const q=joue&&touche()?K.juge(s,W.T,e.r):null,np=s.pioche.length;
+  let h=sel.length?`<button class="bs" onclick="${sel.every(c=>pose.has(c))?'reprend()':'W.sel=[];peint()'}">${sel.every(c=>pose.has(c))?'Reprendre':'Désélectionner'}</button><button class="bp" onclick="deplace(W.sel,'neuf')">Nouveau groupe</button>`
+    :`<button class="bs" onclick="trie()">${tri()==='s'?'Trier 7 7 7':'Trier 7 8 9'}</button><button class="bs" ${joue&&touche()?'':'disabled'} onclick="annule()">Annuler</button>`+(q&&q.pb!=='rien'?`<button class="bp" ${q.ok?'':'disabled'} onclick="valide()">Valider</button>`:`<button class="bp" ${joue?'':'disabled'} onclick="pioche()">${np?'Piocher ('+np+')':'Passer'}</button>`);
+  if($('actes').innerHTML!==h)$('actes').innerHTML=h;
+
+  const pa=libre?parti(e,s):undefined;h='';
+  if(pa!==undefined&&moi>=0)h=`<button class="bs" onclick="remplace(${pa})">Le téléphone joue pour ${esc(nomJ(e,pa))}</button>`;
+  if(enl&&moi<0&&Salon.slot>=0&&!fini)h+=e.m.j.map((i,j)=>i<0?`<button class="bs" onclick="assieds(${j})">Prendre la place de ${nomJ(e,j)}</button>`:'').join('');
+  if(bil&&libre)h=bilan(e,s,fini,enl);
+  if($('suite').innerHTML!==h)$('suite').innerHTML=h;
+  if(libre)base(pa!==undefined?nomJ(e,pa)+' a quitté la partie':bil?'':joue?conseil(s,moi,q,sel):enl&&Salon.spectateur()?'Vous regardez la partie. C\'est à '+nomJ(e,s.tour):enl&&moi<0?'Vous jouerez la prochaine partie':ENVOI?'':'C\'est à '+nomJ(e,s.tour));
+  chrono(e,s,libre);
+  if(libre)automate(e,s);
+}
+function conseil(s,moi,q,sel){
+  if(sel.length)return'Touchez l\'endroit où '+(sel.length>1?'les':'la')+' mettre';
+  if(!q)return s.ouvert[moi]?'À vous de jouer':'Première pose : 30 points ou plus';
+  if(q.ok)return s.ouvert[moi]?'Tout est bon, vous pouvez valider':q.pts+' points, vous pouvez valider';
+  if(q.pb==='rien')return'Posez au moins une de vos tuiles, ou piochez';
+  if(q.pb==='min')return'Première pose : '+q.pts+' points sur 30';
+  return q.faux>1?q.faux+' groupes en rouge à compléter':'Le groupe en rouge est à compléter';
+}
+function bilan(e,s,fini,enl){
+  const b=s.bilan,o=s.score.map((_,j)=>j).sort((x,y)=>s.score[y]-s.score[x]||(y===s.gagne)-(x===s.gagne)),st=load('rk_stats')||{g:0,j:1},sg=x=>x>0?'+'+x:x<0?'−'+-x:'0';
+  return`<div class="bilan fin"><strong>${fini?'🏆 '+(vous(e,s.gagne)?'Vous avez gagné !':esc(nomJ(e,s.gagne))+' gagne'):(vous(e,b.j)?'Vous gagnez':esc(nomJ(e,b.j))+' gagne')+' la manche'}</strong>${b.bloque?'<p>Table bloquée : le plus petit reste gagne</p>':''}
+  <table><tr><th></th><th>Reste</th>${e.r.man>1?'<th>Manche</th>':''}<th>Points</th></tr>${o.map(j=>`<tr><td>${esc(nomJ(e,j))}</td><td>${b.p[j]}</td>${e.r.man>1?`<td>${sg(b.g[j])}</td>`:''}<td>${sg(s.score[j])}</td></tr>`).join('')}</table>${
+  !fini?(e.moi>=0?`<button class="bp" onclick="dis('n')">Manche ${s.k+2} sur ${e.r.man}</button>`:''):enl?(Salon.spectateur()?'':'<button class="bp" onclick="mancheSuivante()">Nouvelle partie</button>'):`<p>${pl(st.g,'partie')} gagnée${st.g>1?'s':''} sur ${st.j}</p><button class="bp" onclick="soloNouveau(${e.r.n})">Rejouer</button>`}${fini&&enl&&Salon.slot===hote()?'<div style="margin-top:14px">'+reglages(true,regle())+'</div>':''}</div>`;
+}
+
+// ── Temps limité ── chaque téléphone compte depuis le début du tour ; à la fin, on pioche
+function chrono(e,s,libre){
+  if(!e.r.sec||s.phase!=='jeu'||auto(e,s.tour)){CHRONO=null;$('temps').textContent='';return;}
+  if(!libre)return;
+  const k=e.cle+'|'+e.c.length;if(CHRONO?.k!==k)CHRONO={k,f:Date.now()+e.r.sec*1000,d:-1};
+  tic();
+}
+function tic(){
+  if(!CHRONO||$('partie').style.display==='none')return;
+  const e=scene();if(!pret(e)||CHRONO.k!==e.cle+'|'+e.c.length)return;
+  const r=Math.ceil((CHRONO.f-Date.now())/1000),v=Math.max(0,r),t=$('temps'),moi=etat(e).tour===e.moi;
+  t.textContent=(v/60|0)+':'+String(v%60).padStart(2,'0');t.className=v<11?'vite':'';
+  if(moi&&v<6&&v&&v!==CHRONO.d)sonClic(.35);CHRONO.d=v;
+  if(r<=0&&moi){if(DRAG)lache();W=null;annonce('Temps écoulé : vous piochez');dis('p');}
+  /* Téléphone du joueur en veille : un autre le fait piocher */
+  else if(r<=-8&&!moi&&e.m&&e.moi>=0)ajoute('p.');
+}
+setInterval(tic,400);
+
+// ── Robots ──
+function automate(e,s){
+  if(TORDI||s.phase!=='jeu'||!auto(e,s.tour)||!conduit(e))return;
+  TORDI=setTimeout(()=>{TORDI=0;const n=scene();if(pret(n)&&n.c===e.c&&n.cle===e.cle&&auto(n,s.tour))ajoute(K.ordi(s,e.r)+'.');},900);
+}
+
+// ── Suivi de la partie en ligne ──
+Salon.change=n=>{
+  const m=manche();
+  if(!m){if(D().slots&&D().presence!==undefined)salle();return;}
+  if(!D().slots||D().essais===undefined||n==='status'||n==='host'||n==='mode'||n==='spectators')return;
+  if($('partie').style.display==='none')jouer();
+  dessine();
+};
+addEventListener('resize',()=>{if(!ANIM&&scene()&&$('partie').style.display!=='none')peint();});
+
+// ── Démarrage ──
+demarre();
+</script>
+</body>
+</html>

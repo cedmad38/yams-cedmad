@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07060f">
+<link rel="manifest" href="jeux.webmanifest">
+<link rel="apple-touch-icon" href="icone-192.png">
+<meta name="robots" content="noindex">
+<title>Petits chevaux</title>
+<link rel="stylesheet" href="commun.css?v=5">
+<style>
+  .choix{margin-bottom:12px}
+  .choix .lib{margin-bottom:6px}
+  .choix .netmsg{margin:6px 0 0}
+
+  /* ── Plateau ── */
+  #plateau{--c:calc(min(calc(100vw - 12px),calc(100svh - 244px),520px)/15);position:relative;width:calc(var(--c)*15);height:calc(var(--c)*15);min-width:285px;min-height:285px;margin:0 auto;border-radius:14px;overflow:hidden;background:#f6ecd4;box-shadow:0 10px 28px rgba(0,0,0,.6);-webkit-user-select:none;user-select:none;touch-action:manipulation}
+  #fond{position:absolute;inset:0;width:100%;height:100%}
+  .chev,.but{position:absolute;left:calc(var(--c)*var(--x));top:calc(var(--c)*var(--y));width:var(--c);height:var(--c);pointer-events:none}
+  .chev{z-index:2;transition:left .13s linear,top .13s linear}
+  .chev.net{transition:none}
+  .chev.rentre{transition:left .5s ease-in,top .5s ease-in;z-index:5}
+  .q4 .chev.grand svg{inset:-28%;width:156%;height:156%}
+  .chev.saute{z-index:6}
+  .chev svg{position:absolute;inset:-13%;width:126%;height:126%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+  .chev.grand svg{inset:-42%;width:184%;height:184%}
+  .chev.saute svg{animation:saut .13s ease-in-out infinite alternate}
+  @keyframes saut{to{transform:translateY(-22%)}}
+  .chev.peut::before{content:'';position:absolute;inset:-38%;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:0 0 0 3px #12a150,0 0 14px 5px rgba(18,161,80,.75);animation:peut .7s ease-in-out infinite alternate}
+  .chev.grand.peut::before{inset:-62%}
+  @keyframes peut{to{transform:scale(1.13)}}
+  .but{z-index:1}
+  .but::before{content:'';position:absolute;inset:4%;border-radius:50%;border:3px dashed #12a150;background:rgba(18,161,80,.25)}
+  .k0{--k:#e0322f;--f:#8d1210}.k1{--k:#1f6fe0;--f:#0d3a80}.k2{--k:#23a04a;--f:#0d5c26}.k3{--k:#f2b51d;--f:#8a5a00}
+  .past{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px;background:var(--k);box-shadow:inset 0 0 0 1.500px var(--f)}
+
+  .joueurs button{padding:0 7px;font-size:12px}
+  .joueurs .past{margin-right:4px}
+  .joueurs button b{margin-left:3px}
+
+  /* ── Dé ── */
+  #bas{padding:0 6px}
+  #lance{display:grid;grid-template-columns:74px 1fr;align-items:center;gap:12px;width:100%;min-height:74px;border:1.500px solid var(--verre-bord);border-radius:18px;padding:6px 14px 6px 8px;background:var(--verre);color:#fff;text-align:left;font-size:18px;font-weight:800;cursor:default}
+  #lance small{display:block;font-size:13px;font-weight:600;color:var(--txt2);margin-top:2px}
+  #lance.moi{background:linear-gradient(#ffd36b,#f0a21c);color:#2a1500;border-color:#fff0;cursor:pointer;box-shadow:0 0 18px 3px rgba(245,182,56,.55)}
+  #lance.moi small{color:#5a3500}
+  #lance.moi:active{transform:translateY(2px)}
+  #de{--t:46px;width:var(--t);height:var(--t);margin:6px auto;perspective:260px}
+  #cube{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .85s cubic-bezier(.2,.7,.3,1)}
+  #cube i{position:absolute;inset:0;border-radius:9px;background:#fffdf6;box-shadow:inset 0 0 0 1px #d9cfb8,inset 0 0 9px rgba(120,90,40,.35);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:6px;backface-visibility:hidden}
+  #cube b{width:9px;height:9px;border-radius:50%;background:#1b1410;place-self:center}
+  #cube i:nth-child(1) b{background:#c8102e;width:14px;height:14px}
+  #cube.lance{animation:lance .85s ease-out}
+  @keyframes lance{30%{translate:0 -26px}60%{translate:0 0}75%{translate:0 -8px}}
+  .bilan{margin-top:2px}
+  @media (prefers-reduced-motion:reduce){#cube,.chev{transition:none}#cube.lance,.chev svg,.chev.peut::before{animation:none!important}}
+</style>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+</head>
+<body>
+<script src="famille.js?v=1"></script>
+<script src="plein.js?v=3"></script>
+<div id="page">
+  <div id="accueil">
+    <a class="bi coin g" href="index.html" aria-label="Tous les jeux" style="text-decoration:none">&#8249;</a>
+    <button class="bi btson coin d" onclick="sonBascule()"></button>
+    <div class="titre">Petits chevaux</div>
+    <div class="signe">par Cedmad</div>
+
+    <div id="e_menu">
+      <div class="ygcard pile">
+        <button class="bp" onclick="ecran('e_ligne')">Jouer en famille</button>
+        <button class="bs" id="reprise" style="display:none" onclick="soloReprendre()">Reprendre ma partie en solo</button>
+      </div>
+      <div class="ygcard">
+        <div class="choix"><p class="lib">Jouer contre le téléphone</p><div class="deux trois"><button class="bs" onclick="soloNouveau(2)">1 cheval</button></div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="partie" style="display:none">
+    <div class="tete">
+      <button class="bi" onclick="quitter()" aria-label="Quitter">&#8249;</button>
+      <div id="titre"><b>Petits chevaux</b> <span id="soustitre"></span></div>
+      <button class="bi btson" onclick="sonBascule()"></button>
+    </div>
+    <div class="joueurs" id="joueurs"></div>
+    <div id="plateau"><svg id="fond" viewBox="0 0 15 15" aria-hidden="true"></svg></div>
+    <div id="msg" role="status"></div>
+    <div id="bas">
+      <button id="lance" onclick="lancer()"><div id="de"><div id="cube"></div></div><span id="lancet"></span></button>
+      <div id="suite"></div>
+    </div>
+    <div id="chat" class="feuille" style="display:none"></div>
+  </div>
+</div>
+
+<script src="vocal.js?v=1"></script>
+<script src="fete.js?v=1"></script>
+<script src="commun.js?v=21"></script>
+<script>
+// ── Règles ──
+/* Un cheval : -1 à l'écurie, 0 à 55 sur le tour (55 = au pied de son escalier), 56 à 61 sur les marches, 62 arrivé.
+   La partie s'écrit à la suite : "1" à "6" un lancer, "a" à "d" le cheval choisi quand il y a le choix, "x" un joueur absent qu'on retire. */
+const PIED=55,FIN=62;
+/* À deux, on se met face à face */
+const place=(j,n)=>n===2?j*2:j;
+const caseDe=(j,p,n)=>(place(j,n)*14+p)%56;
+function depart(n,nb){return{pos:Array.from({length:n},()=>Array(nb).fill(-1)),out:[],tour:0,essai:0,de:0,choix:null,gagne:null,ev:null};}
+function qui(s,cas,sauf){
+  const n=s.pos.length;
+  for(let j=0;j<n;j++)for(let h=0;h<s.pos[j].length;h++){const p=s.pos[j][h];if(p>=0&&p<=PIED&&!(sauf&&sauf[0]===j&&sauf[1]===h)&&caseDe(j,p,n)===cas)return[j,h];}
+  return null;
+}
+function coups(s,d,trad){
+  const j=s.tour,l=s.pos[j],n=s.pos.length,r=[];let ecurie=false;
+  l.forEach((p,h)=>{
+    let v=-1;
+    if(p===FIN)return;
+    if(p<0){if(ecurie||d!==6)return;ecurie=true;v=0;}
+    else if(!trad)v=p+d;
+    else if(p<PIED)v=p+d<=PIED?p+d:-1;
+    /* Escalier traditionnel : 1 pour la première marche, 2 pour la deuxième… puis encore un 6 pour arriver */
+    else v=d===Math.min(6,p-PIED+1)?p+1:-1;
+    if(v<0||v>FIN||(v<FIN&&l.some((x,k)=>k!==h&&x===v)))return;
+    if(trad&&p>=0&&p<PIED)for(let q=p+1;q<v;q++)if(qui(s,caseDe(j,q,n)))return;
+    r.push({h,de:p,a:v});
+  });
+  return r;
+}
+function suivant(s){
+  s.essai=0;
+  do s.tour=(s.tour+1)%s.pos.length;while(s.out[s.tour]);
+}
+function bouge(s,m,d){
+  const j=s.tour,n=s.pos.length;
+  if(m.a<=PIED){const x=qui(s,caseDe(j,m.a,n),[j,m.h]);if(x&&x[0]!==j){s.pos[x[0]][x[1]]=-1;s.ev.pris=x;}}
+  s.pos[j][m.h]=m.a;s.ev.m={j,...m};s.de=0;s.choix=null;
+  if(s.pos[j].every(p=>p===FIN)){s.gagne=j;return;}
+  if(d===6)s.essai=0;else suivant(s);
+}
+function pasA(s0,ch,trad){
+  const s={...s0,pos:s0.pos.map(l=>[...l]),out:[...s0.out],ev:{j:s0.tour}};
+  if(ch==='x'){
+    s.out[s.tour]=true;s.pos[s.tour]=s.pos[s.tour].map(()=>-1);s.de=0;s.choix=null;s.ev.x=true;
+    const l=s.pos.map((_,j)=>j).filter(j=>!s.out[j]);
+    if(l.length===1)s.gagne=l[0];else suivant(s);
+    return s;
+  }
+  if(ch>='1'&&ch<='6'){
+    const d=+ch,l=coups(s,d,trad);s.ev.de=d;
+    if(l.length>1){s.de=d;s.choix=l;}
+    else if(l.length)bouge(s,l[0],d);
+    else if(d!==6){
+      /* Aucun cheval dehors : jusqu'à trois essais pour faire un 6 */
+      if(s.pos[s.tour].some(p=>p>=0&&p<FIN)||++s.essai>=3)suivant(s);
+    }
+    return s;
+  }
+  const m=s.choix?.find(m=>m.h===ch.charCodeAt(0)-97);
+  if(m)bouge(s,m,s.de);
+  return s;
+}
+const CACHE=new Map();
+function lit(c,r){
+  const k=r.n+'|'+r.nb+'|'+(r.tr?1:0)+'|';
+  let i=c.length,s;
+  while(!(s=CACHE.get(k+c.slice(0,i)))&&i)i--;
+  if(!s){s=depart(r.n,r.nb);CACHE.set(k,s);}
+  if(CACHE.size>3000)CACHE.clear();
+  for(;i<c.length;i++){s=pasA(s,c[i],r.tr);CACHE.set(k+c.slice(0,i+1),s);}
+  return s;
+}
+
+// ── Le téléphone ──
+/* Combien de chevaux adverses peuvent tomber sur cette case au prochain lancer */
+function danger(s,j,p){
+  if(p<0||p>PIED)return 0;
+  const n=s.pos.length,c=caseDe(j,p,n);let k=0;
+  s.pos.forEach((l,i)=>{if(i!==j&&!s.out[i])l.forEach(q=>{const e=q<0?-1:(c-caseDe(i,q,n)+56)%56;if(q>=0&&q<=PIED&&e>0&&e<7&&q+e<=PIED)k++;else if(q<0&&caseDe(i,0,n)===c)k+=.5;});});
+  return k;
+}
+function choixOrdi(s){
+  const j=s.tour,n=s.pos.length;
+  const note=m=>{
+    let v=m.a/20+Math.random();
+    const x=m.a<=PIED&&qui(s,caseDe(j,m.a,n));
+    if(x&&x[0]!==j)v+=30+s.pos[x[0]][x[1]]/2;
+    if(m.a===FIN)v+=28;else if(m.a>PIED&&m.de<=PIED)v+=22;
+    if(m.de<0)v+=16;
+    return v+danger(s,j,m.de)*(4+m.de/6)-danger(s,j,m.a)*(4+m.a/6);
+  };
+  return s.choix.map(m=>({m,v:note(m)})).sort((a,b)=>b.v-a.v)[0].m.h;
+}
+const hasard=()=>{const a=new Uint32Array(1);do crypto.getRandomValues(a);while(a[0]>=4294967292);return 1+a[0]%6;};
+
+// ── État ──
+let SOLO=null,VU={cle:'',c:''},ANIM=0,TORDI=0,ETAPE='',ENVOI=false;
+Salon.jeu='pc';
+const REGLE={nb:2,tr:false};
+const COUL=['Rouge','Bleu','Vert','Jaune'];
+function stopAnim(){clearTimeout(ANIM);ANIM=0;clearTimeout(TORDI);TORDI=0;ENVOI=false;Fete.stop();}
+function oublie(){SOLO=null;ETAPE='';VU={cle:'',c:''};stopAnim();}
+function choixRegles(moi,r,f){
+  const rang=(t,k,l)=>`<div class="choix"><p class="lib">${t}</p><div class="deux">${l.map(([v,n])=>`<button class="bs" ${moi?'':'disabled'} aria-pressed="${r[k]===v}" onclick="${f}({${k}:${v}})">${n}</button>`).join('')}</div></div>`;
+  return rang('Chevaux par joueur','nb',[[2,'2, plus rapide'],[4,'4']])+rang('Règles','tr',[[false,'Simples'],[true,'Traditionnelles']])
+    +`<p class="netmsg" style="margin:0 0 12px">${r.tr?'On ne double pas un cheval. L\'escalier se monte marche par marche : 1, puis 2, puis 3… et un dernier 6.':'On peut doubler. On monte l\'escalier d\'un coup, avec le compte exact pour arriver.'}<br>Durée : environ ${r.tr?(r.nb===4?'20 minutes à 1 heure':'10 à 25 minutes'):(r.nb===4?'10 à 20 minutes':'5 à 10 minutes')}</p>`;
+}
+const reglages=(moi,r)=>choixRegles(moi,r,'regler');
+const regSolo=()=>({...REGLE,...load('pc_reg')});
+function reglerSolo(r){store('pc_reg',{...regSolo(),...r});menu();}
+function menu(){
+  const s=load('pc_solo');
+  show('reprise',!!s&&!!s.c&&lit(s.c,s).gagne===null);
+  document.querySelectorAll('#e_menu .ygcard')[1].innerHTML=choixRegles(true,regSolo(),'reglerSolo')+'<div class="choix" style="margin:0"><p class="lib">Contre combien d\'adversaires ?</p><div class="deux trois">'+[1,2,3].map(n=>`<button class="bp" style="padding:0" onclick="soloNouveau(${n})">${n}</button>`).join('')+'</div></div>';
+}
+
+// ── Solo ──
+function soloNouveau(adv){SOLO={...regSolo(),n:adv+1,c:'',id:Date.now()};store('pc_solo',SOLO);jouer();dessine();}
+function soloReprendre(){SOLO=load('pc_solo');jouer();dessine();}
+function ordi(e,s){
+  if(TORDI||ANIM||s.gagne!==null||s.tour===0)return;
+  TORDI=setTimeout(()=>{TORDI=0;if(SOLO)ajoute(s.choix?String.fromCharCode(97+choixOrdi(s)):String(hasard()));},s.choix?500:450);
+}
+
+// ── En famille ── manches/n = {j: 2 à 4 joueurs, nb, tr} ; essais/n = {c: la partie écrite}
+const D=()=>Salon.d;
+const regles=m=>({n:m.j.length,nb:m.nb,tr:!!m.tr});
+const ecrit=n=>D().essais?.[n]?.c||'';
+const resultat=(n,m)=>{const s=lit(ecrit(n),regles(m));return{fin:s.gagne!==null,gagne:s.gagne};};
+/* Quatre joueurs au plus : ceux qui ont attendu d'abord, et chacun commence à son tour */
+async function mancheSuivante(){
+  const la=Salon.joueurs().map(j=>j.i).filter(i=>Salon.present(i)),m=manche(),n=(m?.n||0)+1;
+  if(m&&!resultat(m.n,m).fin)return;
+  if(la.length<2){annonce('Il faut être au moins deux');return;}
+  const der={};ents(D().manches).forEach(([k,x])=>x.j.forEach(i=>der[i]=+k));
+  const j=[...la].sort((a,b)=>(der[a]||0)-(der[b]||0)||a-b).slice(0,4).sort((a,b)=>a-b),k=(n-1)%j.length,r=regle();
+  await Salon.ref('manches/'+n).transaction(x=>x?undefined:{j:[...j.slice(k),...j.slice(0,k)],nb:r.nb,tr:r.tr,ts:firebase.database.ServerValue.TIMESTAMP});
+  Salon.ref('status').set('playing');
+}
+
+function scene(){
+  if(!Salon.enLigne())return SOLO&&{cle:'solo'+SOLO.id,c:SOLO.c,r:SOLO,moi:0};
+  const m=manche();if(!m)return null;
+  return{cle:Salon.code+m.n,c:ecrit(m.n),r:regles(m),m,moi:m.j.indexOf(Salon.slot)};
+}
+const nomJ=(e,j)=>e.m?Salon.nomDe(e.m.j[j]):j?(e.r.n===2?'Le téléphone':COUL[place(j,e.r.n)]):'Vous';
+const pret=e=>!!e&&!ANIM&&!ENVOI&&VU.c===e.c;
+function ajoute(ch){
+  const e=scene();if(!e||VU.c!==e.c)return;
+  if(!e.m){SOLO.c+=ch;store('pc_solo',SOLO);dessine();return;}
+  ENVOI=true;
+  Salon.ref(`essais/${e.m.n}/c`).transaction(c=>(c||'')===e.c?e.c+ch:undefined).catch(()=>annonce('Coup non envoyé, vérifiez internet')).then(()=>{ENVOI=false;dessine();});
+}
+function lancer(){
+  const e=scene();if(!pret(e))return;
+  const s=lit(e.c,e.r);if(s.gagne!==null||s.tour!==e.moi||s.choix)return;
+  ajoute(String(hasard()));
+}
+function choisit(h){
+  const e=scene();if(!pret(e))return;
+  const s=lit(e.c,e.r);if(s.tour!==e.moi||!s.choix?.some(m=>m.h===h))return;
+  sonClic(.4);ajoute(String.fromCharCode(97+h));
+}
+/* Un joueur parti : les autres continuent sans lui */
+function sansLui(){
+  const e=scene();if(!e?.m||e.moi<0)return;
+  const s=lit(e.c,e.r);if(!Salon.present(e.m.j[s.tour]))ajoute('x');
+}
+
+// ── Plateau ──
+/* Quart de tour du joueur du bas ; les autres se déduisent en tournant */
+const QUART=[...[14,13,12,11,10,9,8].map(y=>[6,y]),...[5,4,3,2,1,0].map(x=>[x,8]),[0,7]];
+const tourne=([x,y],k)=>{for(k=(k%4+4)%4;k;k--)[x,y]=[14-y,x];return[x,y];};
+const vueDe=e=>e.moi>=0?place(e.moi,e.r.n):0;
+/* Les places de l'écurie restent droites, sous le prénom, quel que soit le coin */
+const ecurie=(pl,h,nb)=>{const[x,y]=tourne([2.5,11.5],pl),[a,b]=nb===2?[[-1.2,.7],[1.2,.7]][h]:[[-1.1,-.05],[1.1,-.05],[-1.1,1.65],[1.1,1.65]][h];return[x+a,y+b];};
+function xy(e,j,p,h){
+  const pl=place(j,e.r.n)-vueDe(e);
+  if(p<0||p===FIN)return ecurie(pl,h,e.r.nb);
+  if(p>PIED)return tourne([7,13-(p-PIED-1)],pl);
+  const k=caseDe(j,p,e.r.n);
+  return tourne(QUART[k%14],Math.floor(k/14)-vueDe(e));
+}
+const FONCE=['#8d1210','#0d3a80','#0d5c26','#8a5a00'],VIF=['#e0322f','#1f6fe0','#23a04a','#f2b51d'];
+function fond(e){
+  const n=e.r.n,pris=Array.from({length:n},(_,j)=>place(j,n));let h='';
+  for(let s=0;s<4;s++){
+    const k=s-vueDe(e),on=pris.includes(s),c=on?VIF[s]:'#b9ad93',f=on?FONCE[s]:'#8d836d';
+    const[ax,ay]=tourne([2.5,11.5],k);
+    h+=`<rect x="${ax-2.4}" y="${ay-2.4}" width="5.800" height="5.800" rx=".7" fill="${c}"/><rect x="${ax-1.9}" y="${ay-1.9}" width="4.800" height="4.800" rx=".5" fill="#fff" opacity=".88"/>`;
+    if(on){
+      const j=pris.indexOf(s),nom=nomJ(e,j).replace('Le t','T');
+      h+=`<text x="${ax+.5}" y="${ay-.85}" text-anchor="middle" font-size=".8" font-weight="800" fill="${f}">${esc(nom.length>10?nom.slice(0,9)+'…':nom)}</text>`;
+      for(let i=0;i<e.r.nb;i++){const[x,y]=ecurie(k,i,e.r.nb);h+=`<circle cx="${x+.5}" cy="${y+.5}" r="${e.r.nb===2?.95:.8}" fill="${c}" opacity=".22"/>`;}
+    }
+    QUART.forEach((q,i)=>{const[x,y]=tourne(q,k);h+=`<circle cx="${x+.5}" cy="${y+.5}" r=".43" fill="${i?'#fff':c}" stroke="${i?'#a8946a':f}" stroke-width=".07"/>`;});
+    for(let i=0;i<6;i++){const[x,y]=tourne([7,13-i],k);h+=`<rect x="${x+.05}" y="${y+.05}" width=".9" height=".9" rx=".18" fill="#fff"/><rect x="${x+.05}" y="${y+.05}" width=".9" height=".9" rx=".18" fill="${c}" fill-opacity=".28" stroke="${c}" stroke-width=".09"/><text x="${x+.5}" y="${y+.75}" text-anchor="middle" font-size=".7" font-weight="800" fill="${f}">${i+1}</text>`;}
+  }
+  /* Le pied de chaque escalier est cerclé à sa couleur */
+  for(let q=0;q<4;q++){const[x,y]=tourne([7,14],q-vueDe(e));h+=`<circle cx="${x+.5}" cy="${y+.5}" r=".41" fill="#fff" stroke="${pris.includes(q)?VIF[q]:'#b9ad93'}" stroke-width=".17"/>`;}
+  h+='<rect x="7" y="7" width="1" height="1" rx=".2" fill="#2a1500"/><path d="M7.500 7.120l.13.270.3.040-.22.2.060.300-.270-.140-.270.140.060-.300-.22-.2.3-.040z" fill="#ffd45e"/>';
+  $('fond').innerHTML=h;
+}
+const CHEVAL='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 36h23v-4c0-3-1.500-5-2.200-8.500C28.500 14 25 8 17.500 6.500L16 2.500l-3.200 4.700C9 10 7.500 14.500 4.700 18.700c-1.200 1.800-1.200 3.600.3 4.900 1.600 1.400 3.500 1.200 4.900.1 2-1.600 3.600-1.900 6-2-.6 3.800-5.200 5.800-6.400 10.300z" fill="var(--k)" stroke="var(--f)" stroke-width="2.200" stroke-linejoin="round"/><path d="M19 8.500c5 2.500 7.500 8.500 8 15 .2 3 1 5 2 7" fill="none" stroke="var(--f)" stroke-width="2.600" stroke-linecap="round"/><circle cx="13.300" cy="13.300" r="1.700" fill="#fff"/><circle cx="13" cy="13.500" r=".8" fill="#111"/></svg>';
+const COUPE='<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#ffd45e" stroke="var(--k)" stroke-width="4"/><path d="M20 9l3.300 6.800 7.500 1-5.500 5.200 1.400 7.400L20 25.800l-6.700 3.600 1.400-7.400-5.500-5.200 7.500-1z" fill="#8a5200"/></svg>';
+const elt=(j,h)=>document.querySelector(`.chev[data-q="${j}_${h}"]`);
+function poseA(e,j,h,p){
+  const el=elt(j,h),[x,y]=xy(e,j,p,h);
+  el.style.setProperty('--x',x);el.style.setProperty('--y',y);
+  el.classList.toggle('grand',p<0||p===FIN);
+}
+function monte(e){
+  document.querySelectorAll('.chev,.but').forEach(x=>x.remove());
+  fond(e);$('plateau').classList.toggle('q4',e.r.nb===4);
+  let h='';for(let j=0;j<e.r.n;j++)for(let i=0;i<e.r.nb;i++)h+=`<div class="chev net k${place(j,e.r.n)}" data-q="${j}_${i}">${CHEVAL}</div>`;
+  $('plateau').insertAdjacentHTML('beforeend',h);
+  MONTE=e.cle+'|'+vueDe(e)+'|'+(e.m?e.m.j.map(i=>Salon.nomDe(i)).join():'');
+  setTimeout(()=>document.querySelectorAll('.chev.net').forEach(x=>x.classList.remove('net')),60);
+}
+let MONTE='';
+function pose(e,s){
+  s.pos.forEach((l,j)=>l.forEach((p,h)=>{
+    poseA(e,j,h,p);
+    const el=elt(j,h),a=p===FIN;
+    if(a!==(el.dataset.a==='1')){el.dataset.a=a?'1':'';el.innerHTML=a?COUPE:CHEVAL;}
+    el.style.opacity=s.out[j]?.35:'';
+  }));
+}
+
+// ── Dé ──
+const TROUS={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]},FACES=[[1,''],[6,'rotateY(180deg)'],[2,'rotateY(90deg)'],[5,'rotateY(-90deg)'],[3,'rotateX(90deg)'],[4,'rotateX(-90deg)']],VERS={1:[0,0],6:[0,180],2:[0,-90],5:[0,90],3:[-90,0],4:[90,0]};
+$('cube').innerHTML=FACES.map(([v,t])=>`<i style="transform:${t} translateZ(23px)">${TROUS[v].map(k=>`<b style="grid-area:${Math.ceil(k/3)}/${(k-1)%3+1}"></b>`).join('')}</i>`).join('');
+let TOURS=0;
+function montreDe(v,roule){
+  const c=$('cube'),[x,y]=VERS[v];
+  if(roule){
+    TOURS++;c.classList.remove('lance');void c.offsetWidth;c.classList.add('lance');
+    if(sonPret()){const t=AC.currentTime;[[.05,.25],[.47,.75],[.62,.4],[.72,.3],[.8,.16]].forEach(([q,v])=>sonJoue('tapis',t+q,v,1+Math.random()*.15));}
+  }
+  c.style.transform=`rotateX(${x-720*TOURS}deg) rotateY(${y+360*TOURS}deg)`;
+}
+
+// ── Déroulé ──
+function dessine(){
+  const e=scene();if(!e)return;
+  if(VU.cle!==e.cle||!e.c.startsWith(VU.c)||e.c.length-VU.c.length>8){
+    if(VU.cle!==e.cle)stopAnim();else{clearTimeout(ANIM);ANIM=0;}
+    VU={cle:e.cle,c:e.c};MONTE='';
+    const d=[...e.c].reverse().find(x=>x>='1'&&x<='6');montreDe(+d||6);
+  }
+  if(!MONTE||MONTE!==e.cle+'|'+vueDe(e)+'|'+(e.m?e.m.j.map(i=>Salon.nomDe(i)).join():'')){if(ANIM){clearTimeout(ANIM);ANIM=0;}monte(e);}
+  peint();
+  if(VU.c!==e.c&&!ANIM)avance();
+}
+/* Montre la suite de la partie : le dé roule, puis le cheval avance case par case */
+function avance(){
+  const e=scene();if(!e||VU.c===e.c){ANIM=0;return;}
+  const s0=lit(VU.c,e.r);VU.c=e.c.slice(0,VU.c.length+1);
+  const s=lit(VU.c,e.r),v=s.ev;
+  const fin=()=>{
+    ANIM=0;pose(e,s);
+    const n=scene();if(!n)return;
+    if(VU.c!==n.c){avance();return;}
+    peint();
+    if(s.gagne!==null)arrivee(n,s);
+  };
+  const apres=(f,t)=>{ANIM=setTimeout(f,t);};
+  const marche=()=>{
+    if(!v.m){
+      if(v.de&&!s.choix&&s.tour===v.j&&v.de!==6)base('Encore '+pl(3-s.essai,'essai')+' pour faire un 6');
+      apres(fin,v.x||s.choix?60:650);return;
+    }
+    const{j,h,de,a}=v.m,l=de<0?[0]:Array.from({length:a-de},(_,i)=>de+1+i),el=elt(j,h);
+    el.classList.add('saute');
+    const pas=()=>{
+      const p=l.shift();
+      if(p===undefined){
+        el.classList.remove('saute');
+        if(v.pris){
+          const x=elt(...v.pris);x.classList.add('rentre');poseA(e,...v.pris,-1);
+          setTimeout(()=>x.classList.remove('rentre'),520);
+          if(sonPret())sonJoue('tapis',AC.currentTime,.8,.8);
+          sonAir([[4,.05,.15],[0,.18,.15],[-5,.3,.4]],.2);
+          annonce(nomJ(e,j)+(j===0&&!e.m?' renvoyez ':' renvoie ')+(e.m||v.pris[0]?nomJ(e,v.pris[0])==='Le téléphone'?'le téléphone':nomJ(e,v.pris[0]):'votre cheval')+' à l\'écurie !');
+        }else if(a===FIN)sonAir([[0,0,.2],[4,.1,.2],[7,.2,.2],[12,.3,.6]],.24);
+        else if(de<0)sonAir([[0,0,.15],[7,.1,.35]],.2);
+        apres(fin,v.pris?620:a===FIN?500:160);return;
+      }
+      if(p===FIN){el.style.setProperty('--x',7);el.style.setProperty('--y',7);}else poseA(e,j,h,p);
+      if(sonPret())sonJoue('pose',AC.currentTime,.28,1.3+Math.random()*.2);
+      apres(pas,de<0?320:135);
+    };
+    apres(pas,v.de?260:30);
+  };
+  ANIM=1;peint(s0,v.de);
+  if(v.de){montreDe(v.de,true);apres(marche,920);}else marche();
+}
+function arrivee(e,s){
+  const g=s.gagne===e.moi;
+  if(!e.m){
+    const st=load('pc_stats')||{j:0,g:0};st.j++;if(g)st.g++;store('pc_stats',st);peint();
+    if(g)Fete.victoire({titre:'VICTOIRE !',nom:'',dans:500});else sonPerdu();
+    return;
+  }
+  Fete.victoire({titre:g?'VICTOIRE !':'BRAVO !',nom:nomJ(e,s.gagne),perdu:e.moi>=0&&!g,dans:500});
+}
+
+// ── Dessin ──
+function peint(avant){
+  const e=scene();if(!e)return;
+  const s=avant||lit(VU.c,e.r),enl=!!e.m,libre=!ANIM&&VU.c===e.c,fini=s.gagne!==null&&libre,moi=s.tour===e.moi&&libre&&!fini;
+  $('soustitre').textContent=enl?'('+Salon.code+')':'';
+  const v=enl?victoires():{},autres=enl?Salon.joueurs().map(j=>j.i).filter(i=>!e.m.j.includes(i)&&Salon.present(i)):[];
+  $('joueurs').innerHTML=(enl?'<span class="vxbar"></span>':'')+s.pos.map((l,j)=>`<button disabled ${enl?`data-j="${e.m.j[j]}"`:''} class="${j===s.tour&&!fini?'actif':''}"><i class="past k${place(j,e.r.n)}"></i>${esc(nomJ(e,j))}${enl&&!Salon.present(e.m.j[j])?'<span class="absent"></span>':''}<b>${l.filter(p=>p===FIN).length}/${e.r.nb}</b>${enl&&v[e.m.j[j]]&&libre?` 🏆${v[e.m.j[j]]}`:''}</button>`).join('')+autres.map(i=>`<button disabled data-j="${i}">${esc(Salon.nomDe(i))}</button>`).join('')+(enl?'<span class="vxgens"></span>':'');
+  if(enl)Vocal.peint();
+  if(!ANIM)pose(e,s);
+  /* Le choix du cheval, avec la case où il arriverait */
+  document.querySelectorAll('.but').forEach(x=>x.remove());
+  const choix=moi?s.choix||[]:[];
+  document.querySelectorAll('.chev').forEach(x=>x.classList.toggle('peut',choix.some(m=>x.dataset.q===s.tour+'_'+m.h)));
+  choix.forEach(m=>{const[x,y]=m.a===FIN?[7,7]:xy(e,s.tour,m.a,m.h);$('plateau').insertAdjacentHTML('beforeend',`<div class="but" style="--x:${x};--y:${y}"></div>`);});
+
+  const parti=enl&&!fini&&libre&&D().presence&&!Salon.present(e.m.j[s.tour]),L=$('lance');
+  show('lance',!fini);
+  L.classList.toggle('moi',moi&&!s.choix);L.disabled=!(moi&&!s.choix);
+  const nom=nomJ(e,s.tour);
+  if(libre)$('lancet').innerHTML=moi?(s.choix?'Choisissez un cheval<small>Touchez celui que vous voulez avancer</small>':`Lancez le dé !<small>${s.essai?'Essai '+(s.essai+1)+' sur 3':s.pos[s.tour].every(p=>p<0||p===FIN)?'Il faut un 6 pour sortir':VU.c&&s.ev?.de===6&&s.ev.j===s.tour?'Un 6 : vous rejouez':'C\'est à vous'}</small>`):`${esc(nom)}<small>${s.choix?'choisit son cheval…':'va lancer le dé…'}</small>`;
+  else if(avant)$('lancet').innerHTML=esc(nom)+'<small>…</small>';
+  let h='';
+  if(fini){
+    const la=enl?Salon.joueurs().filter(j=>Salon.present(j.i)):[],st=load('pc_stats')||{g:0,j:1};
+    h=`<div class="bilan"><strong>${s.gagne===e.moi?'🏆 Vous avez gagné !':'🏆 '+esc(nomJ(e,s.gagne))+' gagne'}</strong><p>${enl?(la.length<2?'En attente d\'un adversaire':'Tous ses chevaux sont arrivés'.replace('Tous ses',s.gagne===e.moi?'Tous vos':'Tous ses')):pl(st.g,'partie')+(st.g>1?' gagnées':' gagnée')+' sur '+st.j}</p>${enl?(Salon.spectateur()?'':'<button class="bp" onclick="mancheSuivante()">Nouvelle partie</button>'):`<button class="bp" onclick="soloNouveau(${e.r.n-1})">Rejouer</button>`}${enl&&Salon.slot===hote()?'<div style="margin-top:14px">'+reglages(true,regle())+'</div>':''}</div>`;
+  }else if(parti&&e.moi>=0&&!s.out[e.moi])h=`<button class="bs" style="width:100%;margin-top:8px" onclick="sansLui()">Continuer sans ${esc(nom)}</button>`;
+  $('suite').innerHTML=h;
+  if(libre)base(parti?nom+' a quitté la partie':enl&&Salon.spectateur()?'Vous regardez la partie':enl&&e.moi<0?'Vous jouerez la prochaine partie':enl&&s.out[e.moi]?'La partie a continué sans vous':'');
+  if(!enl&&libre)ordi(e,s);
+}
+/* On peut viser large : le cheval ou la case d'arrivée la plus proche du doigt */
+$('plateau').addEventListener('click',ev=>{
+  const e=scene();if(!pret(e))return;
+  const s=lit(e.c,e.r);if(s.tour!==e.moi||!s.choix)return;
+  const r=$('plateau').getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*15-.5,y=(ev.clientY-r.top)/r.height*15-.5;
+  const l=s.choix.flatMap(m=>[xy(e,s.tour,m.de,m.h),m.a===FIN?[7,7]:xy(e,s.tour,m.a,m.h)].map(([a,b])=>({h:m.h,d:Math.hypot(a-x,b-y)}))).sort((a,b)=>a.d-b.d);
+  if(l[0].d<2)choisit(l[0].h);
+});
+
+// ── Suivi de la partie en ligne ──
+Salon.change=n=>{
+  const m=manche();
+  if(!m){if(D().slots&&D().presence!==undefined)salle();return;}
+  if(!D().slots||D().essais===undefined||n==='status'||n==='host'||n==='mode'||n==='spectators')return;
+  const etape=Salon.code+m.n;
+  if(ETAPE!==etape){ETAPE=etape;stopAnim();}
+  if($('partie').style.display==='none')jouer();
+  dessine();
+};
+
+// ── Démarrage ──
+demarre();
+</script>
+</body>
+</html>

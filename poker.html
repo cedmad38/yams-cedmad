@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07060f">
+<link rel="manifest" href="jeux.webmanifest">
+<link rel="apple-touch-icon" href="icone-192.png">
+<meta name="robots" content="noindex">
+<title>Poker</title>
+<link rel="stylesheet" href="commun.css?v=5">
+<style>
+  .choix{margin-bottom:12px}
+  .choix .lib{margin-bottom:6px}
+  .rang{display:flex;gap:6px}
+  .rang button{flex:1;padding:0}
+  .rang [aria-pressed=true]{background:var(--or);color:#2a1500;border-color:var(--or)}
+  svg.sy{width:1em;height:1em;vertical-align:-.13em;fill:currentColor}
+  .rg{color:#d3142c}.nr{color:#15151d}
+  .joueurs button{padding:0 8px}
+
+  /* ── Table ── */
+  #table{position:relative;height:clamp(296px,calc(100svh - 296px),430px);margin:0 6px;border-radius:26px;background:radial-gradient(ellipse at 50% 48%,#23659a,#123f6b 66%,#0b2a4a);border:4px solid #5b3517;box-shadow:inset 0 0 28px rgba(0,0,0,.55),0 8px 24px rgba(0,0,0,.55);-webkit-user-select:none;user-select:none}
+  .pod{position:absolute;width:31%;max-width:118px;transform:translateX(-50%);z-index:2;text-align:center;font-size:12px;font-weight:700;line-height:1.2}
+  .pod .bo{position:relative;padding:3px 5px;border-radius:11px;background:rgba(5,10,24,.66);border:2px solid transparent}
+  .pod .no{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pod .st{color:#ffd76f;font-size:13px;font-variant-numeric:tabular-nums}
+  .pod.tour .bo{border-color:var(--or);box-shadow:0 0 12px 3px rgba(245,182,56,.6)}
+  .pod.plie{opacity:.5}
+  .pod.gagne .bo{border-color:#12d16b;box-shadow:0 0 12px 3px rgba(18,209,107,.6)}
+  .dn{display:inline-block;width:16px;height:16px;border-radius:50%;background:#fff;color:#14204a;font-size:10px;line-height:16px;text-align:center;font-weight:800;margin-left:3px}
+  .dit{display:inline-block;margin-top:2px;padding:1px 7px;border-radius:8px;background:#fff;color:#14204a;font-size:11px;font-weight:800;white-space:nowrap}
+  /* Sur les côtés, la mise se met vers le milieu de la table, pas sur les cartes */
+  .pod.pb>.dit{position:absolute;left:calc(100% + 3px);top:11px;margin:0}
+  .pod.pf>.dit{position:absolute;right:calc(100% + 3px);top:11px;margin:0}
+  .pod .no em{font-style:normal;font-weight:800;color:#3df08a}
+  .dit.r{background:#ffb52e}.dit.t{background:#c8102e;color:#fff}.dit.p{background:rgba(255,255,255,.55)}.dit.g{background:#12a150;color:#fff}
+  .jet{display:inline-block;width:11px;height:11px;border-radius:50%;background:#e0322f;border:2px dashed #fff;vertical-align:-1.500px;margin-right:3px}
+  .dos{position:absolute;right:-2px;top:-7px;display:flex}
+  .dos i{width:12px;height:17px;border-radius:2.500px;margin-left:-5px;background:repeating-linear-gradient(45deg,#a3142c 0 2px,#c93a4e 2px 4px);border:1px solid #fff}
+  .vues{display:flex;gap:2px;justify-content:center;margin:1px 0 -2px}
+  #board{position:absolute;left:0;right:0;top:calc(50% - 18px);display:flex;justify-content:center;gap:5px;z-index:1}
+  #board .vide{width:46px;height:66px;border-radius:7px;border:1.500px dashed rgba(255,255,255,.22)}
+  #pot{position:absolute;left:50%;top:calc(50% + 54px);transform:translateX(-50%);z-index:1;font-size:15px;font-weight:800;padding:4px 12px;border-radius:12px;background:rgba(0,0,0,.4);white-space:nowrap}
+
+  /* ── Cartes ── */
+  .ca{position:relative;width:46px;height:66px;border-radius:7px;background:#fffdf8;box-shadow:0 1px 5px rgba(0,0,0,.5),inset 0 0 0 1px #d8d2c4;font-weight:800;line-height:1;flex:none}
+  .ca b{position:absolute;left:3px;top:4px;width:20px;text-align:center;font-size:20px;letter-spacing:-1.500px}
+  .ca .g{position:absolute;right:4px;bottom:5px;font-size:27px}
+  .ca.mini{width:32px;height:37px;border-radius:5px}
+  .ca.mini b{font-size:16px;left:1px;top:3px;width:18px}.ca.mini .g{font-size:17px;right:3px;bottom:3px}
+  .ca.non{filter:brightness(.55)}
+  .ca.oui{box-shadow:0 0 0 2.500px #12d16b,0 2px 8px rgba(0,0,0,.6)}
+  .ca.vient{animation:vient .3s ease-out}
+  @keyframes vient{from{transform:translateY(-60px) rotateY(90deg);opacity:0}}
+  .ca.dosc{background:repeating-linear-gradient(45deg,#a3142c 0 4px,#c93a4e 4px 8px);box-shadow:0 1px 5px rgba(0,0,0,.5),inset 0 0 0 3px #fff}
+
+  /* ── Moi ── */
+  #moi{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;margin:8px 6px 0;min-height:88px}
+  #moi .cs{display:flex;gap:4px}
+  #moi .ca{width:62px;height:88px}
+  #moi .ca b{font-size:27px;width:27px;left:4px;top:6px}#moi .ca .g{font-size:37px}
+  #moi .if{min-width:0;border-radius:14px;padding:7px 11px;background:var(--verre);border:2px solid var(--verre-bord);min-height:88px;display:flex;flex-direction:column;justify-content:center;gap:2px;font-size:14px;font-weight:700}
+  #moi .if.tour{border-color:var(--or);box-shadow:0 0 14px 2px rgba(245,182,56,.5)}
+  #moi .if.gagne{border-color:#12d16b}
+  #moi .st{color:#ffd76f;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}
+  #moi .cb{color:#fff;font-size:14px}
+  #bco{position:absolute;right:6px;bottom:6px;z-index:3;border:0;border-radius:10px;min-height:32px;padding:0 9px;font-size:12px;font-weight:700;background:rgba(0,0,0,.5);color:#fff}
+  #actes{display:flex;gap:6px;margin:8px 6px 0;min-height:50px}
+  #actes button{flex:1;min-height:50px;padding:0 5px;font-size:15px;line-height:1.15}
+  #actes .fo{background:rgba(200,16,46,.85);border:0}
+  #msg{padding-top:3px}
+  #suite{padding:0 6px}
+  #suite button{width:100%;margin-top:6px}
+
+  #mise{position:absolute;left:4px;right:4px;bottom:4px;z-index:5;padding:9px 10px;border-radius:20px;background:rgba(6,12,28,.95);display:grid;gap:9px}
+  #mise .v{display:grid;grid-template-columns:46px 1fr 46px;gap:10px;align-items:center}
+  #mise button{border:0;border-radius:11px;min-height:42px;font-weight:800;font-size:14px;background:#fff;color:#14204a;padding:0 4px}
+  #mise .v button{font-size:23px}
+  #mise input{width:100%;height:42px;accent-color:#f5b638;margin:0}
+  #mise .q{display:flex;gap:6px}#mise .q button{flex:1}
+  #combis{position:absolute;inset:4px;z-index:6;border-radius:20px;background:rgba(6,12,28,.96);padding:10px 14px;overflow:auto;font-size:13px}
+  #combis ol{margin:4px 0 0;padding-left:22px}#combis li{padding:2.500px 0}#combis span{color:var(--txt2)}
+</style>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="s0" viewBox="0 0 24 24"><path d="M12 1.500C9.500 5.800 3 9.200 3 14.300c0 2.800 2.100 4.700 4.500 4.700 1.500 0 2.800-.7 3.600-1.800-.1 2.300-.9 4-2.600 5.300h7c-1.700-1.300-2.500-3-2.600-5.300.8 1.100 2.100 1.800 3.600 1.800 2.400 0 4.500-1.900 4.500-4.700C21 9.200 14.500 5.800 12 1.500z"/></symbol>
+  <symbol id="s1" viewBox="0 0 24 24"><path d="M12 22C8 17.500 2 13.500 2 8.300 2 5 4.400 2.700 7.200 2.700c2 0 3.800 1.100 4.800 3 1-1.900 2.800-3 4.800-3C19.600 2.700 22 5 22 8.300 22 13.500 16 17.500 12 22z"/></symbol>
+  <symbol id="s2" viewBox="0 0 24 24"><path d="M12 1l8 11-8 11-8-11z"/></symbol>
+  <symbol id="s3" viewBox="0 0 24 24"><path d="M12 1.500a4.900 4.900 0 0 0-4 7.700A5 5 0 1 0 10.900 17c-.1 2.200-.9 4.100-2.500 5.500h7.200c-1.600-1.400-2.400-3.300-2.500-5.500a5 5 0 1 0 2.900-7.800 4.900 4.900 0 0 0-4-7.700z"/></symbol>
+</svg>
+<script src="famille.js?v=1"></script>
+<script src="plein.js?v=3"></script>
+<div id="page">
+  <div id="accueil">
+    <a class="bi coin g" href="index.html" aria-label="Tous les jeux" style="text-decoration:none">&#8249;</a>
+    <button class="bi btson coin d" onclick="sonBascule()"></button>
+    <div class="titre">Poker</div>
+    <div class="signe">par Cedmad</div>
+    <div id="e_menu">
+      <div class="ygcard pile">
+        <button class="bp" onclick="ecran('e_ligne')">Jouer en famille</button>
+        <button class="bs" id="reprise" style="display:none" onclick="soloReprendre()">Reprendre ma partie en solo</button>
+      </div>
+      <div class="ygcard" id="solo"></div>
+    </div>
+  </div>
+
+  <div id="partie" style="display:none">
+    <div class="tete">
+      <button class="bi" onclick="quitter()" aria-label="Quitter">&#8249;</button>
+      <div id="titre"><b>Poker</b> <span id="soustitre"></span></div>
+      <button class="bi btson" onclick="sonBascule()"></button>
+    </div>
+    <div class="joueurs" id="joueurs"></div>
+    <div id="table"><div id="pods"></div><div id="pot"></div><div id="board"></div><div id="dessus"></div><button id="bco" onclick="combis()">Combinaisons</button></div>
+    <div id="moi"></div>
+    <div id="actes"></div>
+    <div id="msg" role="status"></div>
+    <div id="suite"></div>
+    <div id="chat" class="feuille" style="display:none"></div>
+  </div>
+</div>
+
+<script src="vocal.js?v=1"></script>
+<script src="fete.js?v=1"></script>
+<script src="poker.js?v=1"></script>
+<script src="commun.js?v=21"></script>
+<script>
+const K=Poker;
+let SOLO=null,VU={cle:'',c:''},ANIM=0,TORDI=0,ENVOI=false,MISE=0,COMBI=false;
+Salon.jeu='pk';
+const REGLE={v:4,rob:0};
+const COULEURS=['pique','cœur','carreau','trèfle'],RANGS=['2','3','4','5','6','7','8','9','10','V','D','R','A'],MAX=8;
+const sy=s=>`<svg class="sy" aria-hidden="true"><use href="#s${s}"/></svg>`;
+const nb=x=>String(x).replace(/\B(?=(\d{3})+$)/g,' ');
+function stopAnim(){clearTimeout(ANIM);ANIM=0;clearTimeout(TORDI);TORDI=0;ENVOI=false;MISE=0;Fete.stop();}
+function oublie(){SOLO=null;VU={cle:'',c:''};COMBI=false;stopAnim();}
+
+// ── Réglages ──
+const rythme=(moi,r,f)=>`<div class="choix"><p class="lib">Durée</p><div class="deux">${[[4,'Rapide'],[8,'Normale']].map(([v,n])=>`<button class="bs" ${moi?'':'disabled'} aria-pressed="${r.v===v}" onclick="${f}({v:${v}})">${n}</button>`).join('')}</div></div><p class="netmsg" style="margin:0 0 12px">${nb(K.JETONS)} jetons chacun, sans argent. Les mises de départ montent toutes les ${r.v} mains, le dernier qui a des jetons gagne.</p>`;
+function reglages(moi,r){
+  const la=Salon.joueurs().filter(j=>Salon.present(j.i)).length,l=[0,1,2,3,4].filter(n=>la+n<=MAX);
+  return rythme(moi,r,'regler')+(l.length>1?`<div class="choix" style="margin:0"><p class="lib">Robots en plus</p><div class="rang">${l.map(n=>`<button class="bs" ${moi?'':'disabled'} aria-pressed="${r.rob===n}" onclick="regler({rob:${n}})">${n}</button>`).join('')}</div></div>`:'');
+}
+const regSolo=()=>({v:4,...load('pk_reg')});
+function reglerSolo(r){store('pk_reg',{...regSolo(),...r});menu();}
+/* En solo, la partie est finie dès qu'on n'a plus de jetons */
+const finSolo=s=>s.phase==='fin'||(s.phase==='bilan'&&!s.stack[0]);
+function menu(){
+  const s=load('pk_solo');
+  show('reprise',!!s&&!!s.c&&!finSolo(K.lit(s.c,s)));
+  $('solo').innerHTML=rythme(true,regSolo(),'reglerSolo')+'<p class="lib" style="margin-bottom:6px">Contre combien de robots ?</p><div class="rang">'+[1,2,3,5,7].map(n=>`<button class="bp" onclick="soloNouveau(${n})">${n}</button>`).join('')+'</div>';
+}
+const graine=()=>[...crypto.getRandomValues(new Uint32Array(2))].map(x=>x.toString(36)).join('');
+
+// ── Solo ──
+function soloNouveau(rob){stopAnim();const n=rob+1;SOLO={v:regSolo().v,n,g:graine(),don:Math.floor(Math.random()*n),c:'',id:Date.now()};store('pk_solo',SOLO);jouer();dessine();}
+function soloReprendre(){SOLO=load('pk_solo');jouer();dessine();}
+
+// ── En famille ── manches/n = {j: les places (-1 = robot), v, g, don} ; essais/n = {c: la partie écrite, b: places confiées au téléphone}
+const D=()=>Salon.d;
+const ecrit=n=>D().essais?.[n]?.c||'';
+const resultat=(n,m)=>{const s=K.lit(ecrit(n),{g:m.g,n:m.j.length,v:m.v,don:m.don});return{fin:s.phase==='fin',gagne:s.gagne};};
+async function mancheSuivante(){
+  const la=Salon.joueurs().map(j=>j.i).filter(i=>Salon.present(i)),m=manche(),n=(m?.n||0)+1;
+  if(m&&!resultat(m.n,m).fin)return;
+  if(la.length<2){annonce('Il faut être au moins deux');return;}
+  const der={};ents(D().manches).forEach(([k,x])=>x.j.forEach(i=>der[i]=+k));
+  const j=[...la].sort((a,b)=>(der[a]||0)-(der[b]||0)||a-b).slice(0,MAX).sort((a,b)=>a-b),r=regle();
+  for(let k=0;k<r.rob&&j.length<MAX;k++)j.push(-1);
+  await Salon.ref('manches/'+n).transaction(v=>v?undefined:{j,v:r.v,g:graine(),don:Math.floor(Math.random()*j.length),ts:firebase.database.ServerValue.TIMESTAMP});
+  Salon.ref('status').set('playing');
+}
+function scene(){
+  if(!Salon.enLigne())return SOLO&&{cle:'solo'+SOLO.id,c:SOLO.c,r:SOLO,moi:0};
+  const m=manche();if(!m)return null;
+  return{cle:Salon.code+m.n,c:ecrit(m.n),r:{g:m.g,n:m.j.length,v:m.v,don:m.don},m,moi:Salon.slot<0?-1:m.j.indexOf(Salon.slot)};
+}
+const vue=e=>Math.max(0,e.moi);
+function nomJ(e,j){
+  if(!e.m)return j?'Robot'+(e.r.n>2?' '+j:''):'Vous';
+  if(e.m.j[j]>=0)return Salon.nomDe(e.m.j[j]);
+  const l=e.m.j.map((_,k)=>k).filter(k=>e.m.j[k]<0);return'Robot'+(l.length>1?' '+(l.indexOf(j)+1):'');
+}
+/* Place jouée par un téléphone : robot, ou joueur parti qu'on a remplacé */
+const auto=(e,j)=>e.m?e.m.j[j]<0||(!Salon.present(e.m.j[j])&&!!D().essais?.[e.m.n]?.b?.[j]):j>0;
+/* Un seul téléphone fait avancer la partie : celui du premier joueur présent */
+const conduit=e=>!e.m||e.m.j.filter(i=>i>=0&&Salon.present(i)).sort((a,b)=>a-b)[0]===Salon.slot;
+const pret=e=>!!e&&!ANIM&&!ENVOI&&VU.c===e.c;
+function ajoute(x){
+  const e=scene();if(!e||VU.c!==e.c)return;
+  MISE=0;
+  if(!e.m){SOLO.c+=x+'.';store('pk_solo',SOLO);dessine();return;}
+  ENVOI=true;
+  Salon.ref(`essais/${e.m.n}/c`).transaction(c=>(c||'')===e.c?e.c+x+'.':undefined).catch(()=>annonce('Coup non envoyé, vérifiez internet')).then(()=>{ENVOI=false;dessine();});
+}
+function dis(x){
+  const e=scene();if(!pret(e)||e.moi<0)return;
+  const s=K.lit(e.c,e.r);
+  if(x!=='n'&&s.tour!==e.moi)return;
+  if(K.possible(s,x)){sonClic(.4);ajoute(x);}
+}
+function remplace(){const e=scene();if(e?.m&&e.moi>=0){const s=K.lit(e.c,e.r);if(s.tour>=0&&!Salon.present(e.m.j[s.tour]))Salon.ref(`essais/${e.m.n}/b/${s.tour}`).set(true);}}
+function assieds(j){const e=scene();if(e?.m&&e.moi<0&&Salon.slot>=0)Salon.ref(`manches/${e.m.n}/j/${j}`).transaction(x=>x===-1?Salon.slot:undefined);}
+
+// ── Sons ──
+function sonJetons(n){
+  if(!sonPret())return;
+  if(!SONS.jeton)SONS.jeton=[sonTampon(.07,[[3100,1,.012],[4700,.6,.008],[1900,.4,.01]],.5,.003,.8),sonTampon(.07,[[3400,1,.011],[5100,.5,.008],[2100,.4,.01]],.5,.003,.8)];
+  for(let i=0;i<n;i++)sonJoue('jeton',AC.currentTime+i*.055+Math.random()*.02,.2,.92+Math.random()*.16);
+}
+
+// ── Déroulé ──
+function dessine(){
+  const e=scene();if(!e)return;
+  if(VU.cle!==e.cle||!e.c.startsWith(VU.c)||e.c.length-VU.c.length>18){
+    if(VU.cle!==e.cle)stopAnim();else{clearTimeout(ANIM);clearTimeout(TORDI);ANIM=TORDI=0;}
+    if(VU.cle!==e.cle&&!e.c)sonCarte(.1,'donne');
+    VU={cle:e.cle,c:e.c};
+  }
+  if(!ANIM)peint();
+  if(VU.c!==e.c&&!ANIM)avance();
+}
+/* Montre la suite un coup à la fois : l'action, puis les cartes du tapis, puis le résultat */
+function avance(){
+  const e=scene();if(!e||VU.c===e.c){ANIM=0;return;}
+  clearTimeout(TORDI);TORDI=0;
+  const s0=K.lit(VU.c,e.r);VU.c=e.c.slice(0,e.c.indexOf('.',VU.c.length)+1);
+  const s=K.lit(VU.c,e.r),v=s.ev,b=s.bilan;
+  const apres=(f,t)=>{ANIM=setTimeout(f,t);};
+  const fin=()=>{
+    ANIM=0;dessine();
+    const n=scene();if(!n||ANIM||VU.c!==n.c||!b)return;
+    if(n.m?s.phase==='fin':finSolo(s))arrivee(n,s);
+    else if(b.gagnants.includes(n.moi))sonAir([[4,0,.15],[7,.1,.15],[12,.2,.4]],.2);
+  };
+  ANIM=1;
+  if(v.x==='n'){peint(s,{neuf:true});sonCarte(0,'donne');apres(fin,650);return;}
+  const av=v.av,vite=e.moi<0||av.plie[e.moi]?.65:1,tapis=!!b?.montre&&s0.board<5;
+  peint({...av,tour:-1});
+  if(v.x==='f')sonCarte(0,'pioche');else if(v.x!=='c'||K.aSuivre(s0))sonJetons(v.x==='c'?2:4);else if(sonPret())sonJoue('clic',AC.currentTime,.5,.6);
+  const rues=[3,4,5].filter(n=>n>s0.board&&n<=s.board);
+  const rue=()=>{
+    const n=rues.shift();if(!n){apres(fin,b&&b.montre?300:0);return;}
+    peint({...av,tour:-1,mises:av.mises.map(()=>0),board:n,dit:av.dit.map(d=>d==='Couché'||d==='Tapis'?d:'')},{vient:n===3?0:n-1,montre:tapis});
+    sonCarte();if(n===3){sonCarte(.12);sonCarte(.24);}
+    apres(rue,tapis?1500:n===3?700:600);
+  };
+  apres(rue,620*vite);
+}
+function arrivee(e,s){
+  if(!e.m){
+    const g=s.phase==='fin'&&s.gagne===0,st=load('pk_stats')||{j:0,g:0};st.j++;if(g)st.g++;store('pk_stats',st);peint();
+    if(g)Fete.victoire({titre:'VICTOIRE !',nom:'',dans:1500});else setTimeout(sonPerdu,900);return;
+  }
+  const g=s.gagne===e.moi;
+  Fete.victoire({titre:g?'VICTOIRE !':'BRAVO !',nom:nomJ(e,s.gagne),perdu:e.moi>=0&&!g,dans:1800});
+}
+
+// ── Dessin ──
+const carte=(c,cl='')=>{const s=c/13|0,v=RANGS[c%13];return`<div class="ca ${s===1||s===2?'rg':'nr'} ${cl}" role="img" aria-label="${({V:'Valet',D:'Dame',R:'Roi',A:'As'}[v]||v)+' de '+COULEURS[s]}"><b>${v}</b><span class="g">${sy(s)}</span></div>`;};
+/* Places autour de la table, dans le sens du jeu, à partir de la gauche : [x %, haut %] */
+const PLACES={a:[16,68],b:[16,22],c:[17,1],d:[50,1],e:[83,1],f:[84,22],g:[84,68]};
+const PLAN=['','d','bf','bdf','bcef','bcdef','abcefg','abcdefg'];
+const etiq=d=>`<span class="dit ${d==='Tapis'?'t':d==='Relance'||d==='Mise'?'r':d==='Couché'||d==='Parole'?'p':''}">${d}</span>`;
+const jetons=x=>`<i class="jet"></i>${nb(x)}`;
+function peint(force,opt={}){
+  const e=scene();if(!e)return;
+  const s=force||K.lit(VU.c,e.r),enl=!!e.m,n=e.r.n,b=s.bilan,libre=!ANIM&&VU.c===e.c,fini=enl?s.phase==='fin':finSolo(s),moi=libre&&s.phase==='jeu'&&s.tour===e.moi;
+  const montre=opt.montre||!!b?.montre,board=s.tapis.slice(0,s.board);
+  $('soustitre').textContent=enl?'('+Salon.code+')':'';
+  const autres=enl?Salon.joueurs().map(j=>j.i).filter(i=>!e.m.j.includes(i)&&Salon.present(i)):[];
+  $('joueurs').innerHTML=(enl?'<span class="vxbar"></span>':'')+`<button disabled>Main<b>${s.k+1}</b></button><button disabled>Blindes<b>${nb(s.pb)} / ${nb(s.bb)}</b></button>`+autres.map(i=>`<button disabled data-j="${i}">${esc(Salon.nomDe(i))}</button>`).join('')+(enl?'<span class="vxgens"></span>':'');
+  /* À l'abattage, les cinq cartes du gagnant ressortent */
+  const bonnes=b?.montre?new Set(b.gagnants.flatMap(j=>K.cinq([...s.mains[j],...s.tapis]))):null;
+  const cl=c=>bonnes?(bonnes.has(c)?'oui':'non'):'';
+  const absent=j=>enl&&e.m.j[j]>=0&&!Salon.present(e.m.j[j])?'<span class="absent"></span>':'',dj=j=>enl&&e.m.j[j]>=0?`data-j="${e.m.j[j]}"`:'';
+  const place=j=>s.ordre.find(o=>o.j===j)?.place,rg=p=>p===1?'1er':p+'e';
+  $('pods').innerHTML=[...PLAN[n-1]].map((p,i)=>{
+    const j=(vue(e)+1+i)%n,[x,y]=PLACES[p],vu=montre&&!s.plie[j]&&s.mains[j].length,g=b?.gains[j],hors=!s.dedans[j];
+    return`<div class="pod p${p} ${s.tour===j?'tour':''} ${s.plie[j]?'plie':''} ${g?'gagne':''}" style="left:${x}%;top:${y}%"><div class="bo" ${dj(j)}>${!vu&&!hors&&!s.plie[j]?'<div class="dos"><i></i><i></i></div>':''}<div class="no">${g?`<em>+${nb(g)}</em> `:''}${esc(nomJ(e,j))}${absent(j)}${j===s.don?'<span class="dn" title="Donneur">D</span>':''}</div>${vu?`<div class="vues">${s.mains[j].map(c=>carte(c,'mini '+cl(c))).join('')}</div>`:`<div class="st">${hors?rg(place(j)):nb(s.stack[j])}</div>`}</div>${s.mises[j]&&!b?`<span class="dit ${s.dit[j]==='Tapis'?'t':s.dit[j]==='Relance'||s.dit[j]==='Mise'?'r':''}">${s.dit[j]==='Tapis'&&!'bf'.includes(p)?'Tapis ':''}${jetons(s.mises[j])}</span>`:s.dit[j]&&!b?etiq(s.dit[j]):''}</div>`;
+  }).join('');
+  const pot=b?b.gains.reduce((a,x)=>a+x,0):s.tot.reduce((a,x)=>a+x,0);
+  $('pot').innerHTML=pot?'Pot '+jetons(pot):'';
+  $('board').innerHTML=[0,1,2,3,4].map(i=>i<board.length?carte(board[i],cl(board[i])+(opt.vient!==undefined&&i>=opt.vient?' vient':'')):'<div class="vide"></div>').join('');
+  if(opt.vient===0)[...document.querySelectorAll('#board .vient')].forEach((x,i)=>x.style.animationDelay=i*.12+'s');
+
+  /* Ma place, ou celle qu'on regarde */
+  const j=vue(e),jeu=e.moi>=0&&s.mains[j].length?s.mains[j]:null,g=b?.gains[j],voit=jeu||(montre&&!s.plie[j]&&s.mains[j]);
+  const val=jeu&&!s.plie[j]?(board.length?K.nomMain(K.valeur([...jeu,...board])):jeu[0]%13===jeu[1]%13?K.nomMain(1<<20|(jeu[0]%13)<<16):''):'';
+  $('moi').innerHTML=`<div class="cs">${!s.dedans[j]?'':voit?voit.map(c=>carte(c,(s.plie[j]?'non ':cl(c))+(opt.neuf?' vient':''))).join(''):'<div class="ca dosc"></div><div class="ca dosc"></div>'}</div>
+    <div class="if ${s.tour===j?'tour':''} ${g?'gagne':''}"><div ${dj(j)}>${esc(nomJ(e,j))}${absent(j)}${j===s.don?'<span class="dn" title="Donneur">D</span>':''} ${g?`<span class="dit g">+${nb(g)}</span>`:s.mises[j]&&!b?`<span class="dit ${s.dit[j]==='Tapis'?'t':''}">${s.dit[j]==='Tapis'?'Tapis ':''}${jetons(s.mises[j])}</span>`:s.dit[j]&&!b&&s.dedans[j]?etiq(s.dit[j]):''}</div>
+    <div class="st">${s.dedans[j]?nb(s.stack[j])+' jetons':'Éliminé, '+rg(place(j))}</div>${val?`<div class="cb">${val}</div>`:''}</div>`;
+  if(enl)Vocal.peint();
+
+  if(!moi)MISE=0;
+  $('dessus').innerHTML=(COMBI?listeCombis():'')+(moi&&MISE?panneau(s):'');
+  show('bco',!MISE&&!COMBI);
+  $('actes').innerHTML=boutons(e,s,moi,fini,libre);
+  const tour=s.tour,parti=enl&&libre&&tour>=0&&e.m.j[tour]>=0&&D().presence&&!Salon.present(e.m.j[tour])&&!auto(e,tour);
+  let h='';
+  if(parti&&e.moi>=0)h=`<button class="bs" onclick="remplace()">Le téléphone joue pour ${esc(nomJ(e,tour))}</button>`;
+  if(enl&&e.moi<0&&Salon.slot>=0&&!fini)h+=e.m.j.map((i,k)=>i<0&&s.stack[k]?`<button class="bs" onclick="assieds(${k})">Prendre la place de ${nomJ(e,k)} (${nb(s.stack[k])} jetons)</button>`:'').join('');
+  if(fini&&libre&&enl&&Salon.slot===hote())h=`<div style="padding:14px;margin-top:8px;border-radius:15px;background:var(--verre)">${reglages(true,regle())}</div>`;
+  if($('suite').innerHTML!==h)$('suite').innerHTML=h;
+  if(libre)base(parti?nomJ(e,tour)+' a quitté la partie':b?resume(e,s,fini):moi?'À vous de jouer':'C\'est à '+nomJ(e,tour));
+  if(libre)automate(e,s,fini);
+}
+function resume(e,s,fini){
+  const b=s.bilan,st=load('pk_stats')||{g:0,j:1};
+  if(fini&&!e.m)return s.gagne===0?'Vous gagnez le tournoi !':'Vous finissez '+(s.ordre.find(o=>o.j===0)?.place||'')+'e. '+pl(st.g,'tournoi')+' gagné'+(st.g>1?'s':'')+' sur '+st.j;
+  if(fini)return nomJ(e,s.gagne)+' gagne le tournoi !';
+  const w=b.gagnants,un=w.length===1,vous=!e.m&&w[0]===0&&un,qui=w.map(j=>nomJ(e,j)).join(' et ');
+  return qui+(vous?' gagnez ':un?' gagne ':' gagnent ')+(un?nb(b.gains[w[0]]):'')+(b.montre?(un?' : ':': ')+K.nomMain(b.vals[w[0]]).toLowerCase():un?', tout le monde s\'est couché':'');
+}
+function boutons(e,s,moi,fini,libre){
+  if(fini&&libre)return e.m?(Salon.spectateur()?'':'<button class="bp" onclick="mancheSuivante()">Nouveau tournoi</button>'):`<button class="bp" onclick="soloNouveau(${e.r.n-1})">Rejouer</button>`;
+  if(s.phase==='bilan'&&libre)return e.moi>=0?'<button class="bp" onclick="dis(\'n\')">Main suivante</button>':'';
+  if(!moi)return'';
+  const d=K.aSuivre(s),b=K.bornes(s),verbe=s.haut?'Relancer':'Miser';
+  if(MISE)return`<button class="bs" onclick="MISE=0;peint()">Retour</button><button class="bp" style="flex:1.800" onclick="dis('r'+MISE)">${MISE===b.max?'Tapis '+nb(MISE):verbe+(s.haut?' à ':' ')+nb(MISE)}</button>`;
+  return(d?'<button class="bs fo" onclick="dis(\'f\')">Se coucher</button>':'')+`<button class="${b?'bs':'bp'}" onclick="dis('c')">${d?(d===s.stack[e.moi]?'Tapis ':'Suivre ')+nb(d):'Parole'}</button>`+(b?`<button class="bp" onclick="regle1()">${b.min===b.max?'Tapis '+nb(b.max):verbe}</button>`:'');
+}
+
+// ── Choix de la mise ──
+function regle1(){const e=scene();if(!pret(e))return;const s=K.lit(e.c,e.r),b=K.bornes(s);if(!b)return;MISE=b.min;sonClic(.3);peint();}
+function panneau(s){
+  const b=K.bornes(s);if(!b)return'';
+  const pot=s.tot.reduce((a,x)=>a+x,0)+K.aSuivre(s),q=f=>Math.max(b.min,Math.min(b.max,Math.round((s.haut+pot*f)/5)*5));
+  return`<div id="mise">${b.min===b.max?'':`<div class="v"><button onclick="misePlus(-1)" aria-label="Moins">−</button><input type="range" min="${b.min}" max="${b.max}" step="1" value="${MISE}" aria-label="Montant" oninput="miseA(+this.value)"><button onclick="misePlus(1)" aria-label="Plus">+</button></div>`}
+    <div class="q">${[['Minimum',b.min],['½ pot',q(.5)],['Pot',q(1)],['Tapis',b.max]].map(([t,v])=>`<button onclick="miseA(${v});peint()">${t}</button>`).join('')}</div></div>`;
+}
+/* Le curseur avance de 5 en 5, sauf pour le minimum et le tapis */
+function miseA(v){
+  const e=scene(),s=K.lit(e.c,e.r),b=K.bornes(s);if(!b)return;
+  const r=Math.round(v/5)*5;MISE=v>=b.max-4?b.max:v<=b.min?b.min:Math.max(b.min,Math.min(b.max,r));
+  $('actes').innerHTML=boutons(e,s,true,false,true);
+}
+function misePlus(d){const e=scene(),s=K.lit(e.c,e.r),b=K.bornes(s);miseA(d>0&&MISE+s.pb>b.max?b.max:Math.max(b.min,MISE+d*s.pb));sonClic(.2);peint();}
+
+// ── Aide ──
+function combis(){COMBI=!COMBI;peint();}
+const listeCombis=()=>`<div id="combis" onclick="combis()"><b>De la plus forte à la plus faible</b><ol>${[['Quinte flush','5 cartes qui se suivent, même couleur'],['Carré','4 cartes pareilles'],['Full','un brelan et une paire'],['Couleur','5 cartes de la même couleur'],['Suite','5 cartes qui se suivent'],['Brelan','3 cartes pareilles'],['Deux paires',''],['Paire',''],['Carte haute','']].map(([a,b])=>`<li><b>${a}</b>${b?` <span>${b}</span>`:''}</li>`).join('')}</ol><div class="netmsg" style="margin-top:6px">Touchez pour fermer</div></div>`;
+
+// ── Robots et main suivante ──
+function automate(e,s,fini){
+  if(TORDI||fini||!conduit(e))return;
+  const suite=s.phase==='bilan';
+  if(!suite&&!auto(e,s.tour))return;
+  const vite=e.moi<0||s.plie[e.moi];
+  TORDI=setTimeout(()=>{TORDI=0;const n=scene();if(pret(n)&&n.c===e.c&&n.cle===e.cle&&(suite||auto(n,s.tour)))ajoute(suite?'n':K.ordi(s));},suite?(s.bilan.montre?9000:4500):vite?450:900);
+}
+
+// ── Suivi de la partie en ligne ──
+Salon.change=n=>{
+  const m=manche();
+  if(!m){if(D().slots&&D().presence!==undefined)salle();return;}
+  if(!D().slots||D().essais===undefined||n==='status'||n==='host'||n==='mode'||n==='spectators')return;
+  if($('partie').style.display==='none')jouer();
+  dessine();
+};
+
+// ── Démarrage ──
+cartesCharge();
+demarre();
+</script>
+</body>
+</html>

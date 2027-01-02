@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07060f">
+<link rel="manifest" href="jeux.webmanifest">
+<link rel="apple-touch-icon" href="icone-192.png">
+<meta name="robots" content="noindex">
+<title>Touché-coulé</title>
+<link rel="stylesheet" href="commun.css?v=5">
+<style>
+  /* ── Une mer : 10 × 10 cases de côté --u ── */
+  #zone{--c:min(calc((100vw - 32px)/10),calc((100svh - var(--reste))/10),48px);position:relative;width:calc(var(--c)*10 + 16px);margin:0 auto;padding:14px 0 0 16px}
+  .mer{position:relative;width:calc(var(--u)*10);height:calc(var(--u)*10);border-radius:6px;-webkit-user-select:none;user-select:none;
+    background:linear-gradient(90deg,rgba(160,215,255,.3) 1px,transparent 1px) 0 0/var(--u) var(--u),linear-gradient(rgba(160,215,255,.3) 1px,transparent 1px) 0 0/var(--u) var(--u),radial-gradient(circle at 30% 20%,#1b78b4,#0a3c6b 75%);
+    box-shadow:inset 0 0 0 1px rgba(160,215,255,.5),0 8px 22px rgba(0,0,0,.5)}
+  #grande{--u:var(--c)}
+  .rep{position:absolute;font-size:11px;font-weight:700;color:var(--txt2);text-align:center;line-height:14px;text-shadow:0 1px 4px #000}
+  .rep.h{top:0;width:var(--c);left:calc(16px + var(--c)*var(--x))}
+  .rep.v{left:0;width:14px;top:calc(14px + var(--c)*(var(--y) + .5) - 7px)}
+  .rep.on{color:var(--or);font-size:14px}
+  .nav,.m,#case,#obus{position:absolute;left:calc(var(--u)*var(--x));top:calc(var(--u)*var(--y))}
+  .nav{width:calc(var(--u)*var(--w));height:calc(var(--u)*var(--h));filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+  .nav svg,.flotte svg{display:block;width:100%;height:100%}
+  .nav.coule{opacity:.75;filter:brightness(.42)}
+  .nav.reste{opacity:.6}
+  .place .nav{transition:left .1s,top .1s}
+  .nav.pris{z-index:3;filter:drop-shadow(0 6px 6px rgba(0,0,0,.6)) brightness(1.15)}
+  .nav.non{filter:drop-shadow(0 0 3px #f00) sepia(1) saturate(6) hue-rotate(-40deg)}
+  .m{width:var(--u);height:var(--u);display:grid;place-items:center;pointer-events:none}
+  .m::before{content:'';grid-area:1/1;border-radius:50%;width:34%;aspect-ratio:1;background:#fff;box-shadow:0 0 0 calc(var(--u)*.08) rgba(255,255,255,.3)}
+  .m.t::before{width:66%;background:radial-gradient(circle,#fff3b0 0 18%,#ffb21c 34%,#f0371b 66%,#a30d0d);box-shadow:0 0 calc(var(--u)*.2) #ff6a1a}
+  .m.c::before{width:62%;background:radial-gradient(circle,#ff8a3c 0 20%,#7a1408 60%,#2a0805);box-shadow:none}
+  .m.dernier{box-shadow:inset 0 0 0 2px var(--or);border-radius:4px}
+  .m.neuf::before{animation:impact .45s ease-out}
+  .m.neuf::after{content:'';grid-area:1/1;width:90%;aspect-ratio:1;border-radius:50%;border:3px solid #fff;animation:onde .6s ease-out forwards}
+  .m.t.neuf::after{border-color:#ffb21c}
+  @keyframes impact{0%{transform:scale(.2)}45%{transform:scale(2.1)}100%{transform:none}}
+  @keyframes onde{from{transform:scale(.3);opacity:1}to{transform:scale(2.4);opacity:0}}
+  #obus{z-index:5;width:var(--u);height:var(--u);display:grid;place-items:center;pointer-events:none}
+  #obus::before{content:'';width:42%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#333 45%,#000);animation:obus .42s ease-in}
+  @keyframes obus{from{transform:translateY(calc(var(--u)*-3)) scale(3.4);opacity:.2}to{transform:none;opacity:1}}
+  .secoue{animation:secoue .35s linear}
+  @keyframes secoue{25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-3px)}}
+
+  /* ── Viser ── */
+  #doigt{position:absolute;inset:0;z-index:6}
+  .joue #doigt,.place #doigt{cursor:pointer;touch-action:none}
+  #vise{position:absolute;inset:0;z-index:4;overflow:hidden;border-radius:6px;pointer-events:none}
+  #vise i{position:absolute;background:rgba(255,205,90,.3)}
+  #vise .r{left:0;right:0;height:var(--u);top:calc(var(--u)*var(--y))}
+  #vise .k{top:0;bottom:0;width:var(--u);left:calc(var(--u)*var(--x))}
+  #case{z-index:4;width:var(--u);height:var(--u);border:2.5px solid #fff;border-radius:5px;pointer-events:none}
+  #case b{position:absolute;left:50%;bottom:calc(var(--u)*1.1);transform:translateX(-50%);padding:3px 11px;border-radius:9px;background:var(--or);color:#2a1500;font-size:19px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.6)}
+  #case.bas b{bottom:auto;top:calc(var(--u)*1.7)}
+
+  /* ── Sous la grande mer : la petite, et la flotte à couler ── */
+  #bas{padding:0 6px}
+  .deuxmers{display:flex;justify-content:center;gap:16px}
+  .petite{--u:clamp(11.500px,1.95svh,18px)}
+  .flotte{--u:clamp(11.500px,1.95svh,18px);display:flex;flex-direction:column;justify-content:space-between;font-size:12px;font-weight:600;color:var(--txt2);text-shadow:0 1px 6px #000}
+  .flotte div{height:calc(var(--u)*1.35);width:calc(var(--u)*var(--w)*1.35);position:relative}
+  .flotte .out{filter:brightness(.4)}
+  .flotte .out::after{content:'';position:absolute;left:0;right:0;top:calc(50% - 1.500px);height:3px;border-radius:2px;background:#ff2b33;filter:brightness(2.500)}
+  .aide{text-align:center;font-size:14px;line-height:1.4;margin:0 0 9px;color:var(--txt2);text-shadow:0 1px 6px #000}
+  .joueurs button:disabled{cursor:default}
+  @media (prefers-reduced-motion:reduce){.m.neuf::before,.m.neuf::after,#obus::before,.secoue{animation:none}.m.neuf::after{display:none}.place .nav{transition:none}}
+</style>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+</head>
+<body>
+<script src="famille.js?v=1"></script>
+<script src="plein.js?v=3"></script>
+<div id="page">
+  <div id="accueil">
+    <a class="bi coin g" href="index.html" aria-label="Tous les jeux" style="text-decoration:none">&#8249;</a>
+    <button class="bi btson coin d" onclick="sonBascule()"></button>
+    <div class="titre">Touché-coulé</div>
+    <div class="signe">par Cedmad</div>
+
+    <div id="e_menu">
+      <div class="ygcard pile">
+        <button class="bp" onclick="ecran('e_ligne')">Jouer en famille</button>
+        <button class="bs" id="reprise" style="display:none" onclick="soloReprendre()">Reprendre ma partie en solo</button>
+      </div>
+      <div class="ygcard">
+        <p class="lib">Jouer contre le téléphone</p>
+        <div class="niveaux" id="nivsolo"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="partie" style="display:none">
+    <div class="tete">
+      <button class="bi" onclick="quitter()" aria-label="Quitter">&#8249;</button>
+      <div id="titre"><b>Touché-coulé</b> <span id="soustitre"></span></div>
+      <button class="bi btson" onclick="sonBascule()"></button>
+    </div>
+    <div class="joueurs" id="joueurs"></div>
+    <div id="zone"><div id="reperes"></div><div id="grande" class="mer"></div></div>
+    <div id="msg" role="status"></div>
+    <div id="bas"></div>
+    <div id="chat" class="feuille" style="display:none"></div>
+  </div>
+</div>
+
+<script src="vocal.js?v=1"></script>
+<script src="fete.js?v=1"></script>
+<script src="commun.js?v=21"></script>
+<script>
+const NIVEAUX={
+  facile:{n:'Facile',t:'Il tire un peu au hasard'},
+  moyen:{n:'Moyen',t:'Il s\'acharne quand il touche'},
+  expert:{n:'Expert',t:'Il calcule où vous êtes'}
+};
+const BATEAUX=[[5,'le porte-avions'],[4,'le croiseur'],[3,'le contre-torpilleur'],[3,'le sous-marin'],[2,'le torpilleur']];
+const TAILLES=BATEAUX.map(b=>b[0]);
+
+// ── Règles ──
+/* Une flotte = 5 bateaux {p: première case, v: vertical}, écrits "h07v32…". Case = rangée × 10 + colonne. */
+const cases=(b,k)=>Array.from({length:TAILLES[k]},(_,i)=>b.p+i*(b.v?10:1));
+const tient=(b,k)=>b.p>=0&&b.p<100&&(b.v?Math.floor(b.p/10):b.p%10)+TAILLES[k]<=10;
+const ecrit=f=>f.map(b=>(b.v?'v':'h')+String(b.p).padStart(2,'0')).join('');
+const lisFlotte=t=>t?t.match(/.../g).map(x=>({v:x[0]==='v',p:+x.slice(1)})):null;
+function libre(f,b,k){
+  if(!tient(b,k))return false;
+  const pris=new Set(f.flatMap((x,i)=>i===k||!x?[]:cases(x,i)));
+  return cases(b,k).every(p=>!pris.has(p));
+}
+function flotteHasard(){
+  const f=[];
+  for(let k=0;k<5;k++){let b;do b={p:Math.floor(Math.random()*100),v:Math.random()<.5};while(!libre(f,b,k));f.push(b);}
+  return f;
+}
+/* Rejoue la bataille. mers[j] = la mer du joueur j : etat 0 rien, 1 dans l'eau, 2 touché, 3 coulé */
+function bataille(f,t,rejoue){
+  const mers=f.map(x=>{const b=lisFlotte(x)||[],qui=Array(100).fill(-1);b.forEach((n,k)=>cases(n,k).forEach(p=>qui[p]=k));return{b,qui,etat:Array(100).fill(0),vies:[...TAILLES]};});
+  const s={mers,tour:0,gagne:null,fin:false,dernier:null,pret:!!f[0]&&!!f[1]};
+  for(let i=0;i<t.length&&!s.fin;i+=2){
+    const p=+t.slice(i,i+2),j=s.tour,m=mers[1-j],k=m.qui[p];let r=1;
+    if(k>=0){r=2;if(!--m.vies[k])r=3;}
+    m.etat[p]=r;if(r===3)cases(m.b[k],k).forEach(c=>m.etat[c]=3);
+    s.dernier={j,p,r,k};
+    if(m.vies.every(v=>!v)){s.gagne=j;s.fin=true;}
+    if(r===1||!rejoue)s.tour=1-j;
+  }
+  return s;
+}
+
+// ── Le téléphone ── il ne connaît que le résultat de ses tirs
+function tirOrdi(etat,restent,niv){
+  const vides=[...etat.keys()].filter(p=>!etat[p]),au=l=>l[Math.floor(Math.random()*l.length)],touche=etat.includes(2);
+  if(niv==='facile'&&!(touche&&Math.random()<.5))return au(vides);
+  if(niv==='moyen'&&!touche){const d=vides.filter(p=>(Math.floor(p/10)+p%10)%2===0);return au(d.length?d:vides);}
+  /* Compte, case par case, toutes les positions encore possibles des bateaux restants */
+  const n=Array(100).fill(0);
+  for(const l of restent)for(let p=0;p<100;p++)for(const pas of[1,10]){
+    if((pas===1?p%10:Math.floor(p/10))+l>10)continue;
+    let t=0,ok=true;const c=[];
+    for(let i=0;i<l;i++){const q=p+i*pas;if(etat[q]===1||etat[q]===3){ok=false;break;}if(etat[q]===2)t++;else c.push(q);}
+    if(!ok||(touche&&!t))continue;
+    const poids=touche?Math.pow(12,t):1;c.forEach(q=>n[q]+=poids);
+  }
+  const m=Math.max(...vides.map(p=>n[p]));
+  return au(vides.filter(p=>n[p]===m));
+}
+
+// ── État ──
+let SOLO=null,VU={cle:'',t:''},FLOTTE=null,ANIM=0,VISEE=null,PRISE=null,TORDI=0,ETAPE='',IMPACT=false;
+Salon.jeu='tc';
+const REGLE={rejoue:true};
+function nouvelle(){return{rejoue:regle().rejoue};}
+function oublie(){SOLO=null;ETAPE='';VU={cle:'',t:''};FLOTTE=null;stopAnim();clearTimeout(TORDI);}
+function stopAnim(){Fete.stop();clearTimeout(ANIM);ANIM=0;$('obus')?.remove();VISEE=PRISE=null;}
+function reglages(moi,r){
+  const t='<p class="netmsg" style="margin:10px 0 0">À trois ou plus, le gagnant reste et les autres passent chacun leur tour.</p>';
+  return moi?`<p class="lib" style="margin:0 0 8px">Quand on touche un bateau</p>
+    <div class="deux"><button class="bs" aria-pressed="${r.rejoue}" onclick="regler({rejoue:true})">On rejoue</button><button class="bs" aria-pressed="${!r.rejoue}" onclick="regler({rejoue:false})">Chacun un tir</button></div>${t}`
+    :`<p class="lib" style="margin:0">${r.rejoue?'Quand on touche, on rejoue':'Chacun un tir, même quand on touche'}</p>${t}`;
+}
+function menu(){
+  const st=load('tc_stats')||{},s=load('tc_solo');
+  show('reprise',!!s&&!!s.f[s.moi]&&!bataille(s.f,s.t,true).fin);
+  $('nivsolo').innerHTML=Object.entries(NIVEAUX).map(([k,N])=>`<button onclick="soloNouveau('${k}')">${N.n}<small>${N.t}</small>${st[k]?.j?`<em>${pl(st[k].g,'gagnée')}\nsur ${st[k].j}</em>`:''}</button>`).join('');
+}
+
+// ── Solo : une partie sur deux, le téléphone commence ──
+function soloNouveau(niv){
+  const p=load('tc_solo'),moi=p&&p.niv===niv&&p.t?1-p.moi:0,f=['',''];
+  f[1-moi]=ecrit(flotteHasard());
+  SOLO={niv,moi,f,t:'',id:Date.now()};
+  jouer();dessine();
+}
+function soloReprendre(){SOLO=load('tc_solo');jouer();dessine();}
+function soloTir(p){
+  SOLO.t+=String(p).padStart(2,'0');store('tc_solo',SOLO);
+  const s=bataille(SOLO.f,SOLO.t,true);
+  if(s.fin){
+    const st=load('tc_stats')||{},n=st[SOLO.niv]=st[SOLO.niv]||{j:0,g:0};
+    n.j++;if(s.gagne===SOLO.moi)n.g++;
+    store('tc_stats',st);
+  }
+  dessine();
+}
+function ordi(s){
+  clearTimeout(TORDI);
+  if(!s.pret||s.fin||s.tour===SOLO.moi)return;
+  TORDI=setTimeout(()=>{
+    if(!SOLO)return;
+    const m=s.mers[SOLO.moi];
+    soloTir(tirOrdi(m.etat,TAILLES.filter((_,k)=>m.vies[k]),SOLO.niv));
+  },s.dernier?.j===s.tour?650:900);
+}
+
+// ── En famille ── essais/n = {f: les deux flottes, t: les tirs à la suite}
+const D=()=>Salon.d;
+const lu=n=>{const e=D().essais?.[n];return{f:[e?.f?.[0]||'',e?.f?.[1]||''],t:e?.t||''};};
+const resultat=(n,m)=>{const e=lu(n);return bataille(e.f,e.t,m.rejoue);};
+
+/* La partie telle qu'elle est ; VU.t est ce qui est déjà montré à l'écran */
+function scene(){
+  if(!Salon.enLigne())return SOLO&&{cle:'solo'+SOLO.id,f:SOLO.f,t:SOLO.t,moi:SOLO.moi,rejoue:true};
+  const m=manche();if(!m)return null;
+  return{cle:Salon.code+m.n,...lu(m.n),m,moi:m.j.indexOf(Salon.slot),rejoue:!!m.rejoue};
+}
+const nomJ=(e,j)=>e.m?Salon.nomDe(e.m.j[j]):j===e.moi?'vous':'le téléphone';
+const maj=t=>t.charAt(0).toUpperCase()+t.slice(1);
+const present=e=>!e.m||!D().presence||e.m.j.every(i=>Salon.present(i));
+const place=e=>!!e&&e.moi>=0&&!e.f[e.moi];
+const aMoi=e=>{if(!e||e.moi<0||ANIM||VU.t!==e.t)return false;const s=bataille(e.f,e.t,e.rejoue);return s.pret&&!s.fin&&s.tour===e.moi;};
+/* La mer montrée en grand : celle de l'adversaire. Ceux qui regardent voient celle du second joueur. */
+const enGrand=e=>e.moi>=0?1-e.moi:1;
+
+function dessine(){
+  const e=scene();if(!e)return;
+  if(VU.cle!==e.cle||!e.t.startsWith(VU.t)||e.t.length-VU.t.length>8){stopAnim();if(VU.cle!==e.cle)FLOTTE=null;VU={cle:e.cle,t:e.t};}
+  peint();
+  if(VU.t!==e.t&&!ANIM)avance();
+}
+/* Montre les nouveaux tirs un par un : l'obus tombe, puis l'effet */
+function avance(){
+  const e=scene();if(!e||VU.t===e.t){ANIM=0;return;}
+  const s=bataille(e.f,VU.t,e.rejoue),p=+e.t.substr(VU.t.length,2),cible=1-s.tour;
+  const mer=cible===enGrand(e)?$('grande'):document.querySelector('.petite');
+  if(mer)mer.insertAdjacentHTML('beforeend',`<i id="obus" style="--x:${p%10};--y:${Math.floor(p/10)}"></i>`);
+  bruit('siffle',.22);
+  ANIM=setTimeout(()=>{
+    VU.t+=e.t.substr(VU.t.length,2);
+    const n=bataille(e.f,VU.t,e.rejoue),r=n.dernier.r;
+    IMPACT=true;peint();IMPACT=false;
+    if(r===1)bruit('plouf',.5);else{bruit('boum',r===3?.95:.7);if(r===3)setTimeout(()=>bruit('boum',.6,.75),230);}
+    if(r>1&&cible===e.moi){const z=document.querySelector('.petite');z?.classList.add('secoue');}
+    ANIM=setTimeout(()=>{
+      ANIM=0;
+      if(n.fin){
+        peint();
+        if(e.m||n.gagne===e.moi)Fete.victoire({titre:n.gagne===e.moi?'VICTOIRE !':'BRAVO !',nom:e.m?nomJ(e,n.gagne):'Niveau '+NIVEAUX[SOLO.niv].n,perdu:e.moi>=0&&n.gagne!==e.moi,dans:700});
+        else sonPerdu();
+        return;
+      }
+      if(VU.t!==scene()?.t)avance();else peint();
+    },n.fin?900:r===3?600:380);
+  },420);
+}
+/* Sons fabriqués sur place, au premier besoin */
+const BRUITS={siffle:[.4,[],1,.16,.35],plouf:[.5,[[170,.35,.06],[95,.3,.09]],1.300,.1,.3],boum:[1.100,[[48,.8,.28],[74,.45,.18]],2.600,.24,.07]};
+function bruit(n,vol,ton){
+  if(!sonPret())return;
+  if(!SONS[n])SONS[n]=[sonTampon(...BRUITS[n])];
+  sonJoue(n,AC.currentTime,vol,(ton||1)*(.93+Math.random()*.14));
+}
+
+// ── Dessin ──
+/* Bateau vu du dessus, avant à droite ; tourné d'un quart de tour s'il est vertical */
+function navire(k,v){
+  const L=TAILLES[k],w=L*20,c=(x,r,f)=>`<circle cx="${x}" cy="10" r="${r}" fill="${f||'#5d6a78'}"/>`;
+  const tour=(x,d)=>`<path d="M${x} 10h${10*d}" stroke="#3b4550" stroke-width="2"/>`+c(x,3.300);
+  const coque=`<path d="M3 4.500H${w-16}Q${w-5} 5.500 ${w-1.500} 10Q${w-5} 14.500 ${w-16} 15.500H3Q1.500 10 3 4.500Z" fill="#a9b5c1" stroke="#4a5561"/><path d="M6 7H${w-16}Q${w-9} 7.500 ${w-7} 10Q${w-9} 12.500 ${w-16} 13H6Z" fill="#8593a1"/>`;
+  const d=[
+    `<path d="M2 3H${w-8}L${w-2} 7V13L${w-8} 17H2Z" fill="#8d99a6" stroke="#4a5561"/><path d="M6 10H${w-8}" stroke="#fff" stroke-dasharray="6 4"/><path d="M44 3.500h20v4H44z" fill="#4a5561"/><path d="M8 13.500l3-1.500 3 1.500M22 13.500l3-1.500 3 1.500M78 13.500l3-1.500 3 1.500" fill="none" stroke="#2f3943" stroke-width="1.500"/>`,
+    coque+tour(12,-.8)+`<rect x="27" y="6.500" width="18" height="7" rx="2" fill="#dfe6ed" stroke="#4a5561"/>`+c(36,2)+tour(55,1),
+    coque+`<rect x="20" y="6.500" width="13" height="7" rx="2" fill="#dfe6ed" stroke="#4a5561"/>`+tour(11,-.7)+tour(40,.8),
+    `<path d="M2 7L8 8Q18 4.500 34 4.500Q56 5 58.500 10Q56 15 34 15.500Q18 15.500 8 12L2 13Z" fill="#53616f" stroke="#28313a"/><rect x="25" y="7" width="13" height="6" rx="3" fill="#8593a1"/>`+c(32,1.500,'#28313a'),
+    coque+`<rect x="9" y="7" width="8" height="6" rx="1.500" fill="#dfe6ed" stroke="#4a5561"/>`+c(23,2)
+  ][k];
+  return`<svg viewBox="0 0 ${v?20:w} ${v?w:20}" aria-hidden="true">${v?`<g transform="rotate(90) translate(0 -20)">${d}</g>`:d}</svg>`;
+}
+const nav=(b,k,cl)=>`<div class="nav ${cl||''}" data-k="${k}" style="--x:${b.p%10};--y:${Math.floor(b.p/10)};--w:${b.v?1:TAILLES[k]};--h:${b.v?TAILLES[k]:1}">${navire(k,b.v)}</div>`;
+/* voir : tous les bateaux ; sinon, seulement ceux qui sont coulés */
+function mer(m,voir,fin,dernier){
+  return m.b.map((b,k)=>!m.vies[k]?nav(b,k,'coule'):voir?nav(b,k):fin?nav(b,k,'reste'):'').join('')
+    +m.etat.map((r,p)=>r?`<i class="m ${['','','t','c'][r]}${p===dernier?' dernier'+(IMPACT?' neuf':''):''}" style="--x:${p%10};--y:${Math.floor(p/10)}"></i>`:'').join('');
+}
+const LETTRES='ABCDEFGHIJ',nomCase=p=>LETTRES[p%10]+(Math.floor(p/10)+1);
+$('reperes').innerHTML=[...LETTRES].map((l,i)=>`<span class="rep h" style="--x:${i}">${l}</span><span class="rep v" style="--y:${i}">${i+1}</span>`).join('');
+
+function peint(){
+  const e=scene();if(!e)return;
+  const s=bataille(e.f,VU.t,e.rejoue),enl=!!e.m,pose=place(e),fin=s.fin&&!ANIM;
+  $('soustitre').textContent=enl?'('+Salon.code+')':NIVEAUX[SOLO.niv].n;
+  show('joueurs',enl);
+  if(enl){
+    const v=victoires(),autres=Salon.joueurs().map(j=>j.i).filter(i=>!e.m.j.includes(i)&&Salon.present(i));
+    $('joueurs').innerHTML='<span class="vxbar"></span>'+[...e.m.j,...autres].map((i,k)=>`<button disabled data-j="${i}" class="${s.pret&&k===s.tour&&!s.fin?'actif':''}">${esc(Salon.nomDe(i))}${Salon.present(i)?'':'<span class="absent"></span>'}${!s.pret&&k<2&&e.f[k]?' ✓':''}${v[i]&&!ANIM?`<b>🏆${v[i]}</b>`:''}</button>`).join('')+'<span class="vxgens"></span>';
+    Vocal.peint();
+  }
+  const Z=$('zone');Z.style.setProperty('--reste',enl?'278px':'232px');
+  Z.classList.toggle('place',pose);Z.classList.toggle('joue',aMoi(e));
+  const G=enGrand(e),der=c=>s.dernier&&1-s.dernier.j===c?s.dernier.p:-1;
+  if(pose&&!FLOTTE)FLOTTE=flotteHasard();
+  /* Avant la bataille, on voit sa propre flotte en grand */
+  const chez=e.moi>=0&&!s.pret;
+  $('grande').innerHTML=(chez?(pose?FLOTTE:s.mers[e.moi].b).map((b,k)=>nav(b,k)).join(''):mer(s.mers[G],false,fin,der(G)))+'<div id="doigt"></div>';
+  bas(e,s,G,fin);
+  vise();
+  if(!enl&&!ANIM&&VU.t===e.t)ordi(s);
+}
+function bas(e,s,G,fin){
+  let h='',t='';const moi=e.moi,m=e.m,spec=!!m&&Salon.spectateur();
+  const suite=x=>spec?'':`<button class="bp" style="width:100%" onclick="mancheSuivante()">${x}</button>`;
+  const parti=m&&D().presence&&!s.fin?m.j.find(i=>!Salon.present(i)):undefined;
+  if(fin){
+    let p='',b;
+    if(m){
+      const la=Salon.joueurs().map(j=>j.i).filter(i=>Salon.present(i)),n=la.length>1?prochains(la):null;
+      p=n?'Ensuite : '+esc(Salon.nomDe(n[0]))+' contre '+esc(Salon.nomDe(n[1])):'En attente d\'un adversaire';b=suite('Manche suivante');
+    }else{
+      const st=(load('tc_stats')||{})[SOLO.niv]||{g:0,j:1};
+      p=`Niveau ${NIVEAUX[SOLO.niv].n} : ${pl(st.g,'gagnée')} sur ${st.j}`;b=`<button class="bp" onclick="soloNouveau('${SOLO.niv}')">Rejouer</button>`;
+    }
+    h=`<div class="bilan"><strong>${s.gagne===moi?'🏆 Vous avez gagné !':m?'🏆 '+esc(nomJ(e,s.gagne))+' gagne':'Le téléphone gagne'}</strong><p>${p}</p>${b}</div>`;
+  }else if(!s.pret){
+    if(parti!==undefined){t=Salon.nomDe(parti)+' est parti';h=suite('Nouvelle manche');}
+    else if(place(e)){
+      t='Placez vos bateaux';
+      h='<p class="aide">Glissez un bateau pour le déplacer,<br>touchez-le pour le tourner.</p><div class="deux" style="grid-template-columns:1fr 1.700fr"><button class="bs" onclick="melange()">Mélanger</button><button class="bp" onclick="pret()">C\'est prêt</button></div>';
+    }else{const l=[0,1].filter(j=>!e.f[j]).map(j=>nomJ(e,j));t=l.join(' et ')+(l.length>1?' placent leurs bateaux…':' place ses bateaux…');}
+  }else{
+    const P=1-G,d=s.dernier,cible=s.mers[G];
+    h=`<div class="deuxmers"><div class="mer petite" role="img" aria-label="${moi>=0?'Ma flotte':'Mer de '+esc(nomJ(e,P))}">${mer(s.mers[P],moi>=0,false,d&&1-d.j===P?d.p:-1)}</div>
+      <div class="flotte"><span>${moi>=0?'À couler':'En grand : '+esc(nomJ(e,G))+'<br>En petit : '+esc(nomJ(e,P))}</span>${TAILLES.map((l,k)=>`<div class="${cible.vies[k]?'':'out'}" style="--w:${l}">${navire(k)}</div>`).join('')}</div></div>`;
+    if(parti!==undefined){t=Salon.nomDe(parti)+' est parti';h+=spec?'':`<div style="margin-top:8px">${suite('Nouvelle manche')}</div>`;}
+    else{
+      const quoi=d?(d.j===moi?'':maj(nomJ(e,d.j))+' en '+nomCase(d.p)+' : ')+(d.r===1?'dans l\'eau':d.r===2?'touché !':'coulé, '+BATEAUX[d.k][1]+' !'):'';
+      const qui=ANIM?'':s.tour===moi?(d&&d.j===moi?'rejouez':'à vous de tirer'):d&&d.j===s.tour?'':'au tour '+(m?'de '+nomJ(e,s.tour):'du téléphone');
+      t=quoi.endsWith('!')?maj(quoi)+' '+maj(qui):maj([quoi,qui].filter(Boolean).join(', '));
+    }
+  }
+  $('bas').innerHTML=h;base(t);
+}
+
+// ── Placer sa flotte ──
+function melange(){FLOTTE=flotteHasard();sonDe();peint();}
+function pret(){
+  const e=scene();if(!place(e)||!FLOTTE)return;
+  const f=ecrit(FLOTTE);sonClic(.5);
+  if(!e.m){SOLO.f[SOLO.moi]=f;store('tc_solo',SOLO);dessine();return;}
+  Salon.ref(`essais/${e.m.n}/f/${e.moi}`).set(f);
+}
+/* La position libre la plus proche de celle voulue */
+function proche(b,k){
+  let m=null,dm=1e9;
+  for(let p=0;p<100;p++){
+    const c={p,v:b.v};if(!libre(FLOTTE,c,k))continue;
+    const d=Math.hypot(p%10-b.x,Math.floor(p/10)-b.y);if(d<dm){dm=d;m=c;}
+  }
+  return m;
+}
+// ── Le doigt : placer, ou viser puis lâcher pour tirer ──
+function vise(){
+  $('vise')?.remove();$('case')?.remove();
+  document.querySelectorAll('.rep.on').forEach(x=>x.classList.remove('on'));
+  if(VISEE===null||!aMoi(scene()))return;
+  const x=VISEE%10,y=Math.floor(VISEE/10),st=`--x:${x};--y:${y}`;
+  $('grande').insertAdjacentHTML('beforeend',`<div id="vise" style="${st}"><i class="r"></i><i class="k"></i></div><div id="case" class="${y<2?'bas':''}" style="${st}"><b>${nomCase(VISEE)}</b></div>`);
+  document.querySelectorAll('.rep.h')[x].classList.add('on');document.querySelectorAll('.rep.v')[y].classList.add('on');
+}
+function tire(p){
+  const e=scene();if(!aMoi(e))return;
+  if(bataille(e.f,e.t,e.rejoue).mers[1-e.moi].etat[p]){annonce('Vous avez déjà tiré en '+nomCase(p));return;}
+  if(!present(e)){annonce('Attendez le retour de votre adversaire');return;}
+  if(!e.m){soloTir(p);return;}
+  Salon.ref(`essais/${e.m.n}/t`).transaction(t=>(t||'')===e.t?e.t+String(p).padStart(2,'0'):undefined).catch(()=>annonce('Tir non envoyé, vérifiez internet'));
+}
+{
+  const G=$('grande');
+  const ou=ev=>{const r=G.getBoundingClientRect(),u=r.width/10;return{x:(ev.clientX-r.left)/u,y:(ev.clientY-r.top)/u};};
+  const dans=o=>o.x>=-.4&&o.x<10.400&&o.y>=-.4&&o.y<10.400;
+  const borne=v=>Math.max(0,Math.min(9,Math.floor(v)));
+  const bouge=()=>{
+    const el=G.querySelector(`.nav[data-k="${PRISE.k}"]`);if(!el)return;
+    el.classList.add('pris');el.style.setProperty('--x',PRISE.x);el.style.setProperty('--y',PRISE.y);
+    el.classList.toggle('non',!libre(FLOTTE,{p:PRISE.y*10+PRISE.x,v:PRISE.v},PRISE.k));
+  };
+  G.addEventListener('pointerdown',ev=>{
+    const e=scene();if(ev.button||!e)return;
+    const o=ou(ev);
+    if(place(e)){
+      /* Le bateau sous le doigt, ou le plus proche à moins d'une case */
+      let k=-1,dm=1.100;
+      FLOTTE.forEach((b,i)=>cases(b,i).forEach(p=>{const d=Math.max(Math.abs(p%10+.5-o.x),Math.abs(Math.floor(p/10)+.5-o.y));if(d<dm){dm=d;k=i;}}));
+      if(k<0)return;
+      const b=FLOTTE[k];
+      PRISE={k,v:b.v,x:b.p%10,y:Math.floor(b.p/10),dx:o.x-b.p%10,dy:o.y-Math.floor(b.p/10),o,fait:false};
+      G.setPointerCapture(ev.pointerId);bouge();
+    }else if(aMoi(e)){G.setPointerCapture(ev.pointerId);VISEE=borne(o.y)*10+borne(o.x);vise();}
+  });
+  G.addEventListener('pointermove',ev=>{
+    const o=ou(ev);
+    if(PRISE){
+      if(Math.hypot(o.x-PRISE.o.x,o.y-PRISE.o.y)>.35)PRISE.fait=true;
+      if(!PRISE.fait)return;
+      const l=TAILLES[PRISE.k],c=(v,m)=>Math.max(0,Math.min(m,Math.round(v)));
+      PRISE.x=c(o.x-PRISE.dx,PRISE.v?9:10-l);PRISE.y=c(o.y-PRISE.dy,PRISE.v?10-l:9);bouge();
+    }else if(VISEE!==null&&ev.buttons){const p=dans(o)?borne(o.y)*10+borne(o.x):null;if(p!==VISEE&&p!==null){VISEE=p;vise();}}
+  });
+  G.addEventListener('pointerup',ev=>{
+    if(PRISE){
+      const{k,v,x,y,fait,o}=PRISE;PRISE=null;
+      /* Simple appui : on tourne autour du point touché */
+      const i=Math.max(0,Math.min(TAILLES[k]-1,Math.floor(v?o.y-y:o.x-x)));
+      const b=fait?proche({v,x,y},k):proche({v:!v,x:v?x-i:x+i,y:v?y+i:y-i},k);
+      if(b){FLOTTE[k]=b;sonDe();}
+      peint();
+    }else if(VISEE!==null){const p=VISEE;VISEE=null;vise();if(dans(ou(ev)))tire(p);}
+  });
+  G.addEventListener('pointercancel',()=>{PRISE=null;VISEE=null;peint();});
+}
+/* Clavier : flèches pour viser, Entrée pour tirer */
+document.addEventListener('keydown',ev=>{
+  if(ev.target.tagName==='INPUT'||ev.metaKey||ev.ctrlKey||$('partie').style.display==='none'||!aMoi(scene()))return;
+  const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-10,ArrowDown:10}[ev.key];
+  if(d){
+    ev.preventDefault();
+    if(VISEE===null)VISEE=44;
+    else{const n=VISEE+d;if(n>=0&&n<100&&(Math.abs(d)>1||Math.floor(n/10)===Math.floor(VISEE/10)))VISEE=n;}
+    vise();
+  }else if(ev.key==='Enter'&&VISEE!==null&&ev.target.tagName!=='BUTTON'){const p=VISEE;VISEE=null;vise();tire(p);}
+});
+
+// ── Suivi de la partie en ligne ──
+Salon.change=n=>{
+  const m=manche();
+  if(!m){if(D().slots&&D().presence!==undefined)salle();return;}
+  if(!D().slots||D().essais===undefined||n==='status'||n==='host'||n==='mode'||n==='regle')return;
+  /* Quelqu'un entre ou écrit pendant qu'on déplace un bateau : on ne redessine pas sous le doigt */
+  if(PRISE&&n!=='manches')return;
+  const etape=Salon.code+m.n;
+  if(ETAPE!==etape){ETAPE=etape;stopAnim();}
+  if($('partie').style.display==='none')jouer();
+  dessine();
+};
+
+// ── Démarrage ──
+demarre();
+</script>
+</body>
+</html>

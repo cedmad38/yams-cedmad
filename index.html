@@ -1,4 +1,142 @@
 <!DOCTYPE html>
-<html><head><meta http-equiv="refresh" content="0;url=yams.html"></head>
-<body><a href="yams.html">Yams Par Cedmad</a></body>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07060f">
+<link rel="manifest" href="jeux.webmanifest">
+<link rel="apple-touch-icon" href="icone-192.png">
+<meta name="robots" content="noindex">
+<title>Jeux Maduli</title>
+<link rel="stylesheet" href="commun.css?v=5">
+<style>
+  .jeux{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:360px;margin:8px auto 0}
+  h2{max-width:360px;margin:20px auto 0;padding:0 6px;font-size:17px;font-weight:800;text-align:left;text-shadow:0 1px 8px #000}
+  .jeux>*{display:grid;justify-items:center;align-content:start;gap:6px;padding:10px 6px 9px;border-radius:20px;color:#fff;text-align:center;text-decoration:none;background:var(--verre);border:1px solid var(--verre-bord);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+  .jeux a:active{transform:translateY(2px)}
+  .jeux a:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+  .jeux svg{width:52px;height:52px;display:block}
+  .jeux b{display:block;font-size:16px;font-weight:800;line-height:1.15}
+  .jeux small{display:block;font-size:12px;line-height:1.2;color:var(--txt2);margin-top:1px}
+  .jeux em{display:none}
+  .jeux>:last-child:nth-child(odd){grid-column:1/-1}
+  @media (min-width:500px) and (min-height:600px),(min-width:740px) and (min-height:360px) and (min-aspect-ratio:1/1){
+    .jeux,h2{max-width:min(calc(100vw - 48px),1240px)}
+    .jeux{grid-template-columns:repeat(4,1fr);gap:14px}
+    .jeux>:last-child:nth-child(odd){grid-column:auto}
+    .jeux>*{padding:clamp(8px,1svh,16px) 8px}
+    .jeux svg{width:clamp(48px,4.8svh,70px);height:clamp(48px,4.8svh,70px)}
+    .jeux b{font-size:18px}.jeux small{font-size:13px}
+    h2{font-size:19px;margin-top:14px}
+    #accueil{padding-top:24px;padding-bottom:14px}
+  }
+  /* Écran large : tout tient sans défiler, dés et ambiance sur la même rangée */
+  @media (min-width:740px) and (min-height:360px) and (min-aspect-ratio:1/1){
+    #accueil{display:grid;grid-template-columns:repeat(7,1fr);column-gap:10px;align-content:center;min-height:100svh;max-width:1280px;margin:0 auto;padding:16px 24px 20px}
+    #accueil>*{grid-column:1/-1}
+    #accueil>.jeux,#accueil>h2{max-width:none;width:100%;margin-left:0;margin-right:0}
+    .jeux{grid-template-columns:repeat(7,1fr);gap:10px}
+    h2:nth-of-type(1),.jeux:nth-of-type(3),h2:nth-of-type(4),.jeux:nth-of-type(6){grid-column:1/4!important;grid-row:3}
+    .jeux:nth-of-type(3),.jeux:nth-of-type(6){grid-row:4;grid-template-columns:repeat(3,1fr)}
+    h2:nth-of-type(4),.jeux:nth-of-type(6){grid-column:5/8!important}
+    h2:nth-of-type(2){grid-row:5}.jeux:nth-of-type(4){grid-row:6}h2:nth-of-type(3){grid-row:7}.jeux:nth-of-type(5){grid-row:8}
+    .jeux>*{padding:clamp(8px,1.8svh,18px) 6px clamp(7px,1.5svh,14px)}
+    .jeux svg{width:clamp(44px,9svh,84px);height:clamp(44px,9svh,84px)}
+    .jeux b{font-size:clamp(14px,1.25vw,19px)}.jeux small{font-size:clamp(11.5px,1vw,14px)}
+    h2{margin-top:clamp(10px,2.4svh,26px)}
+  }
+  @media (min-width:740px) and (min-height:360px) and (max-height:679px) and (min-aspect-ratio:1/1){
+    #accueil{padding:6px 14px 8px}
+    #accueil .titre{font-size:24px}#accueil .signe{display:none}
+    h2{margin-top:4px;font-size:14px}.jeux{gap:6px;margin-top:3px}
+    .jeux>*{padding:6px 4px;gap:3px;border-radius:14px}
+    .jeux svg{width:clamp(40px,11.3svh,64px);height:clamp(40px,11.3svh,64px)}.jeux b{font-size:13.5px}.jeux small{display:none}
+  }
+  @media (min-width:500px) and (max-width:639px) and (min-height:600px){
+    .jeux,h2{max-width:calc(100vw - 24px)}.jeux{gap:8px}
+    .jeux b{font-size:15px}.jeux small{display:none}h2{margin-top:8px;font-size:16px}#accueil{padding-top:12px}
+  }
+</style>
+</head>
+<body>
+<script src="famille.js?v=1"></script>
+<script src="plein.js?v=3"></script>
+<div id="page"><div id="accueil">
+  <div class="titre">Jeux Maduli</div>
+  <div class="signe">par Cedmad</div>
+  <h2>Jeux de dés</h2>
+  <div class="jeux">
+    <a href="yams.html">
+      <svg viewBox="0 0 72 72" aria-hidden="true"><defs><linearGradient id="d" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#d9d2c4"/></linearGradient></defs>
+        <rect width="72" height="72" rx="16" fill="#1b6e39"/><g transform="rotate(-12 28 40)"><rect x="9" y="22" width="36" height="36" rx="8" fill="url(#d)"/><g fill="#1c1c1c"><circle cx="18" cy="31" r="3.600"/><circle cx="36" cy="31" r="3.600"/><circle cx="27" cy="40" r="3.600"/><circle cx="18" cy="49" r="3.600"/><circle cx="36" cy="49" r="3.600"/></g></g>
+        <g transform="rotate(14 51 25)"><rect x="38" y="12" width="26" height="26" rx="6" fill="url(#d)"/><circle cx="51" cy="25" r="3.600" fill="#c8102e"/></g></svg>
+      <span><b>Yams</b><small>Dés et comptage</small></span><em>&#8250;</em></a>
+    <a href="chevaux.html">
+      <svg viewBox="0 0 72 72" aria-hidden="true"><rect width="72" height="72" rx="16" fill="#f6ecd4"/><path d="M0 16A16 16 0 0 1 16 0h11v27H0z" fill="#1f6fe0"/><path d="M45 0h11a16 16 0 0 1 16 16v11H45z" fill="#23a04a"/><path d="M45 45h27v11a16 16 0 0 1-16 16H45z" fill="#f2b51d"/><path d="M0 45h27v27H16A16 16 0 0 1 0 56z" fill="#e0322f"/><g transform="translate(13 11) scale(1.200)"><path d="M9 36h23v-4c0-3-1.500-5-2.200-8.500C28.500 14 25 8 17.500 6.500L16 2.500l-3.200 4.700C9 10 7.500 14.500 4.700 18.700c-1.200 1.800-1.200 3.600.3 4.900 1.600 1.400 3.500 1.200 4.900.1 2-1.600 3.600-1.900 6-2-.6 3.800-5.200 5.800-6.400 10.300z" fill="#fff" stroke="#2a1500" stroke-width="2.200" stroke-linejoin="round"/><path d="M19 8.500c5 2.500 7.500 8.500 8 15 .2 3 1 5 2 7" fill="none" stroke="#2a1500" stroke-width="2.600" stroke-linecap="round"/><circle cx="13.300" cy="13.300" r="1.500" fill="#2a1500"/></g></svg>
+      <span><b>Petits chevaux</b><small>De 2 à 4 joueurs</small></span><em>&#8250;</em></a>
+    <a href="oie.html">
+      <svg viewBox="0 0 72 72" aria-hidden="true"><rect width="72" height="72" rx="16" fill="#3b8f5a"/><g transform="translate(6 7) scale(1.480)"><path d="M6 25c0 7 6 10 14 10 9 0 15-5 15-13-4 3-8 2-12 1-1-4-2-7-2-11 0-5-3-8-7-8-3 0-5 2-6 4l-5 3 5 1c1 5 1 8-2 13z" fill="#fff" stroke="#24452f" stroke-width="1.600" stroke-linejoin="round"/><path d="M8 8l-5.500 3L8 12z" fill="#f28a1c"/><circle cx="12.500" cy="8.500" r="1.300" fill="#1b1410"/><path d="M17 27c5 3 10 2 13-1" fill="none" stroke="#24452f" stroke-width="1.500" stroke-linecap="round"/></g></svg>
+      <span><b>Jeu de l'oie</b><small>De 2 à 8 joueurs</small></span><em>&#8250;</em></a>
+  </div>
+  <h2>Jeux de cartes</h2>
+  <div class="jeux">
+    <a href="coinche.html">
+      <svg viewBox="0 0 72 72" aria-hidden="true"><rect width="72" height="72" rx="16" fill="#14704a"/><g transform="rotate(-14 30 40)"><rect x="13" y="16" width="30" height="43" rx="5" fill="#fff"/><path transform="translate(17 26) scale(.92)" d="M12 1.500C9.500 5.800 3 9.200 3 14.300c0 2.800 2.100 4.700 4.500 4.700 1.500 0 2.800-.7 3.600-1.800-.1 2.300-.9 4-2.600 5.300h7c-1.700-1.300-2.500-3-2.600-5.300.8 1.100 2.100 1.800 3.600 1.800 2.400 0 4.500-1.900 4.500-4.700C21 9.200 14.500 5.800 12 1.500z" fill="#15151d"/></g><g transform="rotate(12 44 38)"><rect x="30" y="14" width="30" height="43" rx="5" fill="#fff" stroke="#14704a" stroke-width="2"/><path transform="translate(34 24) scale(.92)" d="M12 22C8 17.500 2 13.500 2 8.300 2 5 4.400 2.700 7.200 2.700c2 0 3.800 1.100 4.800 3 1-1.900 2.800-3 4.800-3C19.600 2.700 22 5 22 8.300 22 13.500 16 17.500 12 22z" fill="#d3142c"/></g></svg>
+      <span><b>Coinche</b><small>À quatre ou avec robots</small></span><em>&#8250;</em></a>
+    <a href="poker.html">
+      <svg viewBox="0 0 72 72" aria-hidden="true"><rect width="72" height="72" rx="16" fill="#174a78"/><circle cx="36" cy="36" r="25" fill="#e0322f"/><circle cx="36" cy="36" r="21.500" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="11.260 11.260"/><circle cx="36" cy="36" r="15" fill="#fff"/><path transform="translate(24.500 24) scale(.96)" d="M12 1.500C9.500 5.800 3 9.200 3 14.300c0 2.800 2.100 4.700 4.500 4.700 1.500 0 2.800-.7 3.600-1.800-.1 2.300-.9 4-2.600 5.300h7c-1.700-1.300-2.500-3-2.600-5.300.8 1.100 2.100 1.800 3.600 1.800 2.400 0 4.500-1.900 4.500-4.700C21 9.200 14.500 5.800 12 1.500z" fill="#15151d"/></svg>
+      <span><b>Poker</b><small>Jetons pour rire, 2 à 8</small></span><em>&#8250;</em></a>
+    <a href="rami.html">
+      <svg viewBox="0 0 72 72" aria-hidden="true"><rect width="72" height="72" rx="16" fill="#7a2432"/><g stroke="#7a2432" stroke-width="1.500"><g transform="rotate(-22 36 66)"><rect x="24" y="15" width="24" height="36" rx="4" fill="#fff"/><text x="36" y="40" text-anchor="middle" font-size="21" font-weight="800" fill="#d3142c" stroke="none">5</text></g><g transform="rotate(0 36 66)"><rect x="24" y="13" width="24" height="36" rx="4" fill="#fff"/><text x="36" y="38" text-anchor="middle" font-size="21" font-weight="800" fill="#d3142c" stroke="none">6</text></g><g transform="rotate(22 36 66)"><rect x="24" y="15" width="24" height="36" rx="4" fill="#fff"/><text x="36" y="40" text-anchor="middle" font-size="21" font-weight="800" fill="#d3142c" stroke="none">7</text></g></g></svg>
+      <span><b>Rami</b><small>De 2 à 5 joueurs</small></span><em>&#8250;</em></a>
+    <a href="tarot.html">
+      <svg viewBox="0 0 72 72" aria-hidden="true"><rect width="72" height="72" rx="16" fill="#1b3f7a"/><g transform="rotate(-9 36 36)"><rect x="20" y="12" width="32" height="48" rx="5" fill="#fff3cf" stroke="#e6a21a" stroke-width="2.500"/><text x="36" y="44" text-anchor="middle" font-size="22" font-weight="800" fill="#1b4aa8">21</text></g></svg>
+      <span><b>Tarot</b><small>À 3, 4 ou 5</small></span><em>&#8250;</em></a>
+    <a href="uno.html">
+      <svg viewBox="0 0 72 72" aria-hidden="true"><rect width="72" height="72" rx="16" fill="#33226e"/><g stroke="#fff" stroke-width="2"><rect x="24" y="15" width="24" height="38" rx="5" fill="#1d63d6" transform="rotate(-30 36 64)"/><rect x="24" y="13" width="24" height="38" rx="5" fill="#1c9a48" transform="rotate(-10 36 64)"/><rect x="24" y="13" width="24" height="38" rx="5" fill="#f6b70a" transform="rotate(10 36 64)"/><g transform="rotate(30 36 64)"><rect x="24" y="15" width="24" height="38" rx="5" fill="#d8202f"/><text x="36" y="41" text-anchor="middle" font-size="17" font-weight="800" fill="#fff" stroke="none">+2</text></g></g></svg>
+      <span><b>Uno</b><small>De 2 à 8 joueurs</small></span><em>&#8250;</em></a>
+    <a href="scopa.html">
+      <svg viewBox="0 0 72 72" aria-hidden="true"><rect width="72" height="72" rx="16" fill="#114a63"/><g transform="rotate(-9 36 38)"><rect x="19" y="10" width="34" height="52" rx="4" fill="#fffdf5" stroke="#cfc6b0"/><circle cx="36" cy="38" r="14" fill="#f5c518" stroke="#1b1410" stroke-width="2"/><path d="M36 27.500l2.900 7 7.600.6-5.800 5 1.800 7.400-6.500-4-6.500 4 1.800-7.400-5.800-5 7.600-.6z" fill="#ffe27a" stroke="#1b1410" stroke-width="1.500" stroke-linejoin="round"/><text x="22" y="22" font-size="10" font-weight="900" fill="#a87400">1</text></g></svg>
+      <span><b>Scopa</b><small>À l'italienne, 2 à 4</small></span><em>&#8250;</em></a>
+    <a href="septetdemi.html">
+      <svg viewBox="0 0 72 72" aria-hidden="true"><rect width="72" height="72" rx="16" fill="#8a1c30"/><g stroke="#cfc6b0" fill="#fffdf5"><rect x="12" y="13" width="31" height="47" rx="4" transform="rotate(-9 27 36)"/><rect x="30" y="13" width="31" height="47" rx="4" transform="rotate(9 45 36)"/></g><g font-weight="900" text-anchor="middle"><text x="26" y="47" font-size="30" fill="#c0202c" transform="rotate(-9 27 36)">7</text><text x="46" y="47" font-size="28" fill="#1f55b5" transform="rotate(9 45 36)">½</text></g></svg>
+      <span><b>Sept et demi</b><small>2 à 8, chacun la banque</small></span><em>&#8250;</em></a>
+  </div>
+  <h2>Jeux de plateau</h2>
+  <div class="jeux">
+    <a href="puissance4.html">
+      <svg viewBox="0 0 72 72" aria-hidden="true"><rect width="72" height="72" rx="16" fill="#1f4fd8"/><circle cx="16" cy="16" r="7.5" fill="#0b1c55"/><circle cx="36" cy="16" r="7.5" fill="#0b1c55"/><circle cx="56" cy="16" r="7.5" fill="#fbcb1c"/><circle cx="16" cy="36" r="7.5" fill="#0b1c55"/><circle cx="36" cy="36" r="7.5" fill="#fbcb1c"/><circle cx="56" cy="36" r="7.5" fill="#e0202c"/><circle cx="16" cy="56" r="7.5" fill="#fbcb1c"/><circle cx="36" cy="56" r="7.5" fill="#e0202c"/><circle cx="56" cy="56" r="7.5" fill="#e0202c"/></svg>
+      <span><b>Puissance 4</b><small>Alignez quatre jetons</small></span><em>&#8250;</em></a>
+    <a href="dames.html">
+      <svg viewBox="0 0 72 72" aria-hidden="true"><rect width="72" height="72" rx="16" fill="#17131c"/><rect x="9" y="9" width="54" height="54" rx="4" fill="#d8ab45"/><rect x="12" y="12" width="48" height="48" fill="#e6cf9f"/><rect x="24" y="12" width="12" height="12" fill="#5b3a1e"/><rect x="48" y="12" width="12" height="12" fill="#5b3a1e"/><rect x="12" y="24" width="12" height="12" fill="#5b3a1e"/><rect x="36" y="24" width="12" height="12" fill="#5b3a1e"/><rect x="24" y="36" width="12" height="12" fill="#5b3a1e"/><rect x="48" y="36" width="12" height="12" fill="#5b3a1e"/><rect x="12" y="48" width="12" height="12" fill="#5b3a1e"/><rect x="36" y="48" width="12" height="12" fill="#5b3a1e"/><circle cx="30" cy="42" r="13" fill="#e9ae2e" stroke="#8d5c06" stroke-width="2.500"/><path d="M23 47h14v2.500H23zM22 37l4.500 3.500L30 34l3.500 6.500L38 37l-1.500 8.500h-13z" fill="#6b2c00"/><circle cx="50" cy="22" r="9" fill="#1d1b22" stroke="#c79a3e" stroke-width="2.500"/></svg>
+      <span><b>Dames</b><small>À deux ou en solo</small></span><em>&#8250;</em></a>
+    <a href="touche-coule.html">
+      <svg viewBox="0 0 72 72" aria-hidden="true"><rect width="72" height="72" rx="16" fill="#0b4a78"/><path d="M12 40h48l-7 13H19z" fill="#dfe6ee"/><path d="M24 30h20v10H24zM31 20h6v10h-6z" fill="#b4c0cd"/><circle cx="54" cy="21" r="8" fill="#ff7d1a"/><circle cx="54" cy="21" r="4" fill="#ffe08a"/><path d="M8 58q7-5 14 0t14 0 14 0 14 0" fill="none" stroke="#5fb4ea" stroke-width="3" stroke-linecap="round"/></svg>
+      <span><b>Touché-coulé</b><small>Coulez toute la flotte</small></span><em>&#8250;</em></a>
+    <a href="mastermind.html">
+      <svg viewBox="0 0 72 72" aria-hidden="true"><defs><radialGradient id="r" cx=".35" cy=".28" r=".5"><stop stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+        <rect width="72" height="72" rx="16" fill="#5a3216"/><g fill="#1e0e04"><circle cx="16" cy="54" r="4"/><circle cx="36" cy="54" r="4"/><circle cx="56" cy="54" r="4"/></g>
+        <circle cx="16" cy="26" r="9" fill="#e0202c"/><circle cx="36" cy="26" r="9" fill="#2563eb"/><circle cx="56" cy="26" r="9" fill="#fbcb1c"/><g fill="url(#r)"><circle cx="16" cy="26" r="9"/><circle cx="36" cy="26" r="9"/><circle cx="56" cy="26" r="9"/></g></svg>
+      <span><b>Mastermind</b><small>Trouvez le code secret</small></span><em>&#8250;</em></a>
+    <a href="rummi.html">
+      <svg viewBox="0 0 72 72" aria-hidden="true"><rect width="72" height="72" rx="16" fill="#175043"/><g transform="rotate(0 15 36)"><rect x="5" y="17" width="20" height="29" rx="3" fill="#fffaf0" stroke="#b9ab8d"/><text x="15" y="34" font-size="17" font-weight="900" text-anchor="middle" fill="#17171e">7</text><circle cx="15" cy="40" r="2.500" fill="#17171e"/></g><g transform="rotate(0 36 36)"><rect x="26" y="17" width="20" height="29" rx="3" fill="#fffaf0" stroke="#b9ab8d"/><text x="36" y="34" font-size="17" font-weight="900" text-anchor="middle" fill="#d0182a">8</text><circle cx="36" cy="40" r="2.500" fill="#d0182a"/></g><g transform="rotate(0 57 36)"><rect x="47" y="17" width="20" height="29" rx="3" fill="#fffaf0" stroke="#b9ab8d"/><text x="57" y="34" font-size="17" font-weight="900" text-anchor="middle" fill="#1457cc">9</text><circle cx="57" cy="40" r="2.500" fill="#1457cc"/></g><rect x="3" y="48" width="66" height="10" rx="3" fill="#8a5428"/></svg>
+      <span><b>Rummi</b><small>Les tuiles, 2 à 4</small></span><em>&#8250;</em></a>
+    <a href="morpion.html">
+      <svg viewBox="0 0 72 72" aria-hidden="true"><rect width="72" height="72" rx="16" fill="#fffdf6"/><path d="M27 11v50M45 11v50M11 27h50M11 45h50" stroke="#33415e" stroke-width="3" stroke-linecap="round"/><path d="M13.500 13.500l9 9m0-9l-9 9M31.500 31.500l9 9m0-9l-9 9M49.500 49.500l9 9m0-9l-9 9" stroke="#d8202f" stroke-width="4" stroke-linecap="round"/><g fill="none" stroke="#1d5fd6" stroke-width="4"><circle cx="54" cy="18" r="5"/><circle cx="18" cy="36" r="5"/></g></svg>
+      <span><b>Morpion</b><small>Classique, sans fin ou cinq à la suite</small></span><em>&#8250;</em></a>
+  </div>
+  <h2>Jeux d'ambiance</h2>
+  <div class="jeux">
+    <a href="dessine.html">
+      <svg viewBox="0 0 72 72" aria-hidden="true"><rect width="72" height="72" rx="16" fill="#f4f1ea"/><path d="M12 50c6-14 12-14 14-4s7 9 11 0 8-11 13-3" fill="none" stroke="#e0322f" stroke-width="5" stroke-linecap="round"/><circle cx="20" cy="21" r="7" fill="#f5b638"/><path d="M20 9v3M20 30v3M8 21h3M29 21h3M11.500 12.500l2 2M26.500 27.500l2 2M28.500 12.500l-2 2M13.500 27.500l-2 2" stroke="#f5b638" stroke-width="2.500" stroke-linecap="round"/><path d="M61 10l5 5-17 25-8 4 2-9z" fill="#2b5cff"/><path d="M43 35l6 5-8 4z" fill="#f2c79a"/><path d="M41.800 40.500l2.200 2-3 1.500z" fill="#14204a"/></svg>
+      <span><b>Dessine et devine</b><small>Tous en même temps</small></span><em>&#8250;</em></a>
+    <a href="petitbac.html">
+      <svg viewBox="0 0 72 72" aria-hidden="true"><rect width="72" height="72" rx="16" fill="#0f7a5a"/><rect x="13" y="10" width="46" height="52" rx="5" fill="#fff"/><path d="M34 24h19M34 34h19M19 44h34M19 53h34" stroke="#b9c3dd" stroke-width="3" stroke-linecap="round"/><rect x="18" y="16" width="13" height="21" rx="4" fill="#f5b638"/><path d="M21 32l3.500-11 3.500 11M22.200 28.500h4.600" fill="none" stroke="#2a1500" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span><b>Petit bac</b><small>Une lettre, des idées</small></span><em>&#8250;</em></a>
+    <a href="loto.html">
+      <svg viewBox="0 0 72 72" aria-hidden="true"><rect width="72" height="72" rx="16" fill="#7a1430"/><g font-weight="800" text-anchor="middle" fill="#1b1410"><circle cx="25" cy="27" r="16" fill="#1f6fe0"/><circle cx="25" cy="27" r="11" fill="#fff"/><text x="25" y="32" font-size="14">12</text><circle cx="49" cy="33" r="14" fill="#e09a00"/><circle cx="49" cy="33" r="9.500" fill="#fff"/><text x="49" y="37.500" font-size="12">38</text><circle cx="31" cy="52" r="13" fill="#1f9a45"/><circle cx="31" cy="52" r="9" fill="#fff"/><text x="31" y="56.500" font-size="12">25</text></g></svg>
+      <span><b>Loto</b><small>Tous ensemble, avec la voix</small></span><em>&#8250;</em></a>
+  </div>
+</div></div>
+</body>
 </html>

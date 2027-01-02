@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07060f">
+<link rel="manifest" href="jeux.webmanifest">
+<link rel="apple-touch-icon" href="icone-192.png">
+<meta name="robots" content="noindex">
+<title>Puissance 4</title>
+<link rel="stylesheet" href="commun.css?v=5">
+<style>
+  /* ── Plateau : une rangée libre en haut pour tenir le jeton, puis les 6 rangées ── */
+  #plateau{--c:min(calc((100vw - 28px)/7),calc((100svh - var(--reste))/7),66px);position:relative;width:calc(var(--c)*7 + 16px);height:calc(var(--c)*7 + 16px);margin:0 auto;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+  #fond,#facade{position:absolute;left:8px;top:calc(var(--c) + 8px);width:calc(var(--c)*7);height:calc(var(--c)*6)}
+  #fond{background:rgba(4,8,34,.93)}
+  #facade{z-index:2;pointer-events:none;
+    background:radial-gradient(circle,transparent calc(var(--c)*.4),#0c2c8c calc(var(--c)*.4) calc(var(--c)*.435),transparent calc(var(--c)*.45)) 0 0/var(--c) var(--c),linear-gradient(#2f6bf2,#1a46c4);
+    -webkit-mask:radial-gradient(circle,transparent calc(var(--c)*.4),#000 calc(var(--c)*.4 + .7px)) 0 0/var(--c) var(--c);
+    mask:radial-gradient(circle,transparent calc(var(--c)*.4),#000 calc(var(--c)*.4 + .7px)) 0 0/var(--c) var(--c)}
+  #cadre{position:absolute;z-index:3;pointer-events:none;left:0;right:0;top:var(--c);bottom:0;border:8.5px solid #2459dc;border-color:#4b82ff #2459dc #143896;border-radius:16px;box-shadow:0 10px 26px rgba(0,0,0,.55)}
+  #jetons{position:absolute;left:8px;top:0;z-index:1}
+  .jeton{position:absolute;left:calc(var(--c)*(var(--x) + .06));top:calc(var(--c)*(var(--y) + 1.06) + 8px);width:calc(var(--c)*.88);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 26%,rgba(255,255,255,.6),transparent 34%),radial-gradient(circle,var(--k) 46%,var(--f) 48% 52%,var(--k) 54%)}
+  .j0{--k:#e0202c;--f:#a30d18}
+  .j1{--k:#fbcb1c;--f:#cf9200}
+  .jeton.dernier::after{content:'';position:absolute;inset:39%;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.35)}
+  .fini .jeton:not(.gagne){opacity:.4}
+  .jeton.gagne::after{content:'';position:absolute;inset:8%;border-radius:50%;border:4px solid #fff;box-shadow:0 0 12px #fff;animation:gagne .8s ease-in-out infinite}
+  @keyframes gagne{50%{opacity:.35}}
+  #tenu{top:calc(var(--c)*.04);transition:left .12s ease-out;animation:tenu 1s ease-in-out infinite}
+  #tenu.pris{animation:none}
+  @keyframes tenu{50%{transform:translateY(5px)}}
+  #cols{position:absolute;inset:0 8px;z-index:4;display:grid;grid-template-columns:repeat(7,1fr)}
+  #cols button{border:0;padding:0;background:none;border-radius:10px;touch-action:pan-y;cursor:default}
+  .joue #cols button{cursor:pointer}
+  .joue #cols .vise{background:linear-gradient(transparent 12%,rgba(255,255,255,.2))}
+  #bas{padding:0 6px}
+  .past{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px;background:var(--k);box-shadow:inset 0 0 0 2px var(--f)}
+  .joueurs button:disabled{cursor:default}
+  @media (prefers-reduced-motion:reduce){#tenu,.jeton.gagne::after{animation:none}#tenu{transition:none}}
+</style>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+</head>
+<body>
+<script src="famille.js?v=1"></script>
+<script src="plein.js?v=3"></script>
+<div id="page">
+  <div id="accueil">
+    <a class="bi coin g" href="index.html" aria-label="Tous les jeux" style="text-decoration:none">&#8249;</a>
+    <button class="bi btson coin d" onclick="sonBascule()"></button>
+    <div class="titre">Puissance 4</div>
+    <div class="signe">par Cedmad</div>
+
+    <div id="e_menu">
+      <div class="ygcard pile">
+        <button class="bp" onclick="ecran('e_ligne')">Jouer en famille</button>
+        <button class="bs" id="reprise" style="display:none" onclick="soloReprendre()">Reprendre ma partie en solo</button>
+      </div>
+      <div class="ygcard">
+        <p class="lib">Jouer contre le téléphone</p>
+        <div class="niveaux" id="nivsolo"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="partie" style="display:none">
+    <div class="tete">
+      <button class="bi" onclick="quitter()" aria-label="Quitter">&#8249;</button>
+      <div id="titre"><b>Puissance 4</b> <span id="soustitre"></span></div>
+      <button class="bi btson" onclick="sonBascule()"></button>
+    </div>
+    <div class="joueurs" id="joueurs"></div>
+    <div id="plateau"><div id="fond"></div><div id="jetons"></div><div id="facade"></div><div id="cadre"></div><div id="cols"></div></div>
+    <div id="msg" role="status"></div>
+    <div id="bas"></div>
+    <div id="chat" class="feuille" style="display:none"></div>
+  </div>
+</div>
+
+<script src="vocal.js?v=1"></script>
+<script src="fete.js?v=1"></script>
+<script src="commun.js?v=21"></script>
+<script>
+const NIVEAUX={
+  facile:{n:'Facile',t:'Il se trompe souvent'},
+  moyen:{n:'Moyen',t:'Il voit venir vos coups'},
+  expert:{n:'Expert',t:'Il réfléchit loin'}
+};
+// ── Règles ── une partie = la suite des colonnes jouées, par exemple "3324"
+const LIGNES=[],PASSE=Array.from({length:42},()=>[]);
+for(let y=0;y<6;y++)for(let x=0;x<7;x++)for(const[dx,dy]of[[1,0],[0,1],[1,1],[1,-1]]){
+  const fx=x+3*dx,fy=y+3*dy;if(fx>6||fy>5||fy<0)continue;
+  const l=[0,1,2,3].map(k=>(y+k*dy)*7+x+k*dx);
+  l.forEach(c=>PASSE[c].push(LIGNES.length));LIGNES.push(l);
+}
+/* Rangée 0 en bas. gagne : 0 ou 1 (celui qui a commencé = 0), sinon null */
+function lit(c){
+  const g=Array(42).fill(-1),h=Array(7).fill(0),cases=[];
+  [...c].forEach((x,i)=>{const p=h[+x]++*7+ +x;g[p]=i%2;cases.push(p);});
+  const l=LIGNES.filter(l=>g[l[0]]>=0&&l.every(p=>g[p]===g[l[0]]));
+  const gagne=l.length?g[l[0][0]]:null;
+  return{g,h,cases,gagne,quatre:new Set(l.flat()),fin:gagne!==null||c.length===42,tour:c.length%2};
+}
+
+// ── Le téléphone ──
+const POIDS=[0,1,6,32,1e5],MILIEU=[3,2,4,1,5,0,6];
+/* Recherche le meilleur coup jusqu'à une profondeur donnée, ou jusqu'à la fin du temps */
+function cherche(c,prof,temps){
+  const h=Array(7).fill(0),n=[new Uint8Array(69),new Uint8Array(69)];
+  let note=0,coups=0,fin=Date.now()+temps,noeuds=0;
+  const valeur=l=>{const a=n[0][l],b=n[1][l];return a&&b?0:a?POIDS[a]:-POIDS[b];};
+  const pose=(x,j,s)=>{
+    if(s<0)h[x]--;
+    const p=h[x]*7+x;let gagne=false;
+    for(const l of PASSE[p]){note-=valeur(l);n[j][l]+=s;note+=valeur(l);if(n[j][l]===4)gagne=true;}
+    if(s>0)h[x]++;
+    coups+=s;return gagne;
+  };
+  [...c].forEach((x,i)=>pose(+x,i%2,1));
+  const moi=coups%2;
+  const va=(j,p,a,b)=>{
+    if(coups===42)return 0;
+    if(p===0)return j?-note:note;
+    if(!(++noeuds&1023)&&Date.now()>fin)throw 0;
+    let m=-1e9;
+    for(const x of MILIEU){
+      if(h[x]>5)continue;
+      const g=pose(x,j,1);let v;
+      try{v=g?1e6-coups:-va(1-j,p-1,-b,-a);}finally{pose(x,j,-1);}
+      if(v>m)m=v;if(m>a)a=m;if(a>=b)break;
+    }
+    return m;
+  };
+  let ordre=MILIEU.filter(x=>h[x]<6),choix=ordre[0];
+  try{
+    for(let p=1;p<=prof&&p<=42-c.length;p++){
+      let a=-1e9,mieux=ordre[0];
+      for(const x of ordre){
+        const g=pose(x,moi,1);let v;
+        try{v=g?1e6-coups:-va(1-moi,p-1,-1e9,-a);}finally{pose(x,moi,-1);}
+        if(v>a){a=v;mieux=x;}
+      }
+      choix=mieux;ordre=[mieux,...ordre.filter(x=>x!==mieux)];
+      if(Math.abs(a)>9e5)break;
+    }
+  }catch(e){if(e!==0)throw e;}
+  return choix;
+}
+function coupOrdi(c,niv){
+  const s=lit(c),libres=MILIEU.filter(x=>s.h[x]<6),r=Math.random();
+  if(niv==='facile'){
+    const j=s.tour,gagne=k=>libres.find(x=>{const p=s.h[x]*7+x;return PASSE[p].some(l=>LIGNES[l].every(q=>q===p||s.g[q]===k));});
+    const a=gagne(j),b=gagne(1-j);
+    if(a!==undefined&&r<.8)return a;
+    if(b!==undefined&&Math.random()<.55)return b;
+    return libres[Math.floor(Math.random()*libres.length)];
+  }
+  /* Premiers coups variés, pour ne pas refaire toujours la même partie */
+  if(c.length<2&&r<.4)return r<.2?2:4;
+  return niv==='moyen'?cherche(c,r<.25?2:4,400):cherche(c,42,400);
+}
+
+// ── État ──
+let SOLO=null,VISE=3,PRIS=false,VU={cle:'',c:''},ETAPE='',TORDI=0;
+Salon.jeu='p4';
+const REGLE={};
+function oublie(){SOLO=null;ETAPE='';VU={cle:'',c:''};clearTimeout(TORDI);}
+function reglages(){return'<p class="netmsg" style="margin:0">À deux, chacun commence à son tour.<br>À trois ou plus, le gagnant reste et les autres passent chacun leur tour.</p>';}
+function menu(){
+  const st=load('p4_stats')||{},s=load('p4_solo');
+  show('reprise',!!s&&!lit(s.c).fin);
+  $('nivsolo').innerHTML=Object.entries(NIVEAUX).map(([k,N])=>`<button onclick="soloNouveau('${k}')">${N.n}<small>${N.t}</small>${st[k]?.j?`<em>${pl(st[k].g,'gagnée')}\nsur ${st[k].j}</em>`:''}</button>`).join('');
+}
+
+// ── Solo : une partie sur deux, le téléphone commence ──
+function soloNouveau(niv){
+  const p=load('p4_solo');
+  SOLO={niv,moi:p&&p.niv===niv&&p.c?1-p.moi:0,c:'',id:Date.now()};
+  soloVa();
+}
+function soloReprendre(){SOLO=load('p4_solo');soloVa();}
+function soloVa(){store('p4_solo',SOLO);VISE=3;jouer();dessine();ordi();}
+function soloCoup(x){
+  SOLO.c+=x;store('p4_solo',SOLO);
+  const s=lit(SOLO.c);
+  if(s.fin){
+    const st=load('p4_stats')||{},n=st[SOLO.niv]=st[SOLO.niv]||{j:0,g:0};
+    n.j++;if(s.gagne===SOLO.moi)n.g++;
+    store('p4_stats',st);
+  }
+  dessine();ordi();
+}
+function ordi(){
+  clearTimeout(TORDI);
+  const s=lit(SOLO.c);
+  if(s.fin||s.tour===SOLO.moi)return;
+  TORDI=setTimeout(()=>{if(SOLO)soloCoup(coupOrdi(SOLO.c,SOLO.niv));},850);
+}
+
+// ── En famille ──
+const D=()=>Salon.d;
+const coups=n=>D().essais?.[n]||'';
+const resultat=n=>lit(coups(n));
+
+/* Ce qui est affiché, en solo comme en famille */
+function scene(){
+  if(!Salon.enLigne())return SOLO&&{cle:'solo'+SOLO.id,c:SOLO.c,moi:SOLO.moi,s:lit(SOLO.c)};
+  const m=manche();if(!m)return null;
+  const c=coups(m.n);
+  return{cle:Salon.code+m.n,c,m,moi:m.j.indexOf(Salon.slot),s:lit(c)};
+}
+const aMoi=e=>!!e&&!e.s.fin&&e.moi>=0&&e.s.tour===e.moi;
+
+function jeton(p,j){
+  const e=document.createElement('i');
+  e.className='jeton j'+j;e.style.setProperty('--x',p%7);e.style.setProperty('--y',5-Math.floor(p/7));
+  $('jetons').appendChild(e);return e;
+}
+function chute(e,p){
+  const n=6-Math.floor(p/7),t=150*Math.sqrt(n),h=k=>`translateY(calc(var(--c)*${-n*k} - ${8*k}px))`;
+  if(sonPret()){const q=AC.currentTime+t/1000;sonJoue('pose',q,.5,1.5,(p%7-3)/4);sonJoue('clic',q,.35);sonJoue('clic',q+t*.00055,.12);}
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return 0;
+  e.animate([{transform:h(1),easing:'cubic-bezier(.4,0,.9,.7)'},{transform:h(0),offset:.62,easing:'cubic-bezier(.2,.6,.5,1)'},{transform:h(.05),offset:.8,easing:'cubic-bezier(.5,0,.8,.4)'},{transform:h(0)}],{duration:t/.62});
+  return t/.62;
+}
+function dessine(){
+  const e=scene();if(!e)return;
+  const{s,c}=e,enl=Salon.enLigne();
+  $('soustitre').textContent=enl?'('+Salon.code+')':NIVEAUX[SOLO.niv].n;
+  show('joueurs',enl);
+  if(enl){
+    const v=victoires(),autres=Salon.joueurs().map(j=>j.i).filter(i=>!e.m.j.includes(i)&&Salon.present(i));
+    $('joueurs').innerHTML='<span class="vxbar"></span>'+[...e.m.j,...autres].map((i,k)=>`<button disabled data-j="${i}" class="${k===s.tour&&!s.fin?'actif':''}">${k<2?`<i class="past j${k}"></i>`:''}${esc(Salon.nomDe(i))}${Salon.present(i)?'':'<span class="absent"></span>'}${v[i]?`<b>🏆${v[i]}</b>`:''}</button>`).join('')+'<span class="vxgens"></span>';
+    Vocal.peint();
+  }
+  const P=$('plateau');P.style.setProperty('--reste',enl?'256px':'212px');
+  /* Suite de la même partie : seuls les nouveaux jetons tombent. Sinon on repose tout. */
+  const suite=VU.cle===e.cle&&c.startsWith(VU.c),de=suite?VU.c.length:0;
+  let attente=0;
+  if(!suite){Fete.stop();$('jetons').innerHTML='';}
+  s.cases.slice(de).forEach((p,k)=>{const el=jeton(p,(de+k)%2);if(suite)attente=chute(el,p);});
+  const js=[...$('jetons').querySelectorAll('.jeton:not(#tenu)')];
+  js.forEach((el,i)=>{el.classList.toggle('dernier',i===js.length-1&&!s.fin);});
+  const neuf=suite&&c.length>VU.c.length;
+  VU={cle:e.cle,c};
+  clearTimeout(dessine.t);
+  P.classList.remove('fini');
+  const finit=()=>{js.forEach((el,i)=>el.classList.toggle('gagne',s.quatre.has(s.cases[i])));P.classList.toggle('fini',s.gagne!==null);bas(e);};
+  if(!neuf||!s.fin)finit();
+  else{
+    $('bas').innerHTML='';base('');
+    dessine.t=setTimeout(()=>{
+      finit();
+      if(s.gagne===null)return;
+      if(e.m||s.gagne===e.moi)Fete.victoire({titre:s.gagne===e.moi?'VICTOIRE !':'BRAVO !',nom:e.m?Salon.nomDe(e.m.j[s.gagne]):'Niveau '+NIVEAUX[SOLO.niv].n,perdu:e.moi>=0&&s.gagne!==e.moi,dans:1300});
+      else sonPerdu();
+    },attente);
+  }
+  tient();
+}
+function bas(e){
+  const{s,m}=e;let h='',t='';
+  if(!Salon.enLigne()){
+    if(s.fin){
+      const st=(load('p4_stats')||{})[SOLO.niv]||{g:0,j:1};
+      h=`<div class="bilan"><strong>${s.gagne===null?'Match nul':s.gagne===e.moi?'🏆 Vous avez gagné !':'Le téléphone gagne'}</strong><p>Niveau ${NIVEAUX[SOLO.niv].n} : ${pl(st.g,'gagnée')} sur ${st.j}</p><button class="bp" onclick="soloNouveau('${SOLO.niv}')">Rejouer</button></div>`;
+    }else t=aMoi(e)?'À vous, avec les '+(e.moi?'jaunes':'rouges'):'Le téléphone réfléchit…';
+  }else{
+    const nom=i=>Salon.nomDe(m.j[i]),suite=x=>Salon.spectateur()?'':`<button class="bp" style="width:100%" onclick="mancheSuivante()">${x}</button>`;
+    if(s.fin){
+      const la=Salon.joueurs().map(j=>j.i).filter(i=>Salon.present(i)),[a,b]=la.length>1?prochains(la):[];
+      h=`<div class="bilan"><strong>${s.gagne===null?'Match nul':s.gagne===e.moi?'🏆 Vous avez gagné !':'🏆 '+esc(nom(s.gagne))+' gagne'}</strong><p>${a===undefined?'En attente d\'un adversaire':'Ensuite : '+esc(Salon.nomDe(a))+' contre '+esc(Salon.nomDe(b))}</p>${suite('Manche suivante')}</div>`;
+    }else{
+      const parti=D().presence?m.j.find(i=>!Salon.present(i)):undefined;
+      if(parti!==undefined){t=Salon.nomDe(parti)+' est parti';h=suite('Nouvelle manche');}
+      else t=aMoi(e)?'À vous, avec les '+(e.moi?'jaunes':'rouges'):'Au tour de '+nom(s.tour);
+    }
+  }
+  $('bas').innerHTML=h;base(t);
+}
+
+// ── Jouer : on pose le doigt, on glisse, on lâche au-dessus de la colonne ──
+$('cols').innerHTML=[0,1,2,3,4,5,6].map(x=>`<button data-x="${x}" aria-label="Colonne ${x+1}"></button>`).join('');
+function tient(){
+  const e=scene(),on=aMoi(e);
+  $('plateau').classList.toggle('joue',on);
+  let t=$('tenu');
+  if(!on){t?.remove();}
+  else{
+    if(!t){t=document.createElement('i');t.id='tenu';$('jetons').appendChild(t);}
+    t.className='jeton j'+e.moi+(PRIS?' pris':'');t.style.setProperty('--x',VISE);
+  }
+  document.querySelectorAll('#cols button').forEach((b,x)=>b.classList.toggle('vise',on&&PRIS&&x===VISE));
+}
+function lache(x){
+  const e=scene();if(!aMoi(e))return;
+  if(e.s.h[x]>5){annonce('Cette colonne est pleine');return;}
+  VISE=x;
+  if(!e.m){soloCoup(String(x));return;}
+  if(e.m.j.some(i=>!Salon.present(i))){annonce('Attendez le retour de votre adversaire');return;}
+  Salon.ref('essais/'+e.m.n).transaction(c=>(c||'')===e.c?e.c+x:undefined).catch(()=>annonce('Coup non envoyé, vérifiez internet'));
+}
+{
+  const C=$('cols');let doigt=0;
+  const col=ev=>{const r=C.getBoundingClientRect();return Math.max(0,Math.min(6,Math.floor((ev.clientX-r.left)/r.width*7)));};
+  const stop=()=>{PRIS=false;tient();};
+  C.addEventListener('pointerdown',ev=>{if(ev.button||!aMoi(scene()))return;C.setPointerCapture(ev.pointerId);PRIS=true;VISE=col(ev);tient();});
+  C.addEventListener('pointermove',ev=>{if(!PRIS&&ev.pointerType!=='mouse')return;const x=col(ev);if(x!==VISE&&aMoi(scene())){VISE=x;tient();}});
+  C.addEventListener('pointerup',ev=>{
+    if(!PRIS)return;doigt=Date.now();stop();
+    /* Lâché loin du plateau : on n'a pas voulu jouer */
+    const r=C.getBoundingClientRect();
+    if(ev.clientX>r.left-30&&ev.clientX<r.right+30&&ev.clientY>r.top-40&&ev.clientY<r.bottom+20)lache(col(ev));
+  });
+  C.addEventListener('pointercancel',stop);
+  /* Clavier et lecteur d'écran */
+  C.addEventListener('click',ev=>{const b=ev.target.closest('button');if(b&&Date.now()-doigt>600)lache(+b.dataset.x);});
+}
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.metaKey||e.ctrlKey||$('partie').style.display==='none')return;
+  if(e.key>='1'&&e.key<='7')lache(+e.key-1);
+});
+
+// ── Suivi de la partie en ligne ──
+Salon.change=n=>{
+  const m=manche();
+  if(!m){if(D().slots&&D().presence!==undefined)salle();return;}
+  /* On attend d'avoir reçu les coups déjà joués */
+  if(!D().slots||D().essais===undefined||n==='status'||n==='host'||n==='mode')return;
+  const etape=Salon.code+m.n;
+  if(ETAPE!==etape){VISE=3;PRIS=false;ETAPE=etape;}
+  if($('partie').style.display==='none')jouer();
+  dessine();
+};
+
+// ── Démarrage ──
+demarre();
+</script>
+</body>
+</html>
